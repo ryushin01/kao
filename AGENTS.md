@@ -50,6 +50,7 @@ pnpm exec playwright install --with-deps chromium
 pnpm test:e2e             # 프로덕션 빌드를 데스크톱·모바일에서, axe(WCAG 2.2 AA)
 ```
 
+- 서울 지도는 로컬 OSM 데이터(`public/maps/seoul.json`, `pnpm build:map`으로 생성)를 저장소에서 그대로 읽어 인터넷 없이도 그려집니다. 원격 지도·타일 서버를 쓰지 않습니다.
 - E2E는 3D 모델 요청을 막고 돕니다(`tests/e2e/fixtures.ts`). 실제 모델은 `models.spec.ts`, 실차 연동은 `live` 프로젝트, 서비스 워커 오프라인은 `offline.spec.ts`가 따로 봅니다.
 - `offline-network.spec.ts`는 `DATABASE_URL` 없이 띄운 운영 빌드에서 localhost 밖 요청을 모두 막고 모든 화면이 내용과 함께 뜨는지(사이트 안 요청 실패·런타임 오류·axe 위반 없음) 봅니다. 화면에 외부 요청(CDN 글꼴·원격 지도·외부 API)을 새로 넣으면 이 검사가 깨지므로 저장소 파일로 둡니다([오프라인](docs/development.md#오프라인)).
 - 단위 테스트는 `src/`, `server/`, `workers/` 아래 `*.test.ts`에 둡니다.
