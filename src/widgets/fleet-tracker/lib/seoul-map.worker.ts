@@ -1,4 +1,5 @@
-import { buildMapLayers, layerBuffers } from './map-geometry'
+import { ofetch } from 'ofetch'
+import { buildMapLayers, layerBuffers, MAP_FETCH_OPTIONS } from './map-geometry'
 import type { SeoulMapData } from './map-geometry'
 
 /**
@@ -14,9 +15,10 @@ const scope = self as unknown as {
 
 scope.addEventListener('message', async (event) => {
   try {
-    const response = await fetch(event.data.url)
-    if (!response.ok) throw new Error(`지도 데이터를 받지 못했습니다(${response.status}).`)
-    const layers = buildMapLayers((await response.json()) as SeoulMapData, event.data.unit)
+    // 워커에는 Nuxt의 $fetch가 없어 ofetch를 직접 씁니다.
+    const response = await ofetch.raw<SeoulMapData>(event.data.url, MAP_FETCH_OPTIONS)
+    if (!response.ok || !response._data) throw new Error(`지도 데이터를 받지 못했습니다(${response.status}).`)
+    const layers = buildMapLayers(response._data, event.data.unit)
     scope.postMessage({ layers }, layerBuffers(layers))
   } catch (error) {
     scope.postMessage({ error: error instanceof Error ? error.message : String(error) })

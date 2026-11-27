@@ -71,6 +71,17 @@ describe('푸시 보내기', () => {
     expect(init).toMatchObject({ method: 'POST', redirect: 'error' })
   })
 
+  it('구독이 사라졌다는 답(410)이면 기록을 지우고, 일시 실패(503)는 다시 보내지 않고 실패로 셉니다', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 503 }))
+    expect(await sendTestPush('user-operator')).toBe(0)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect((await useStore().listPushSubscriptions()).some((item) => item.endpoint === ENDPOINT)).toBe(true)
+
+    fetchMock.mockResolvedValue(new Response(null, { status: 410 }))
+    expect(await sendTestPush('user-operator')).toBe(0)
+    expect((await useStore().listPushSubscriptions()).some((item) => item.endpoint === ENDPOINT)).toBe(false)
+  })
+
   it('응답하지 않는 푸시 서비스는 마감에서 요청을 끊고 실패로 봅니다', async () => {
     vi.useFakeTimers()
     hang()

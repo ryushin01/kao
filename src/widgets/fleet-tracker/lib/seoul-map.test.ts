@@ -1,6 +1,7 @@
 import type { DataTexture } from 'three'
-import { describe, expect, it } from 'vitest'
-import { edgeFade, ribbon } from './seoul-map'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { SeoulMapData } from './map-geometry'
+import { edgeFade, loadSeoulMap, ribbon, SEOUL_MAP_URL } from './seoul-map'
 
 describe('ribbon', () => {
   it('띠 배열로 three.js 도형을 만듭니다', () => {
@@ -32,5 +33,37 @@ describe('edgeFade', () => {
     expect((box.min.x + box.max.x) / 2).toBeCloseTo(50)
     expect((box.min.z + box.max.z) / 2).toBeCloseTo(50)
     dispose()
+  })
+})
+
+describe('loadSeoulMap(웹 워커가 없을 때)', () => {
+  const data: SeoulMapData = {
+    version: 2,
+    attribution: '© OpenStreetMap 기여자',
+    bounds: { minX: -100, maxX: 100, minZ: -100, maxZ: 100 },
+    detail: { minX: -50, maxX: 50, minZ: -50, maxZ: 50 },
+    roads: { minor: [[0, 0, 10, 0]], cycleway: [], tertiary: [], link: [], secondary: [], primary: [], trunk: [] },
+    water: [],
+    parks: [],
+    buildings: [],
+  }
+  const fetchMock = vi.fn<typeof fetch>()
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    fetchMock.mockReset()
+  })
+
+  it('받지 못하면 다시 보내지 않고 바탕 없이(null) 두며, 다음에 열 때 다시 받아 도형을 만듭니다', async () => {
+    vi.stubGlobal('Worker', undefined)
+    vi.stubGlobal('fetch', fetchMock)
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 503 }))
+    expect(await loadSeoulMap(1)).toBeNull()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0]![0]).toBe(SEOUL_MAP_URL)
+
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(data), { status: 200 }))
+    const layers = await loadSeoulMap(1)
+    expect(layers?.roads.find((road) => road.kind === 'minor')?.mesh.index.length).toBeGreaterThan(0)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })

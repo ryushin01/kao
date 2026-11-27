@@ -43,7 +43,7 @@ export const PUSH_DEADLINE_MS = 8000
 
 /**
  * 보냈으면 'sent', 구독이 사라졌으면 'gone', 일시적으로 실패하면 'failed'.
- * web-push로 암호화한 요청(VAPID 서명 포함)만 만들고, 전송은 fetch로 해서 마감을 넘기면 요청 자체를 끊습니다
+ * web-push로 암호화한 요청(VAPID 서명 포함)만 만들고, 전송은 $fetch(ofetch)로 해서 마감을 넘기면 요청 자체를 끊습니다
  * (수신 API 응답이 함수 제한 시간까지 끌리지 않게). 실패는 다음 검사 때 다시 보냅니다. 푸시 서비스가 이미 받은 알림은
  * 되돌릴 수 없어 드물게 두 번 갈 수 있지만, 알림의 tag(문제 id)가 같아 화면에는 하나로 겹칩니다.
  */
@@ -58,12 +58,17 @@ async function deliver(subscription: PushSubscriptionRecord, payload: PushPayloa
       { TTL: 600, urgency: 'high' },
     )
     // 리다이렉트는 따라가지 않습니다(허용한 푸시 서비스 밖으로 요청이 나가지 않게, SSRF 방지).
-    const response = await fetch(request.endpoint, {
+    // 재시도는 끕니다(실패는 다음 검사 때 다시 보냄). 404·410으로 만료된 구독을 지우려고 4xx·5xx는 예외 대신 상태로 받고,
+    // 본문은 읽지 않고(stream) 바로 닫습니다.
+    const response = await $fetch.raw(request.endpoint, {
       method: request.method,
-      headers: request.headers as Record<string, string>,
-      body: request.body ? new Uint8Array(request.body) : null,
+      headers: request.headers,
+      body: request.body ? new Uint8Array(request.body) : undefined,
       redirect: 'error',
       signal: controller.signal,
+      retry: false,
+      ignoreResponseError: true,
+      responseType: 'stream',
     })
     await response.body?.cancel()
     if (response.ok) return 'sent'

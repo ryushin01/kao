@@ -92,8 +92,15 @@ describe('위험 알림 크론 워커', () => {
     const fetch = respond({ sent: 0, issues: 0, subscriptions: 0 })
     vi.stubGlobal('fetch', fetch)
     await run({ SITE_URL: 'https://kao.example', CRON_SECRET: 'secret' }, NOON)
-    const [url, init] = fetch.mock.calls[0] as unknown as [URL, RequestInit]
-    expect(String(url)).toBe('https://kao.example/api/cron/notify')
-    expect((init.headers as Record<string, string>).authorization).toBe('Bearer secret')
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('https://kao.example/api/cron/notify')
+    expect(new Headers(init.headers).get('authorization')).toBe('Bearer secret')
+  })
+
+  it('실패한 답을 다시 보내지 않고(재시도 없음) 실행을 오류로 남깁니다', async () => {
+    const fetch = respond({ message: 'down' }, 503)
+    vi.stubGlobal('fetch', fetch)
+    await expect(run({ SITE_URL: 'https://kao.example', CRON_SECRET: 's' }, NOON)).rejects.toThrow('/api/cron/notify 503')
+    expect(fetch).toHaveBeenCalledTimes(1)
   })
 })
