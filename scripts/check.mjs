@@ -78,14 +78,14 @@ function coverageSummary() {
 }
 
 /** 재어 본 점수(실행마다)를 콘솔과 CI 작업 요약에 적습니다. */
-function lighthouseSummary() {
-  const file = '.lighthouseci/reports/manifest.json'
+function lighthouseSummary(dir, label) {
+  const file = `${dir}/manifest.json`
   if (!existsSync(file)) return
   const runs = JSON.parse(readFileSync(file, 'utf8'))
   const categories = ['performance', 'accessibility', 'best-practices', 'seo']
   const score = (value) => (typeof value === 'number' ? Math.round(value * 100) : '-')
   const lines = [
-    '## Lighthouse(소개 화면)',
+    `## Lighthouse(소개 화면, ${label})`,
     '',
     `| 실행 | ${categories.join(' | ')} |`,
     `| --- | ${categories.map(() => '---:').join(' | ')} |`,
@@ -140,9 +140,18 @@ const steps = {
       stdio: 'inherit',
       env: { ...process.env, CHROME_PATH: chromiumPath(), LHCI_PORT: port, PORT: port, NITRO_PORT: port },
     })
-    lighthouseSummary()
+    lighthouseSummary('.lighthouseci/reports', '데스크톱, 판정')
+    // 모바일(CPU 4배 느리게)은 재어 기록만 합니다(lighthouserc.cjs).
+    const mobile = spawnSync('pnpm', ['exec', 'lhci', 'collect'], {
+      stdio: 'inherit',
+      env: { ...process.env, CHROME_PATH: chromiumPath(), LHCI_PORT: port, PORT: port, NITRO_PORT: port, LHCI_FORM: 'mobile' },
+    })
+    if (mobile.status === 0) {
+      spawnSync('pnpm', ['exec', 'lhci', 'upload', '--target=filesystem', '--outputDir=.lighthouseci/mobile'], { stdio: 'inherit' })
+      lighthouseSummary('.lighthouseci/mobile', '모바일, 기록만')
+    }
     if (result.status !== 0) {
-      console.error('\n실패: Lighthouse 기준(소개 화면 네 범주 100점)')
+      console.error('\n실패: Lighthouse 기준(소개 화면 데스크톱 네 범주 100점)')
       process.exit(result.status ?? 1)
     }
   },
