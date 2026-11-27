@@ -2,6 +2,7 @@ import { defineEventHandler, setResponseHeader } from 'h3'
 import type { ShowroomResponse } from '../../src/shared/api/contract'
 import { todaysActions } from '../utils/fleet'
 import { computeFrame } from '../utils/sim/engine'
+import { storeDegraded } from '../utils/store'
 
 /**
  * 로그인하지 않은 소개 화면용: 모델·도장과 열린 문제 수만 보여 줍니다(위치·회원 정보 제외).
@@ -17,5 +18,7 @@ export default defineEventHandler(async (event): Promise<ShowroomResponse> => {
       vehicles: frame.vehicles.length,
       open: frame.vehicles.flatMap((vehicle) => vehicle.issues).filter((issue) => issue.status === 'open').length,
     },
+    // 오늘 조치 기록을 읽으며 DB에 닿는지 알게 됩니다(기록은 1.5초 기억하므로 그 사이엔 지난 결과).
+    demoFallback: storeDegraded(),
   }
 })
