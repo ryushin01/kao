@@ -14,6 +14,11 @@ test.use({ serviceWorkers: 'allow', reducedMotion: 'reduce' })
 // 줄임). page.route와 달리 context.route는 서비스 워커가 보내는 요청도 막습니다. 실제 모델 저장은 운영 확인으로 봅니다.
 test.beforeEach(async ({ context }) => {
   await context.route('**/models/*.glb', (route) => route.abort())
+  // 처음 방문부터 localhost 밖 요청을 모두 끊습니다(설치·저장도 사이트 안 파일만으로 끝나야 함).
+  await context.route(
+    (url) => url.hostname !== 'localhost' && url.hostname !== '127.0.0.1',
+    (route) => route.abort('internetdisconnected'),
+  )
 })
 
 const PAGE_CACHE = 'kao-pages-v1'
@@ -141,4 +146,34 @@ test('로그아웃하면 이 기기에 저장한 관제 화면을 지운다', as
   await expect(page.getByRole('heading', { level: 1, name: /돌이킬 수 없는 지점에/ })).toBeVisible({ timeout: 30_000 })
   await expect.poll(() => savedPaths(page, PAGE_CACHE), { timeout: 30_000 }).not.toContain('/fleet')
   expect(await page.evaluate((name) => caches.has(name), PRIVATE_CACHE)).toBe(false)
+})
+
+test('손님이 연 소개·로그인 화면도 설치 뒤 오프라인으로 다시 열면 글꼴과 함께 뜨고 axe 위반이 없다', async ({ page, context }) => {
+  test.slow()
+  await page.goto('/')
+  await waitForHydration(page)
+  await expect.poll(() => savedPaths(page, PAGE_CACHE), { timeout: 30_000 }).toContain('/')
+  await page.goto('/login')
+  await waitForHydration(page)
+  await expect.poll(() => savedPaths(page, PAGE_CACHE), { timeout: 30_000 }).toContain('/login')
+  // 첫 화면 뒤에 붙이는 한글 나머지 글자 조각 CSS까지 저장합니다.
+  await expect.poll(() => savedPaths(page, STATIC_CACHE), { timeout: 30_000 }).toEqual(expect.arrayContaining(['/fonts/kao-sans-rest.css', '/fonts/orbit-rest.css']))
+
+  await context.setOffline(true)
+  for (const [path, heading] of [
+    ['/', /돌이킬 수 없는 지점에/],
+    ['/login', /로그인/],
+  ] as const) {
+    await page.goto(path)
+    await waitForHydration(page)
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: '오프라인입니다' })).toBeVisible()
+    const families = await page.evaluate(async () => {
+      await document.fonts.ready
+      return [...new Set([...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replaceAll('"', '')))]
+    })
+    expect(families).toEqual(expect.arrayContaining(['KaoSans']))
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(results.violations.map((v) => v.id)).toEqual([])
+  }
 })

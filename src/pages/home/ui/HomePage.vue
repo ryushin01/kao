@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { NuxtLink } from '#components'
 import { useFetch, useHead } from '#imports'
 import { ACTIONS } from '@shared/api'
 import type { ActionCode, ShowroomResponse, VehicleKind } from '@shared/api'
 import { HudPanel, StatusBadge } from '@shared/ui'
+import { useDemoFallback } from '@entities/session'
 import { CATEGORY_LABELS, MODEL_PROFILES, VEHICLE_CATEGORIES } from '@entities/vehicle'
 import { EventHorizon } from '@widgets/event-horizon'
 import { VehicleShowcase } from '@widgets/vehicle-showcase'
@@ -14,6 +15,14 @@ useHead({ title: 'KAO — 돌이킬 수 없는 지점에 닿기 전에' })
 const { data } = await useFetch<ShowroomResponse>('/api/showroom', { key: 'showroom' })
 const vehicles = computed(() => data.value?.vehicles ?? [])
 const summary = computed(() => data.value?.summary ?? null)
+const demoFallback = useDemoFallback()
+watch(
+  () => data.value?.demoFallback,
+  (value) => {
+    if (value !== undefined) demoFallback.value = value
+  },
+  { immediate: true },
+)
 // 분류를 고르면 그 분류의 대표 모델을 턴테이블에 올립니다.
 const selectedKind = ref<VehicleKind>('supercar')
 const category = computed(() => VEHICLE_CATEGORIES.find((item) => item.kind === selectedKind.value)!)

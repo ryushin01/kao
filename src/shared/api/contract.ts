@@ -172,6 +172,8 @@ export interface SessionResponse {
   user: SessionUser | null
   /** 웹 푸시 공개 키(서버에 설정이 없으면 null) */
   pushPublicKey: string | null
+  /** 운영 DB에 닿지 못해 데모 시뮬레이션(데모 계정, 서버 메모리)으로 대신 보여 주는 중인지 */
+  demoFallback: boolean
 }
 
 export interface LoginRequest {
@@ -193,6 +195,8 @@ export interface HistoryResponse {
 export interface ShowroomResponse {
   vehicles: Array<Pick<VehicleSnapshot, 'id' | 'modelId' | 'kind' | 'maker' | 'model' | 'paint' | 'speed' | 'metrics'>>
   summary: { vehicles: number; open: number }
+  /** 운영 DB에 닿지 못해 데모 시뮬레이션으로 대신 보여 주는 중인지 */
+  demoFallback: boolean
 }
 
 /** 로그인 화면에 보여 주는 데모 계정(비밀번호는 모두 같음) */

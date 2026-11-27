@@ -3,7 +3,7 @@ import { nextTick, onMounted, ref, watch } from 'vue'
 import { NuxtPage } from '#components'
 import { useRoute } from '#imports'
 import { attachFonts, initMotionPreference, initOnlineStatus, registerOfflineSupport, rememberSignedInUser, savePageForOffline, useOnline } from '@shared/lib'
-import { homePathFor, useSession } from '@entities/session'
+import { homePathFor, useDemoFallback, useSession } from '@entities/session'
 import { RouteLoader } from '@widgets/route-loader'
 import { SiteFooter } from '@widgets/site-footer'
 import { SiteHeader } from '@widgets/site-header'
@@ -12,6 +12,10 @@ const route = useRoute()
 const main = ref<HTMLElement | null>(null)
 const online = useOnline()
 const session = useSession()
+// DB 대체 안내는 마운트한 뒤에 보입니다. 소개 화면은 이 글자보다 뒤에 그리는 화면 데이터로 알게 되어, 서버가 그린 글자와 다르지 않게 합니다.
+const demoFallback = useDemoFallback()
+const mounted = ref(false)
+onMounted(() => (mounted.value = true))
 
 onMounted(initMotionPreference)
 // 한글 나머지 글자 조각(화면 글자 파일에 없는 글자)은 첫 화면 뒤에 붙입니다.
@@ -54,6 +58,9 @@ watch(
   <p class="offline-notice" role="status">
     <template v-if="!online">
       오프라인입니다. 마지막으로 받은 화면을 보여 드리며, 실시간 위치와 원격 조치는 다시 연결되면 이어집니다.
+    </template>
+    <template v-else-if="mounted && demoFallback">
+      지금은 관제 DB에 연결할 수 없어 데모 시뮬레이션으로 보여 드립니다. 데모 계정으로 로그인할 수 있으며, 연결되면 원래 기록으로 돌아갑니다.
     </template>
   </p>
   <main id="main" ref="main" tabindex="-1" class="app-main">

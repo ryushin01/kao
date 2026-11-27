@@ -52,7 +52,8 @@ pnpm test:e2e             # 프로덕션 빌드를 데스크톱·모바일에서
 
 - 서울 지도는 로컬 OSM 데이터(`public/maps/seoul.json`, `pnpm build:map`으로 생성)를 저장소에서 그대로 읽어 인터넷 없이도 그려집니다. 원격 지도·타일 서버를 쓰지 않습니다.
 - E2E는 3D 모델 요청을 막고 돕니다(`tests/e2e/fixtures.ts`). 실제 모델은 `models.spec.ts`, 실차 연동은 `live` 프로젝트, 서비스 워커 오프라인은 `offline.spec.ts`가 따로 봅니다.
-- `offline-network.spec.ts`는 `DATABASE_URL` 없이 띄운 운영 빌드에서 localhost 밖 요청을 모두 막고 모든 화면이 내용과 함께 뜨는지(사이트 안 요청 실패·런타임 오류·axe 위반 없음) 봅니다. 화면에 외부 요청(CDN 글꼴·원격 지도·외부 API)을 새로 넣으면 이 검사가 깨지므로 저장소 파일로 둡니다([오프라인](docs/development.md#오프라인)).
+- `offline-network.spec.ts`는 `DATABASE_URL` 없이 띄운 운영 빌드에서 localhost 밖 요청을 모두 막고 모든 화면이 내용과 함께 뜨는지(사이트 안 요청 실패·런타임 오류·axe 위반 없음) 봅니다. 주요 상태(데모 로그인, 따라가기, 지표 이력, 원격 조치)와 글꼴·GLB·Rive 파일도 봅니다. 화면에 외부 요청(CDN 글꼴·원격 지도·외부 API)을 새로 넣으면 이 검사가 깨지므로 저장소 파일로 둡니다([오프라인](docs/development.md#오프라인)).
+- `db-down.spec.ts`는 닿을 수 없는 `DATABASE_URL`로 운영 빌드를 따로 띄워, Neon이 끊기면 데모 시뮬레이션·데모 로그인으로 대신하고 안내하는지 봅니다(`server/utils/store/resilient.ts`).
 - 단위 테스트는 `src/`, `server/`, `workers/` 아래 `*.test.ts`에 둡니다.
 - CI는 E2E 브라우저를 2개만 띄웁니다. 코어가 많은 기기에서 `CI=1`로 돌리면 같은 조건이 됩니다.
 - 의존성의 빌드 스크립트는 `pnpm-workspace.yaml`의 `allowBuilds`에 허용한 것만 실행됩니다.

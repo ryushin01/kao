@@ -8,9 +8,11 @@ export function useSession() {
   const state = useState<SessionResponse | null>('kao-session', () => null)
   const user = computed<SessionUser | null>(() => state.value?.user ?? null)
   const pushPublicKey = computed(() => state.value?.pushPublicKey ?? null)
+  const demoFallback = useDemoFallback()
 
   async function refresh() {
     state.value = await useRequestFetch()<SessionResponse>('/api/auth/session')
+    demoFallback.value = state.value.demoFallback
     return state.value
   }
 
@@ -19,10 +21,18 @@ export function useSession() {
   }
 
   function setUser(next: SessionUser | null) {
-    state.value = { user: next, pushPublicKey: state.value?.pushPublicKey ?? null }
+    state.value = { user: next, pushPublicKey: state.value?.pushPublicKey ?? null, demoFallback: state.value?.demoFallback ?? false }
   }
 
   return { user, pushPublicKey, refresh, ensure, setUser }
+}
+
+/**
+ * 운영 DB가 끊겨 데모 시뮬레이션으로 대신 보여 주는 중인지(화면 위 안내). 세션 응답과 소개 화면 응답이 알려 줍니다.
+ * 공개 화면(소개)은 세션을 묻지 않으므로 그 화면이 받은 응답으로 정합니다.
+ */
+export function useDemoFallback() {
+  return useState<boolean>('kao-demo-fallback', () => false)
 }
 
 /** 역할별 첫 화면: 관제 요원은 관제 센터, 회원은 자기 탈것 */

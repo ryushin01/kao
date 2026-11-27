@@ -1,13 +1,17 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { H3Event } from 'h3'
 import { createError, deleteCookie, getCookie, getRequestHeader, getRequestIP, getRequestURL, setCookie } from 'h3'
+import { DEMO_ACCOUNTS } from '../../src/shared/api/contract'
 import type { SessionUser, UserRole } from '../../src/shared/api/contract'
 import { VEHICLE_SPECS } from './fleet-specs'
-import { useStore } from './store'
+import { storeDegraded, useStore } from './store'
 import type { UserRecord } from './store'
 
 const COOKIE = 'kao_session'
 const MAX_AGE = 7 * 24 * 3600
+/** DB가 끊겼을 때 만든 데모 세션의 유지 시간(초). 서버에서 끊을 수 없는 세션이라 짧게 둡니다. */
+export const FALLBACK_MAX_AGE = 3600
+const FALLBACK_PREFIX = 'fallback~'
 
 function secret() {
   const value = process.env.SESSION_SECRET
@@ -39,21 +43,48 @@ export function decodeSessionCookie(value: string | undefined): string | null {
   return expected.length === actual.length && timingSafeEqual(expected, actual) ? token : null
 }
 
+/**
+ * DB가 끊겼을 때의 데모 세션 토큰: fallback~<계정 id>~<끝나는 시각>~<무작위>. 저장소에 두지 않고 서명만으로 확인해,
+ * 어느 서버리스 인스턴스에서든 같은 세션으로 읽힙니다(메모리 저장소는 인스턴스마다 따로라 세션이 섞이지 않음).
+ * 데모 계정(DEMO_ACCOUNTS)만 쓸 수 있고, 로그아웃해도 서버에서 끊을 수 없어 1시간만 둡니다.
+ */
+export const fallbackSessionToken = (userId: string, expiresAt: number) =>
+  `${FALLBACK_PREFIX}${userId}~${expiresAt.toString(36)}~${randomBytes(16).toString('base64url')}`
+
+function fallbackSessionUser(token: string, now: number): SessionUser | null {
+  const [userId, expires] = token.slice(FALLBACK_PREFIX.length).split('~')
+  const expiresAt = Number.parseInt(expires ?? '', 36)
+  if (!Number.isFinite(expiresAt) || expiresAt <= now) return null
+  const account = DEMO_ACCOUNTS.find((item) => `user-${item.login}` === userId)
+  return account
+    ? toSessionUser({ id: `user-${account.login}`, login: account.login, name: account.name, role: account.role, vehicleIds: account.vehicleIds, passwordHash: '' })
+    : null
+}
+
+/**
+ * 로그인 세션을 엽니다. 운영 DB가 끊겨 데모 시뮬레이션으로 대신하는 중이면(storeDegraded) 저장소 대신 서명한 데모 세션을 줍니다.
+ * DB에 세션을 넣다가 끊긴 경우도 같습니다(메모리에 넣은 세션은 다른 인스턴스가 모름).
+ */
 export async function startSession(event: H3Event, userId: string, now = Date.now()) {
-  const token = randomBytes(32).toString('base64url')
-  await useStore().createSession({ id: sessionId(token), userId, createdAt: now, expiresAt: now + MAX_AGE * 1000 })
+  let token = ''
+  if (!storeDegraded()) {
+    token = randomBytes(32).toString('base64url')
+    await useStore().createSession({ id: sessionId(token), userId, createdAt: now, expiresAt: now + MAX_AGE * 1000 })
+  }
+  const fallback = storeDegraded()
+  if (fallback) token = fallbackSessionToken(userId, now + FALLBACK_MAX_AGE * 1000)
   setCookie(event, COOKIE, encodeSessionCookie(token), {
     httpOnly: true,
     secure: getRequestURL(event).protocol === 'https:',
     sameSite: 'lax',
     path: '/',
-    maxAge: MAX_AGE,
+    maxAge: fallback ? FALLBACK_MAX_AGE : MAX_AGE,
   })
 }
 
 export async function endSession(event: H3Event) {
   const token = decodeSessionCookie(getCookie(event, COOKIE))
-  if (token) await useStore().deleteSession(sessionId(token))
+  if (token && !token.startsWith(FALLBACK_PREFIX)) await useStore().deleteSession(sessionId(token))
   deleteCookie(event, COOKIE, { path: '/' })
 }
 
@@ -70,6 +101,7 @@ export function toSessionUser(user: UserRecord): SessionUser {
 export async function readSessionUser(event: H3Event): Promise<SessionUser | null> {
   const token = decodeSessionCookie(getCookie(event, COOKIE))
   if (!token) return null
+  if (token.startsWith(FALLBACK_PREFIX)) return fallbackSessionUser(token, Date.now())
   const user = await useStore().findSessionUser(sessionId(token), Date.now())
   return user ? toSessionUser(user) : null
 }
