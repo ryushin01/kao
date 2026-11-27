@@ -25,3 +25,17 @@ type Story = StoryObj<typeof meta>
 export const CrossingThresholds: Story = {}
 export const Loading: Story = { args: { loading: true } }
 export const Empty: Story = { args: { samples: [] } }
+/** 낮을수록 문제인 지표(배터리 등). 기준선 아래 구간이 상태 색으로 바뀝니다. */
+export const LowerIsWorse: Story = {
+  args: {
+    samples: Array.from({ length: 120 }, (_, i) => ({ at: start + i * 5000, value: 60 - Math.max(0, i - 30) * 0.4 })),
+    label: '배터리 이력',
+    unit: '%',
+    precision: 0,
+    direction: 'low',
+    thresholds: [
+      { value: 40, label: '경고 40', tone: 'warning' },
+      { value: 25, label: '위험 25', tone: 'critical' },
+    ],
+  },
+}
