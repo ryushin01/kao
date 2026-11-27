@@ -1,6 +1,14 @@
 # 버전 기록
 
 
+## 1.3.0 — 2026-11-27
+
+- 화면 이동 로딩 화면: 화면을 옮길 때(`page:loading:start`~`end`, NuxtLoadingIndicator 자리) 300ms가 넘으면 Rive로 만든 주행 계기판을 띄움(`src/widgets/route-loader`). 불러오는 동안 속도계(`speedValue`·`speedControl`)와 호(`arcValue`)가 진행률에 맞춰 차오르고, 다 받으면 속도를 끝까지 올리고 페달을 떼며 가속 버튼의 확인 신호(`confirmed`)를 낸 뒤 사라짐. 계기판 색(`primaryColor`·`secondaryColor`)은 KAO 진홍(#ff5c4d·#3a0000)으로 넣고, 기어 `D`·주행 모드 `Sport`, 상태 머신 `Startup-SM`의 `dashboardReady`로 시동 화면을 건너뜀. 아트보드·상태 머신·뷰 모델 이름은 런타임으로 읽어 확인
+- Rive 파일: Rive 커뮤니티의 Futuristic Driving UI Concept(Noushin.Pourmirza, CC BY 4.0, Michroma 글꼴 OFL 포함)을 `public/rive/driving-ui.riv`로 두고 README 출처 표와 바닥글 출처 링크에 더함. 런타임은 `@rive-app/canvas` 2.55.1(텍스트가 있어 lite가 아닌 판), WASM은 CDN 대신 빌드 파일로 받음
+- 성능: Rive 파일(4MB)·런타임 조각·WASM은 첫 로딩에서 받지 않고, 첫 화면을 다 받은 뒤 화면을 쓰기 시작하면(포인터·키·터치·휠) 또는 15초가 지나면 한가할 때(`requestIdleCallback`) 받음(Lighthouse 측정 구간과 겹치지 않게). Nuxt가 동적 조각에 거는 `prefetch` 링크도 `build:manifest` 훅으로 뺌. 서비스 워커가 `/rive/`와 런타임 조각을 저장해 오프라인에서도 뜨고, 데이터 절약 모드(`navigator.connection.saveData`)면 받지 않음. 다 받기 전에 옮기면 가는 CSS 진행 막대로 대신함
+- 접근성: 캔버스는 `aria-hidden`, 상태는 '화면을 불러오는 중'(`role="status"`, 알림 영역은 늘 둠)으로 알리고, 로딩 화면은 누르기·초점을 가져가지 않음(화면을 옮긴 뒤 본문으로 초점을 보내는 동작은 그대로). 동작 줄이기(운영체제 설정·애니메이션 정지 버튼)면 두 프레임을 그린 뒤 멈춘 한 장면만 보여 주고 CSS 움직임도 끔
+- 테스트: 로딩 상태(300ms 지연, 진행률, 마무리, 겹친 이동), 진행률→계기판 값, 첫 사용·15초 뒤 한가할 때 받기·데이터 절약 모드, 로딩 화면 컴포넌트(대체 표시, 알림, 캔버스 숨김·초점, 진행률·마무리 전달, 동작 줄이기). E2E: 첫 로딩에서 받지 않음, 데이터 절약 모드, 로딩 화면 표시·초점 유지·axe, 짧은 이동은 띄우지 않음, 동작 줄이기 정지 화면
+
 ## 1.2.2 — 2026-11-27
 
 - HTTP 요청을 ofetch로 통일: 로그인·이력·원격 조치·푸시 구독(`src/shared/api/client.ts`), 실시간 스트림이 끊겼을 때 현재 상태 받기(`live-fleet.ts`), 서울 지도 데이터(`seoul-map.ts`), 웹 푸시 발송(`server/utils/push.ts`)은 Nuxt의 `$fetch`, Nuxt 밖인 지도 웹 워커와 Cloudflare 크론 워커(`workers/notify-cron`, wrangler가 묶음)는 `ofetch`를 직접 씀. `ofetch`를 직접 의존성으로 둠(Nuxt가 쓰는 1.5.1과 같음)

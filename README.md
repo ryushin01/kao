@@ -1,13 +1,13 @@
 # KAO — Kinetic Aero One
 
 [![CI](https://github.com/ryushin01/kao/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/kao/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.2.2-8B0000)
+![version](https://img.shields.io/badge/version-1.3.0-8B0000)
 
 회원의 자동차·모터사이클·자전거가 달리는 동안 상태를 실시간으로 지켜보고, 문제가 생기면 원격으로 조치하는 관제 서비스입니다. 등록된 탈것은 실제 모양을 본뜬 3D 미니어처로 서울 도심 지도의 실제 도로 위를 달립니다.
 
 **[데모 바로 보기](https://kao-ryushin01.vercel.app/)** · 로그인 화면에서 데모 계정 버튼(관제 요원, 회원 01~07)을 누르면 됩니다. 비밀번호는 모두 `kao-demo-2026`입니다.
 
-> **프로젝트 상태:** 1.2.2. 런칭을 가정해 보안·실시간 안정성·성능·웹 앱·오프라인을 다듬은 포트폴리오 프로젝트입니다. 실제 차량 대신 서버의 주행 시뮬레이션이 데이터를 만들고, 실제 차량은 [실차 연결 API](docs/integration.md)로 붙일 수 있습니다(데모 장치 스크립트로 시험). 회원·등록번호·주행 기록은 모두 가상 데이터입니다.
+> **프로젝트 상태:** 1.3.0. 런칭을 가정해 보안·실시간 안정성·성능·웹 앱·오프라인을 다듬은 포트폴리오 프로젝트입니다. 실제 차량 대신 서버의 주행 시뮬레이션이 데이터를 만들고, 실제 차량은 [실차 연결 API](docs/integration.md)로 붙일 수 있습니다(데모 장치 스크립트로 시험). 회원·등록번호·주행 기록은 모두 가상 데이터입니다.
 
 ## 화면
 
@@ -38,16 +38,18 @@
 - **원격 조치·실차 연결**: 냉각 모드, 출력·속도 제한, TPMS 재보정 등을 확인 대화상자를 거쳐 한 번만 보냅니다. 실제 차량이 측정값·GPS를 보내면 실측값으로 바뀌고, 조치는 명령으로 차량에 전달돼 적용·실패 응답을 받습니다. 장치는 탈것 하나에 묶인 토큰을 쓰고, 제조사 서버에는 서명한 웹훅으로 명령을 보내며, 경로 밖을 달리면 실제 위치와 지나온 길을 그리고 300m를 넘으면 '경로 이탈' 문제를 엽니다([실차 연결](docs/integration.md)).
 - **서버리스·성능**: 시뮬레이션은 시간의 순수 함수라 어느 서버 인스턴스든 같은 상태를 냅니다. 실시간 스트림은 gzip으로 보내(초당 약 0.6 KB) 끊기면 다시 연결하고 숨긴 탭에서는 멈춥니다. 3D는 화면에 다가올 때 받고, 지도 도형은 웹 워커에서 만들며, 셰이더는 그리기 전에 메인 스레드를 막지 않게 컴파일합니다.
 - **오프라인**: 한 번 연 화면은 인터넷이 끊겨도 이 기기에 저장해 둔 화면과 서울 지도·3D 모델·글꼴로 열고, 끊기기 직전에 받은 위치·지표를 보여 줍니다(실시간 위치와 원격 조치는 다시 연결되면 이어짐). 관제 센터를 열면 탈것 화면도 미리 저장하고, 회원이 홈 화면 앱을 오프라인에서 열면 자기 탈것 화면이 열립니다. 저장하지 않은 화면은 저장된 화면 목록을 안내하고, 로그인해야 보이는 화면의 저장본은 로그아웃하거나 다른 사람이 로그인하면 지웁니다. 로컬로 띄운 KAO는 외부에서 받는 것이 없어 처음부터 인터넷 없이 돕니다([개발 가이드](docs/development.md#오프라인)).
+- **화면 이동 로딩**: 이동이 300ms를 넘으면 Rive로 만든 주행 계기판이 뜨고, 불러오는 만큼 속도계가 차오르다 다 받으면 끝까지 올라간 뒤 사라집니다. 계기판 색은 KAO 진홍으로 바꿔 넣었습니다. Rive 파일(4MB)과 런타임은 첫 화면을 다 받은 뒤 화면을 쓰기 시작하면(또는 15초 뒤) 한가할 때 받아 이 기기에 저장하므로(오프라인에서도 뜸) 첫 로딩은 그대로이고, 그 전에 옮기거나 데이터 절약 모드면 가는 진행 막대로 대신합니다. 동작 줄이기에서는 멈춘 한 장면만 보이고, 상태는 '화면을 불러오는 중'(`status`)으로 알리며 초점은 옮기지 않습니다.
 - **접근성**: 본문 바로가기, 애니메이션 정지(운영체제 '동작 줄이기' 따름), 색·모양·글자를 함께 쓰는 상태 표시, 새 문제를 `status`·`alert`로 알림, 3D 지도의 표 대체 콘텐츠
 
 ## 기술 스택
 
-![Nuxt, Vue, Three.js, TypeScript, PostgreSQL, Vercel, Cloudflare, pnpm, Vitest, GitHub Actions](https://skillicons.dev/icons?i=nuxtjs,vue,threejs,ts,postgres,vercel,cloudflare,pnpm,vitest,githubactions)
+![Nuxt, Vue, Three.js, TypeScript, PostgreSQL, Vercel, Cloudflare, pnpm, Vitest, GitHub Actions]](https://skillicons.dev/icons?i=nuxtjs,vue,threejs,ts,postgres,vercel,cloudflare,pnpm,vitest,githubactions)
 
 | 구분 | 사용 기술 |
 |---|---|
 | 프레임워크 | Nuxt 4, Vue 3, TypeScript 6 |
 | 3D | Three.js(직접 모델링한 미니어처, GLSL 블랙홀 셰이더, OrbitControls) |
+| 애니메이션 | Rive(`@rive-app/canvas`, 화면 이동 로딩 계기판. 뷰 모델 데이터 바인딩으로 진행률·테마 색 연결) |
 | 서버 | Nitro(h3) API, Server-Sent Events(gzip), 시간 기반 결정적 시뮬레이션, 서버 세션 로그인(scrypt, 시도 제한), 보안 헤더 |
 | 데이터·알림 | Neon(Postgres, `@neondatabase/serverless`), Web Push(`web-push`, 서비스 워커) |
 | 구조·품질 | Feature-Sliced Design v2.1(Steiger), ESLint(@nuxt/eslint), Vitest + Vue Test Utils(happy-dom), Storybook 10, Playwright + axe |
@@ -74,7 +76,7 @@ pnpm dev        # http://localhost:3000
 
 ### 인터넷 없이 띄우기
 
-서울 지도 데이터(OpenStreetMap)·3D 모델·글꼴은 저장소에 들어 있고, 화면을 열 때 외부에서 받는 것이 없습니다. 인터넷이 될 때 `pnpm install`과 `pnpm build`를 해 두면 오프라인에서도 `pnpm preview`로 띄운 `http://localhost:3000`을 그대로 쓸 수 있습니다. `DATABASE_URL`을 비워 두면 메모리 저장소와 데모 계정(`operator` / `kao-demo-2026`)·주행 시뮬레이션으로 돕니다. 인터넷이 있어야 하는 것과 외부 요청이 없음을 확인한 방법은 [개발 가이드](docs/development.md#인터넷-없이-내-컴퓨터에서-띄우기)에 있습니다.
+서울 지도 데이터(OpenStreetMap)·3D 모델·글꼴·로딩 화면 Rive 파일과 런타임(WASM)은 저장소·빌드에 들어 있고, 화면을 열 때 외부에서 받는 것이 없습니다. 인터넷이 될 때 `pnpm install`과 `pnpm build`를 해 두면 오프라인에서도 `pnpm preview`로 띄운 `http://localhost:3000`을 그대로 쓸 수 있습니다. `DATABASE_URL`을 비워 두면 메모리 저장소와 데모 계정(`operator` / `kao-demo-2026`)·주행 시뮬레이션으로 돕니다. 인터넷이 있어야 하는 것과 외부 요청이 없음을 확인한 방법은 [개발 가이드](docs/development.md#인터넷-없이-내-컴퓨터에서-띄우기)에 있습니다.
 
 ## 프로젝트 구조
 
@@ -83,8 +85,8 @@ app/        Nuxt 라우트·진입점 (src를 다시 내보내기만 함)
 server/     Nitro API, 시뮬레이션·실차 연동(sim/), 저장소(store/), DB 스키마(db/)
 scripts/    3D 모델 변환, 서울 지도 만들기, DB 마이그레이션, 실차 데모 장치
 workers/    5분 위험 알림 크론(Cloudflare Workers)
-public/     3D 모델(models/)과 서울 지도 데이터(maps/)
-src/        FSD 계층: pages(소개·관제 센터·탈것 상세), widgets(관제 지도·미니어처 전시·블랙홀 배경),
+public/     3D 모델(models/), 서울 지도 데이터(maps/), 로딩 화면 Rive 파일(rive/)
+src/        FSD 계층: pages(소개·관제 센터·탈것 상세), widgets(관제 지도·미니어처 전시·블랙홀 배경·로딩 화면),
             features(원격 조치·로그인), entities(탈것·세션), shared(API 계약·경로 좌표·Three.js 무대·기본 UI)
 tests/e2e/  Playwright E2E
 ```
@@ -109,9 +111,11 @@ tests/e2e/  Playwright E2E
 | [2018 Genesis Essentia Concept](https://sketchfab.com/3d-models/2018-genesis-essentia-concept-da53b2c73baa426bb58d576c00b32ef1) | [kevin (ケビン)](https://sketchfab.com/sohyalebret) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [2019 Renault Arkana](https://sketchfab.com/3d-models/2019-renault-arkana-b28e3bd3a038423b9d1a5c27cc45087f) | [tonielpro520](https://sketchfab.com/tonielpro520) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Toyota Alphard (2025)](https://sketchfab.com/3d-models/toyota-alphard-2025-22ff91c22fd84ef68384a8fa388b88d6) | [geyges](https://sketchfab.com/geyges) | [Sketchfab Standard](https://sketchfab.com/licenses) |
+| [Futuristic Driving UI Concept](https://rive.app/community/files/27835-52594-futuristic-driving-ui-concept/) (Rive 커뮤니티, 로딩 화면 `public/rive/driving-ui.riv`) | [Noushin.Pourmirza](https://rive.app/@Noushin.Pourmirza) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Michroma 글꼴(위 Rive 파일에 들어 있음) | Vernon Adams | [SIL OFL 1.1](https://openfontlicense.org/) |
 | 서울 지도 데이터(도로·한강·공원·건물) | [© OpenStreetMap 기여자](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 
-3D 모델은 크기·방향 조정, 바퀴 분리, 도장 색 변경(알파드는 검정), 단순화, 압축을 거쳤습니다. 아르카나는 원본에 없는 앞 왼쪽 바퀴를 반대쪽 바퀴로 채웠고, 에센시아는 흰 반투명 유리를 짙은 유리로 바꿨습니다. STRiDA LT 미니어처는 Three.js 코드로 직접 만들었습니다. 지도 데이터는 Overpass API로 받아 간추리고 그 도로로 주행 경로를 만들었습니다(`public/maps/seoul.json`, `src/shared/config/routes.ts`도 ODbL을 따릅니다). 사이트 바닥글의 '3D 모델·지도 데이터 출처' 링크가 이 표로 오고, 지도 데이터는 OpenStreetMap 재단의 출처 표시 지침대로 관제 지도 왼쪽 아래에도 '© OpenStreetMap 기여자'를 띄웁니다.
+3D 모델은 크기·방향 조정, 바퀴 분리, 도장 색 변경(알파드는 검정), 단순화, 압축을 거쳤습니다. 아르카나는 원본에 없는 앞 왼쪽 바퀴를 반대쪽 바퀴로 채웠고, 에센시아는 흰 반투명 유리를 짙은 유리로 바꿨습니다. STRiDA LT 미니어처는 Three.js 코드로 직접 만들었습니다. 지도 데이터는 Overpass API로 받아 간추리고 그 도로로 주행 경로를 만들었습니다(`public/maps/seoul.json`, `src/shared/config/routes.ts`도 ODbL을 따릅니다). 로딩 화면 Rive 파일은 계기판 색(primaryColor·secondaryColor)만 런타임에서 KAO 진홍으로 바꿔 넣고 파일은 고치지 않았습니다. 사이트 바닥글의 '3D 모델·애니메이션·지도 데이터 출처' 링크가 이 표로 오고, 지도 데이터는 OpenStreetMap 재단의 출처 표시 지침대로 관제 지도 왼쪽 아래에도 '© OpenStreetMap 기여자'를 띄웁니다.
 
 ## 문서
 

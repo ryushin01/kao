@@ -22,6 +22,9 @@ export const test = base.extend({
   reducedMotion: 'reduce',
   page: async ({ page }, use) => {
     await page.route('**/models/*.glb', (route) => route.abort())
+    // 화면 이동 로딩 화면의 Rive 파일(4MB)도 첫 화면 뒤 한가할 때 받아 CPU로 읽고 그립니다. 다른 검사가 느려지지 않게 막고
+    // (CSS 로딩 표시로 대신함), 로딩 화면은 route-loader.spec.ts가 막지 않고 따로 봅니다.
+    await page.route('**/rive/*.riv', (route) => route.abort('aborted'))
     const goto = page.goto.bind(page)
     page.goto = async (...args) => {
       const response = await goto(...args)
