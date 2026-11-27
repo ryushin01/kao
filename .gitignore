@@ -22,3 +22,7 @@ assets-src
 
 # Cloudflare 워커 로컬 상태(wrangler)
 .wrangler
+
+# 검사 결과물(pnpm check)
+coverage
+.lighthouseci

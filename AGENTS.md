@@ -36,19 +36,18 @@ pnpm storybook        # http://localhost:6006
 
 ## 4. 검사·테스트 명령
 
-CI(`.github/workflows/ci.yml`)가 푸시와 PR마다 도는 순서입니다. PR 전에 로컬에서도 돌립니다.
+CI(`.github/workflows/ci.yml`)는 `pnpm check`(`scripts/check.mjs`)의 단계를 작업으로 나눠 부릅니다. PR 전에 로컬에서 `pnpm check`로 같은 검사를 돌립니다([CI](docs/development.md#ci)).
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm lint
-pnpm lint:fsd
-pnpm typecheck
-pnpm test                 # Vitest(happy-dom)
-pnpm build
-pnpm build-storybook --quiet
 pnpm exec playwright install --with-deps chromium
-pnpm test:e2e             # 프로덕션 빌드를 데스크톱·모바일에서, axe(WCAG 2.2 AA)
+pnpm check                # static → unit → build → size → e2e → lighthouse(Linux면 visual도)
+pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 인자를 받음
 ```
+
+- 단계: `static`(ESLint·Steiger·typecheck), `unit`(Vitest + 커버리지 기준: 로직 계층 80%, 전체 기준선), `build`(Nuxt·Storybook), `size`(size-limit, `.size-limit.js`), `e2e`(데스크톱·모바일·axe, 실차 연동), `visual`(시각 회귀, Linux 기준 이미지), `lighthouse`(소개 화면 네 범주 100점, `--upload.target=filesystem`).
+- 번들 예산·Lighthouse 기준·커버리지 기준선은 낮추지 않습니다. 넘으면 원인을 고치고, 늘려야 하면 PR에 까닭을 적습니다.
+- 서버 API·SSE 부하는 `pnpm load:test`로 이 기기에서만 잽니다(운영 주소·운영 DB에 쓰지 않음).
 
 - 서울 지도는 로컬 OSM 데이터(`public/maps/seoul.json`, `pnpm build:map`으로 생성)를 저장소에서 그대로 읽어 인터넷 없이도 그려집니다. 원격 지도·타일 서버를 쓰지 않습니다.
 - E2E는 3D 모델 요청을 막고 돕니다(`tests/e2e/fixtures.ts`). 실제 모델은 `models.spec.ts`, 실차 연동은 `live` 프로젝트, 서비스 워커 오프라인은 `offline.spec.ts`가 따로 봅니다.

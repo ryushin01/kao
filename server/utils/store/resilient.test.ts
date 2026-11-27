@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createMemoryStore } from './memory'
 import { createResilientStore, FALLBACK_RETRY_MS, isRejectedByDatabase } from './resilient'
+import type { LiveIssueRecord } from '../sim/types'
 import type { Store } from './types'
 
 /** listActionsSince·findUserByLogin만 바꾼 저장소. down이면 Neon이 끊긴 것처럼 연결 오류를 던집니다. */
@@ -120,5 +121,56 @@ describe('checkDegraded', () => {
     expect(await store.checkDegraded()).toBe(true)
     // 실패를 겪은 뒤 30초 동안은 다시 묻지 않습니다.
     expect(await store.checkDegraded()).toBe(true)
+  })
+})
+
+describe('모든 저장소 기능', () => {
+  it('DB가 끊긴 동안 모든 기능을 대체 저장소(메모리)로 처리합니다', async () => {
+    const { primary, state } = fakePrimary()
+    const store = createResilientStore(primary, () => createMemoryStore())
+    state.down = true
+    await store.listActionsSince(0)
+    expect(store.degraded).toBe(true)
+    const calls = state.calls
+    const now = Date.now()
+    const device = { id: 'd1', vehicleId: 'kao-0001', name: '시험', tokenHash: 'h1', createdAt: now, revokedAt: null, lastSeenAt: null, webhookUrl: 'https://example.com/hook', webhookSecret: 's' }
+
+    expect(await store.insertAction({ id: 'a1', issueId: 'i1', vehicleId: 'kao-0001', action: 'notify-rider', sentAt: now, userId: 'user-operator' })).toBe(true)
+    await store.expireCommands('i1', now)
+    expect(await store.takeCommands('kao-0001', now)).toEqual([])
+    expect(await store.ackCommand({ id: 'none', vehicleId: 'kao-0001', ack: { at: now, result: 'applied', message: null }, now })).toBe('missing')
+    await store.markCommandDelivered('a1', now)
+    await store.insertDevice(device)
+    expect((await store.findDeviceByTokenHash('h1'))?.id).toBe('d1')
+    expect(await store.listWebhookDevices('kao-0001')).toHaveLength(1)
+    await store.touchDevice('d1', now)
+    expect(await store.revokeDevice('d1', now)).toBe(true)
+    expect((await store.findUserById('user-operator'))?.login).toBe('operator')
+    await store.createSession({ id: 's1', userId: 'user-operator', createdAt: now, expiresAt: now + 60_000 })
+    expect((await store.findSessionUser('s1', now))?.login).toBe('operator')
+    await store.deleteSession('s1')
+    const attempts = await store.reserveLoginAttempt(['k'], now, 60_000)
+    await store.releaseLoginAttempt('k', attempts.k!.windowStart)
+    await store.resetLoginAttempts('k')
+    await store.pruneRecords(now)
+    await store.savePushSubscription({ endpoint: 'https://fcm.googleapis.com/x', p256dh: 'p', auth: 'a', userId: 'user-operator' })
+    expect(await store.listPushSubscriptions()).toHaveLength(1)
+    expect(await store.claimDelivery('i1', 'https://fcm.googleapis.com/x')).toBe(true)
+    await store.releaseDelivery('i1', 'https://fcm.googleapis.com/x')
+    await store.deletePushSubscription('https://fcm.googleapis.com/x', 'user-operator')
+    await store.insertReading({ vehicleId: 'kao-0001', at: now, metrics: { coolant: 90 } })
+    expect(await store.listReadingsSince(now - 1)).toHaveLength(1)
+    expect(await store.listVehicleReadings('kao-0001', now - 1, now)).toHaveLength(1)
+    expect(await store.latestReadingAt('kao-0001')).toBe(now)
+    expect(await store.lastPositionedReading('kao-0001', now - 1)).toBeNull()
+    await store.deleteReadingsBefore(now - 1)
+    const issue: LiveIssueRecord = { id: 'live-1', vehicleId: 'kao-0001', metricKey: 'coolant', severity: 'warning', detectedAt: now, clearedAt: null, resolvedAt: null, checkedAt: now }
+    expect(await store.insertLiveIssue(issue)).toBe(true)
+    expect(await store.listLiveIssues(0)).toHaveLength(1)
+    expect(await store.listOpenLiveIssues('kao-0001')).toHaveLength(1)
+    expect(await store.updateLiveIssue({ ...issue, checkedAt: now + 1 }, now)).toBe(true)
+    expect(await store.liveIssueWatermarks('kao-0001')).toEqual({ coolant: now + 1 })
+    // 끊긴 동안에는 DB를 한 번도 묻지 않았습니다.
+    expect(state.calls).toBe(calls)
   })
 })

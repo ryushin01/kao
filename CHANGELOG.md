@@ -1,6 +1,17 @@
 # 버전 기록
 
 
+## 1.4.2 — 2026-11-27
+
+- `pnpm check`(`scripts/check.mjs`): CI와 같은 검사를 한 명령으로(static·unit·build·size·e2e·visual·lighthouse 단계, 고른 단계만도). CI가 이 단계를 작업마다 부름
+- 커버리지(`@vitest/coverage-v8`): 로직 계층(시뮬레이션, 경고·위험 기준과 원격 조치 상태, 세션·로그인 시도 제한·DB 대체 저장소, 크론 판정)은 줄·분기·함수·문장 80%, 전체는 도입 때 잰 값(줄 68·분기 63·함수 69·문장 67%) 아래로 못 내려가게 함. 테스트 추가: 크론 알림 API(비밀 확인·4시대 기록 정리·정리 실패), 원격 조치(조치 중·409·404·422)와 관제 기록 기억, 세션 요청 규칙(같은 출처·요청 주소·권한·운영 비밀 없음), 알림 검사 주기·실패 기록, 대체 저장소 전 기능. 도입 전 전체 줄 66.18% → 68.6%
+- 시각 회귀(Playwright `toHaveScreenshot`): 소개·로그인·404·관제 센터·탈것 상세(데스크톱·모바일)와 Storybook 모든 스토리. 캔버스(three.js·Rive·블랙홀 배경)는 숨기고 가리며, 실시간 값·ECharts는 가리고, 관제 화면은 실시간 스트림을 끊어 멈춤. 기준 이미지는 Linux CI 결과물
+- 번들 예산(size-limit, gzip, 새로 둠): 첫 화면 104 kB, 3D 관제 지도(three.js) 185 kB, ECharts 205 kB, Rive 런타임 92 kB, Rive WASM 993 kB(잰 값 103.54·184.13·204.17·91.15·992.38 kB)
+- Lighthouse CI(새로 둠): 소개 화면 성능·접근성·권장 사항·SEO 모두 100점(세 번 중간값, 깨끗한 CI 러너). 결과는 저장소 안에만(`--upload.target=filesystem`)
+- 서버 API·SSE 부하 측정 `pnpm load:test`(로컬만, DB 없이 띄운 운영 빌드)
+- CI: 작업을 나눔(`static`·`unit`·`build` 동시 → 빌드 결과물을 `e2e` 두 조각·`visual`·`lighthouse`가 다시 씀 → 필수 검사 `check`). 캐시(pnpm, `.nuxt`·`.output`·Storybook 빌드, Playwright 브라우저), 문서만 바뀌면 검사 건너뜀, 이전 실행 취소. 커버리지·Lighthouse 점수 표를 작업 요약에 쓰고, 실패할 때만 리포트·차이 이미지를 7일 올림
+- 문서: CI·시각 회귀·부하 측정(개발 가이드), AGENTS.md 검사 명령
+
 ## 1.4.1 — 2026-11-27
 
 - Neon이 끊긴 배포본: Neon에 닿지 못하면(네트워크·DNS·Neon 장애·사용 한도) 같은 요청을 메모리 저장소(데모 계정·시간 기반 시뮬레이션)로 처리하고, 30초 뒤 첫 요청에서 다시 Neon을 물어 돌아옴(`server/utils/store/resilient.ts`). DB가 요청을 읽고 거절한 오류(SQLSTATE 22·23·42)는 대신하지 않음

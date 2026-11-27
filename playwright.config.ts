@@ -2,6 +2,9 @@ import { defineConfig, devices } from '@playwright/test'
 
 // 다른 서버와 겹치면 E2E_PORT로 바꿉니다.
 const PORT = Number(process.env.E2E_PORT ?? 3100)
+const STORYBOOK_PORT = Number(process.env.STORYBOOK_PORT ?? 6106)
+// 시각 회귀(tests/visual)는 VISUAL=1일 때만 넣습니다. 기준 이미지는 Linux CI가 만든 것이라 macOS 등에서는 글꼴 렌더링이 달라 맞지 않습니다.
+const VISUAL = process.env.VISUAL === '1'
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -27,13 +30,25 @@ export default defineConfig({
     ...(process.env.SCREENSHOTS === '1'
       ? [{ name: 'screenshots', use: { ...devices['Desktop Chrome'] }, testMatch: /readme\.screenshots\.ts/ }]
       : []),
+    ...(VISUAL
+      ? [
+          { name: 'visual-desktop', testDir: './tests/visual', testMatch: /\.visual\.ts$/, use: { ...devices['Desktop Chrome'] } },
+          { name: 'visual-mobile', testDir: './tests/visual', testMatch: /screens\.visual\.ts$/, use: { ...devices['Pixel 7'] } },
+        ]
+      : []),
   ],
+  // 기준 이미지는 운영체제 이름을 붙이지 않고 프로젝트마다 둡니다(Linux CI에서만 비교).
+  snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002 } },
   // 프로덕션 빌드로 검사합니다.
-  webServer: {
-    command: 'node .output/server/index.mjs',
-    port: PORT,
-    // 언제 열어도 조치할 문제가 있도록 문제를 자주 내는 시뮬레이션으로 띄웁니다.
-    env: { PORT: String(PORT), NITRO_PORT: String(PORT), KAO_SIM_PROFILE: 'busy', INGEST_TOKEN: 'e2e-ingest-token' },
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: 'node .output/server/index.mjs',
+      port: PORT,
+      // 언제 열어도 조치할 문제가 있도록 문제를 자주 내는 시뮬레이션으로 띄웁니다.
+      env: { PORT: String(PORT), NITRO_PORT: String(PORT), KAO_SIM_PROFILE: 'busy', INGEST_TOKEN: 'e2e-ingest-token' },
+      reuseExistingServer: false,
+    },
+    ...(VISUAL ? [{ command: `node scripts/serve-static.mjs storybook-static ${STORYBOOK_PORT}`, port: STORYBOOK_PORT, reuseExistingServer: false }] : []),
+  ],
 })

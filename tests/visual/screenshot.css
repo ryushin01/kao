@@ -1,0 +1,5 @@
+/* 시각 회귀 촬영 때만 넣는 스타일: three.js·Rive·블랙홀 배경 캔버스를 숨깁니다(가림 상자는 그대로 그 자리에 찍힘).
+   GPU 없는 CI에서 WebGL 캔버스를 읽어 오는 데(ReadPixels) 몇 초씩 걸려 안정된 두 장을 제때 찍지 못하기 때문입니다. */
+canvas {
+  visibility: hidden !important;
+}
