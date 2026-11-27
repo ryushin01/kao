@@ -27,6 +27,9 @@ export default defineNuxtConfig({
   },
   // 컴포넌트·컴포저블은 자동 가져오기 대신 공개 API로 명시해서 가져옵니다.
   imports: { autoImport: false },
+  // 링크가 보이기만 해도 그 화면 조각을 받아 실행하면(기본값) 소개 화면 첫 로딩의 주 스레드를 막아(관제 센터·로그인 조각),
+  // 링크에 포인터를 올리거나 초점이 갔을 때 받습니다(누르기 전에는 받아 둠).
+  experimental: { defaults: { nuxtLink: { prefetchOn: { visibility: false, interaction: true } } } },
   components: { dirs: [] },
   css: ['@app/styles/index.css'],
   app: {

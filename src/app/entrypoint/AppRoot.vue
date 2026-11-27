@@ -2,7 +2,16 @@
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { NuxtPage } from '#components'
 import { useRoute } from '#imports'
-import { attachFonts, initMotionPreference, initOnlineStatus, registerOfflineSupport, rememberSignedInUser, savePageForOffline, useOnline } from '@shared/lib'
+import {
+  attachFonts,
+  initMotionPreference,
+  initOnlineStatus,
+  registerOfflineSupport,
+  rememberSignedInUser,
+  savePageForOffline,
+  useOnline,
+  whenIdleAfterFirstUse,
+} from '@shared/lib'
 import { homePathFor, useDemoFallback, useSession } from '@entities/session'
 import { RouteLoader } from '@widgets/route-loader'
 import { SiteFooter } from '@widgets/site-footer'
@@ -18,10 +27,13 @@ const mounted = ref(false)
 onMounted(() => (mounted.value = true))
 
 onMounted(initMotionPreference)
-// 한글 나머지 글자 조각(화면 글자 파일에 없는 글자)은 첫 화면 뒤에 붙입니다.
+// 한글 나머지 글자 조각(화면 글자 파일에 없는 글자, 사용자가 입력한 글자 등)은 첫 화면 뒤 화면을 쓰기 시작하거나 15초 뒤
+// 한가할 때 붙입니다. @font-face 수백 개를 더하면 스타일을 다시 계산해 첫 로딩의 주 스레드를 막기 때문입니다.
 onMounted(() => {
-  attachFonts('/fonts/kao-sans-rest.css')
-  attachFonts('/fonts/orbit-rest.css')
+  whenIdleAfterFirstUse(() => {
+    attachFonts('/fonts/kao-sans-rest.css')
+    attachFonts('/fonts/orbit-rest.css')
+  })
 })
 // 오프라인 저장: 연 화면과 지도·모델·글꼴을 이 기기에 저장해 연결이 끊겨도 보여 줍니다.
 // 개발 서버에서는 등록하지 않습니다(고친 모듈 대신 저장해 둔 옛 파일이 나오지 않게).
