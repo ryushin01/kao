@@ -200,6 +200,13 @@ jobs:
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
       - run: pnpm check lighthouse
+      # 임시 진단: 실패하면 트레이스를 남김
+      - if: failure()
+        run: |
+          PORT=3201 NITRO_PORT=3201 node .output/server/index.mjs & sleep 3
+          LH=$(ls node_modules/.pnpm/lighthouse@*/node_modules/lighthouse/cli/index.js | head -1)
+          CHROME_PATH=$(node -p "require('@playwright/test').chromium.executablePath()") node "$LH" http://localhost:3201/ --chrome-flags="--headless=new --no-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader" --save-assets --output=json --output-path=.lighthouseci/trace/home.json --quiet || true
+          ls -la .lighthouseci/trace || true
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
