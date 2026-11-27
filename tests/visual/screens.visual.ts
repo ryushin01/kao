@@ -25,6 +25,8 @@ const LIVE = [
   '.vehicle__state',
   '.status-badge',
   '.metric',
+  // 탈것 화면의 문제 목록(시뮬레이션 시각에 따라 문제가 생기고 사라짐)
+  '.vehicle__issues',
 ]
 
 function masks(page: Page): Locator[] {

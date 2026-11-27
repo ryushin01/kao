@@ -247,7 +247,7 @@ axe를 통과해도 KWCAG 2.2를 모두 만족하는 것은 아니므로 새 화
 | `size` | size-limit 번들 예산(gzip, `.size-limit.js`): 첫 화면(소개 HTML이 받는 JS·CSS) 104 kB, 3D 관제 지도(three.js 조각) 185 kB, ECharts 조각 205 kB, Rive 런타임 조각 92 kB, Rive WASM 993 kB. 조각 이름에 해시만 있어 `scripts/size-entries.mjs`가 운영 빌드 서버의 소개 HTML과 조각 내용으로 묶음을 찾음 |
 | `e2e` | Playwright 데스크톱·모바일(axe 포함), 마지막 조각에서 실차 연동(`live`). `--shard=1/2`처럼 나눠 돌림 |
 | `visual` | 시각 회귀(아래). Linux에서만 |
-| `lighthouse` | Lighthouse CI(`lighthouserc.cjs`): 소개 화면 세 번 재어 중간값으로 성능·접근성·권장 사항·SEO 모두 100점. 결과는 `.lighthouseci`에만 둠(`--upload.target=filesystem`). 점수 표를 작업 요약에 씀 |
+| `lighthouse` | Lighthouse CI(`lighthouserc.cjs`): 소개 화면을 데스크톱으로 세 번 재어 중간값으로 성능·접근성·권장 사항·SEO 모두 100점. 모바일(CPU 4배 느리게)도 재어 기록만 함(성능 90~96점, 남은 것은 Vue 하이드레이션·첫 배치 작업). 결과는 `.lighthouseci`에만 둠(`--upload.target=filesystem`). 점수 표를 작업 요약에 씀 |
 
 CI 작업: `changes`(문서 `docs/`·`*.md`만 바뀌면 검사를 건너뜀) → `static`·`unit`·`build`(동시에) → `build`가 만든 `.output`·`storybook-static`을 결과물로 넘겨 `e2e`(두 조각)·`visual`·`lighthouse`가 다시 씀 → 저장소 보호 규칙의 필수 검사 `check`가 모두 통과(또는 건너뜀)했는지 봅니다. 같은 브랜치에 새로 푸시하면 이전 실행을 취소합니다(`concurrency`).
 
@@ -262,6 +262,12 @@ CI 작업: `changes`(문서 `docs/`·`*.md`만 바뀌면 검사를 건너뜀) �
 - 움직이는 것은 멈추거나 가립니다: 동작 줄이기, CSS 애니메이션 끔, 캔버스(three.js·Rive·블랙홀 배경)는 촬영 스타일(`tests/visual/screenshot.css`)로 숨기고 그 자리를 가림, ECharts·시계·속도·지표·건수·상태 배지·지도 이름표도 가림. 관제 센터·탈것 화면은 실시간 스트림을 끊어 서버가 그린 상태에서 멈추고 보이는 영역만 찍습니다.
 - 기준 이미지는 Linux CI가 만든 것입니다. 글꼴 렌더링이 운영체제마다 달라 macOS에서는 `pnpm check`가 이 단계를 건너뜁니다(`--force-visual`로 강제).
 - 화면을 바꿨으면 CI의 `visual` 작업이 실패하며 올린 결과물(`visual-diff`)에서 `…-actual.png`를 확인하고 기준 이미지로 바꿔 넣습니다. 기준 이미지가 없을 때도 같은 방법으로 만듭니다.
+
+### 첫 화면 성능(Lighthouse로 찾은 것)
+
+- GPU 없는 기기(CI 러너, 저사양 기기)에서는 WebGL 컨텍스트를 만드는 일 자체가 CPU로 초기화해 1초 넘게 주 스레드를 막습니다. 소개 화면의 블랙홀 배경은 첫 사용(포인터·키·터치·휠) 또는 15초 뒤 한가할 때 셰이더를 시작하고(`whenIdleAfterFirstUse`, `@shared/lib`), 확인용 컨텍스트(`isWebGLAvailable`)를 따로 만들지 않습니다. 턴테이블·관제 지도는 화면 가까이 올 때 확인합니다.
+- `NuxtLink` 미리 받기는 포인터·초점 때만 합니다(`nuxt.config.ts`의 `experimental.defaults.nuxtLink.prefetchOn`). 보이기만 해도 받으면 화면 조각을 실행해 첫 로딩을 막습니다.
+- 한글 나머지 글자 조각 CSS(@font-face 수백 개)는 첫 사용 뒤 붙입니다. 첫 화면 아래 장은 `content-visibility: auto`로 화면 가까이 올 때 배치합니다.
 
 ### 부하 측정(로컬만)
 
