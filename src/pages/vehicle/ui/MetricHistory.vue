@@ -118,6 +118,7 @@ watch([metricKey, minutes], load)
       :unit="metric.unit"
       :precision="metric.precision"
       :thresholds="thresholds"
+      :direction="metric.direction"
       :loading="loading"
     />
     <p v-else-if="!error" class="history__note">기록을 불러오는 중입니다.</p>
