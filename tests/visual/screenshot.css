@@ -8,3 +8,8 @@ canvas {
 .event-horizon__fallback {
   visibility: hidden !important;
 }
+
+/* 탈것 화면의 문제 목록은 가리지만, 문제 수에 따라 높이가 달라 가린 상자 크기가 바뀝니다. 촬영 때는 화면 아래까지 늘립니다. */
+.vehicle__issues {
+  min-height: 100vh !important;
+}
