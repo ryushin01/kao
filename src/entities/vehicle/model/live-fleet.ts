@@ -16,6 +16,15 @@ export interface LiveFleetOptions {
   rememberAs?: () => string | null | undefined
 }
 
+/** 현재 프레임 응답을 JSON으로 읽습니다. 읽지 못하면 undefined(예외로 연결 복구를 막지 않음). */
+function parseFrame(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
+  }
+}
+
 /** 다시 연결할 때 기다리는 시간(ms): 1·2·4·8·16초, 그 뒤로는 30초마다 */
 const RETRY_DELAYS = [1000, 2000, 4000, 8000, 16000, 30000]
 /** 탭이 이만큼 숨겨져 있으면 스트림을 닫습니다(ms). 다시 보이면 곧바로 이어 받습니다. */
@@ -105,9 +114,16 @@ export function useLiveFleet(initial: Ref<FleetFrame | null | undefined>, { onUn
   async function recover() {
     clearTimeout(retryTimer)
     if (stopped || paused) return
-    let response: Response
+    let response
     try {
-      response = await fetch(FLEET_URL, { headers: { accept: 'application/json' }, cache: 'no-store' })
+      // 재시도는 이 함수가 점점 길게 기다리며 직접 하므로 ofetch의 재시도는 끕니다. 401·5xx는 예외 대신 상태로 봅니다.
+      response = await $fetch.raw<FleetFrame>(FLEET_URL, {
+        headers: { accept: 'application/json' },
+        cache: 'no-store',
+        retry: false,
+        ignoreResponseError: true,
+        parseResponse: parseFrame,
+      })
     } catch {
       scheduleRecovery()
       return
@@ -123,11 +139,8 @@ export function useLiveFleet(initial: Ref<FleetFrame | null | undefined>, { onUn
       scheduleRecovery()
       return
     }
-    try {
-      accept((await response.json()) as FleetFrame)
-    } catch {
-      // 프레임을 읽지 못해도 스트림은 다시 엽니다.
-    }
+    // 프레임을 읽지 못해도 스트림은 다시 엽니다.
+    if (response._data) accept(response._data)
     connect()
   }
 

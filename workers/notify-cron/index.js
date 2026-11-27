@@ -7,9 +7,13 @@
  * 스트림이 30초마다 검사하고, 크론은 기억이 끝나면(길어야 1시간) 다시 부릅니다. 한국 시간 4시대(서버가 오래된 기록을
  * 지우는 때)에는 기억과 상관없이 부릅니다.
  *
+ * 요청은 ofetch로 보냅니다(wrangler가 배포할 때 저장소의 node_modules에서 함께 묶음).
+ *
  * env.SITE_URL: wrangler.toml의 [vars], env.CRON_SECRET: `wrangler secret put CRON_SECRET`(Vercel·GitHub와 같은 값),
  * env.GATE: KV 네임스페이스(없으면 기억하지 않고 늘 부름)
  */
+import { ofetch } from 'ofetch'
+
 const GATE_KEY = 'no-subscribers'
 const GATE_MS = 60 * 60_000
 
@@ -36,11 +40,15 @@ async function callNotify(env, scheduledTime) {
     console.log(JSON.stringify({ scheduled: new Date(scheduledTime).toISOString(), skipped: 'no-subscribers', until: new Date(gate.until).toISOString() }))
     return
   }
-  const response = await fetch(new URL('/api/cron/notify', env.SITE_URL), {
+  // 재시도는 끕니다(다음 크론이 5분 뒤 다시 부름). 실패한 상태 코드도 기록에 남기려고 4xx·5xx는 예외 대신 응답으로 받습니다.
+  const response = await ofetch.raw(new URL('/api/cron/notify', env.SITE_URL).href, {
     headers: { authorization: `Bearer ${env.CRON_SECRET}`, 'user-agent': 'kao-notify-cron' },
     signal: AbortSignal.timeout(25_000),
+    retry: false,
+    ignoreResponseError: true,
+    responseType: 'text',
   })
-  const body = await response.text()
+  const body = response._data ?? ''
   // 결과는 `wrangler tail`과 Cloudflare 대시보드의 로그로 봅니다. 실패하면 예외로 남겨 실행 기록에 오류로 보이게 합니다.
   console.log(JSON.stringify({ scheduled: new Date(scheduledTime).toISOString(), status: response.status, body: body.slice(0, 200) }))
   if (!response.ok) throw new Error(`/api/cron/notify ${response.status}`)

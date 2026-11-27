@@ -56,6 +56,12 @@ export interface SeoulMapLayers {
   buildings: MeshArrays
 }
 
+/**
+ * 지도 데이터 요청 설정(메인 스레드와 웹 워커가 같이 씀). 실패하면 지도를 다음에 열 때 다시 받으므로 ofetch의 재시도는 끄고,
+ * 4xx·5xx는 예외 대신 상태로 받아 같은 안내 문구로 실패를 알립니다.
+ */
+export const MAP_FETCH_OPTIONS = { retry: false, ignoreResponseError: true, responseType: 'json' } as const
+
 /** 도로 등급별 폭(m, 멀리서도 보이게 실제보다 넓게)과 색. 낮은 등급부터 그려 큰길이 위에 옵니다. */
 export const ROAD_STYLE: ReadonlyArray<readonly [RoadKind, number, string]> = [
   ['minor', 9, '#1a1617'],

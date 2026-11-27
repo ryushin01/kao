@@ -52,7 +52,7 @@ Vercel 프로젝트 `kao` 하나에 화면(Nuxt SSR)과 `/api` 함수를 함께 
 
 `workers/notify-cron`은 크론으로만 실행되는 워커입니다(HTTP 주소를 열지 않음, `workers_dev = false`). 부르는 주소는 `wrangler.toml`의 `SITE_URL`, 인증은 워커 비밀 `CRON_SECRET`입니다.
 
-아래 명령은 모두 저장소 루트에서 실행합니다(`--config`의 경로가 저장소 루트 기준).
+아래 명령은 모두 저장소 루트에서 실행합니다(`--config`의 경로가 저장소 루트 기준). 워커는 요청에 `ofetch`를 쓰고 wrangler가 배포할 때 저장소의 `node_modules`에서 함께 묶으므로, 먼저 `pnpm install`을 해 둡니다.
 
 ```bash
 npx wrangler@4.162.0 deploy --config workers/notify-cron/wrangler.toml                   # 크론 트리거(*/5 * * * *)와 함께 배포

@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, DataTexture, DoubleSide, Group, LessEqualDepth, LinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three'
-import { buildMapLayers, RAIL_STYLE, ribbonArrays, ROAD_STYLE } from './map-geometry'
+import { buildMapLayers, MAP_FETCH_OPTIONS, RAIL_STYLE, ribbonArrays, ROAD_STYLE } from './map-geometry'
 import type { MapBounds, MeshArrays, SeoulMapData, SeoulMapLayers } from './map-geometry'
 
 /**
@@ -32,9 +32,9 @@ function buildInWorker(unit: number) {
 }
 
 async function buildOnMainThread(unit: number) {
-  const response = await fetch(SEOUL_MAP_URL)
-  if (!response.ok) throw new Error(`지도 데이터를 받지 못했습니다(${response.status}).`)
-  return buildMapLayers((await response.json()) as SeoulMapData, unit)
+  const response = await $fetch.raw<SeoulMapData>(SEOUL_MAP_URL, MAP_FETCH_OPTIONS)
+  if (!response.ok || !response._data) throw new Error(`지도 데이터를 받지 못했습니다(${response.status}).`)
+  return buildMapLayers(response._data, unit)
 }
 
 let request: Promise<SeoulMapLayers | null> | null = null
