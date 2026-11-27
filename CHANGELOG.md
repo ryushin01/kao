@@ -1,6 +1,12 @@
 # 버전 기록
 
 
+## 1.3.1 — 2026-11-27
+
+- 로딩 화면: 두 번째 화면 이동부터 Rive 계기판 대신 진행 막대만 뜨던 문제를 고침. 읽어 둔 Rive 파일(`RiveFile`)은 만든 쪽 몫의 참조가 없어, 첫 이동 뒤 계기판을 정리하면(`Rive.cleanup`) 마지막 참조가 풀려 파일이 지워졌음(콘솔 'Problem loading file; may be corrupt!'). 파일을 읽은 뒤 참조를 하나 잡아 둠. 운영에서 첫 이동 뒤 다시 띄워 확인함
+- README 기술 스택 그림의 깨진 링크(`]]`)를 고침
+- 테스트: E2E에 로딩 화면을 두 번 띄워도 계기판을 다시 그리는지 더함(고치기 전 실패 확인)
+
 ## 1.3.0 — 2026-11-27
 
 - 화면 이동 로딩 화면: 화면을 옮길 때(`page:loading:start`~`end`, NuxtLoadingIndicator 자리) 300ms가 넘으면 Rive로 만든 주행 계기판을 띄움(`src/widgets/route-loader`). 불러오는 동안 속도계(`speedValue`·`speedControl`)와 호(`arcValue`)가 진행률에 맞춰 차오르고, 다 받으면 속도를 끝까지 올리고 페달을 떼며 가속 버튼의 확인 신호(`confirmed`)를 낸 뒤 사라짐. 계기판 색(`primaryColor`·`secondaryColor`)은 KAO 진홍(#ff5c4d·#3a0000)으로 넣고, 기어 `D`·주행 모드 `Sport`, 상태 머신 `Startup-SM`의 `dashboardReady`로 시동 화면을 건너뜀. 아트보드·상태 머신·뷰 모델 이름은 런타임으로 읽어 확인

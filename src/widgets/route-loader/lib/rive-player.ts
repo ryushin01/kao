@@ -39,6 +39,9 @@ export async function loadDrivingUiFile(): Promise<RiveFile> {
   if (!response.ok) throw new Error(`로딩 화면 파일을 받지 못했습니다(${response.status}).`)
   const file = new RiveFile({ buffer: await response.arrayBuffer(), enableRiveAssetCDN: false })
   await file.init()
+  // 만든 쪽(이 모듈)의 참조를 하나 잡아 둡니다. RiveFile은 만든 쪽 몫의 참조가 없어, 화면을 한 번 옮기고 계기판을 정리하면
+  // (Rive.cleanup) 마지막 참조가 풀려 파일이 지워지고, 다음 이동부터 'Problem loading file'로 진행 막대만 떴습니다.
+  file.getInstance()
   return file
 }
 

@@ -108,6 +108,20 @@ test.describe('화면 이동 로딩 화면', () => {
       expect(await link.evaluate((element) => element === document.activeElement)).toBe(true)
     })
 
+    test('두 번째 이동부터도 Rive 계기판을 다시 그립니다(읽어 둔 파일을 다시 씀)', async ({ page }) => {
+      test.setTimeout(90_000)
+      await page.goto('/')
+      await riveLoaded(page)
+      const canvas = page.locator('.route-loader__canvas')
+      for (let round = 0; round < 2; round += 1) {
+        await loadingHook(page, 'page:loading:start')
+        await expect(canvas).toHaveClass(/route-loader__canvas--ready/, { timeout: 15_000 })
+        await expect(page.locator('.route-loader__fallback')).toHaveCount(0)
+        await loadingHook(page, 'page:loading:end')
+        await expect(page.locator('.route-loader__backdrop')).toHaveCount(0)
+      }
+    })
+
     test('300ms 안에 끝나는 이동은 로딩 화면을 띄우지 않습니다', async ({ page }) => {
       await page.goto('/')
       // 로딩 훅을 100ms 간격으로 부릅니다(타이머 순서가 같아 부하가 커도 결과가 같음).
