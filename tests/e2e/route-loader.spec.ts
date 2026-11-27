@@ -21,6 +21,32 @@ async function riveLoaded(page: Page) {
   await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => entry.name.endsWith('/rive/driving-ui.riv')), null, {
     timeout: 30_000,
   })
+  await mainThreadSettled(page)
+}
+
+/**
+ * 받은 Rive 런타임(WASM)과 파일을 읽는 동안(GPU 없는 CI에서는 CPU로 몇 초) 화면의 메인 스레드가 멈춥니다. 그때 로딩 훅을
+ * 부르면 300ms 타이머도 화면 검사도 돌지 못해 시간 초과가 납니다(CI에서 7초 뒤에야 계기판이 보였음). 100ms 타이머가 제때
+ * (200ms 안에) 다섯 번 이어 돌 때까지 기다립니다.
+ */
+async function mainThreadSettled(page: Page) {
+  const responsive = () =>
+    page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          let rounds = 0
+          const check = (scheduledAt: number) => {
+            if (performance.now() - scheduledAt > 200) return resolve(false)
+            rounds += 1
+            if (rounds === 5) return resolve(true)
+            const next = performance.now()
+            setTimeout(() => check(next), 100)
+          }
+          const first = performance.now()
+          setTimeout(() => check(first), 100)
+        }),
+    )
+  await expect.poll(responsive, { timeout: 30_000 }).toBe(true)
 }
 
 test.describe('화면 이동 로딩 화면', () => {
