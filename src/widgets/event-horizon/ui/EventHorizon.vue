@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { isWebGLAvailable, useMotion } from '@shared/lib'
+import { useMotion, whenIdleAfterFirstUse } from '@shared/lib'
 import { createShaderCanvas } from '../lib/shader-canvas'
 import type { ShaderCanvas } from '../lib/shader-canvas'
 import { fragmentShader } from '../lib/shaders'
@@ -8,9 +8,14 @@ import { fragmentShader } from '../lib/shaders'
 /**
  * 스크롤할수록 블랙홀(사건의 지평선)에 다가가는 배경입니다. 꾸밈용이라 보조기기에서는 숨깁니다.
  * 셰이더 하나만 그리므로 three.js 없이 WebGL을 직접 씁니다(소개 화면 첫 로딩에서 three.js를 받지 않음).
+ * WebGL context를 만드는 일은 GPU 없는 기기에서 CPU로 초기화해 주 스레드를 오래 막으므로(CI의 Lighthouse에서 1초 넘는
+ * 긴 task), 첫 화면 뒤 화면을 쓰기 시작하거나 15초가 지나 한가할 때 시작하고 그 전에는 CSS로 그린 배경을 보입니다.
+ * context를 따로 만들어 확인하지 않고(isWebGLAvailable) 셰이더용 context를 바로 만들어, 실패하면 CSS 배경으로 둡니다.
  */
 const canvas = ref<HTMLCanvasElement | null>(null)
 const supported = ref(true)
+const started = ref(false)
+let cancelStart = () => {}
 const { paused } = useMotion()
 let stage: ShaderCanvas | null = null
 let target = 0
@@ -25,8 +30,8 @@ const readScroll = () => {
   }
 }
 
-onMounted(() => {
-  if (!canvas.value || !isWebGLAvailable()) {
+function start() {
+  if (!canvas.value) {
     supported.value = false
     return
   }
@@ -54,14 +59,20 @@ onMounted(() => {
     supported.value = false
     return
   }
+  started.value = true
   stage.setPlaying(!paused.value)
   readScroll()
   window.addEventListener('scroll', readScroll, { passive: true })
+}
+
+onMounted(() => {
+  cancelStart = whenIdleAfterFirstUse(start)
 })
 
 watch(paused, (value) => stage?.setPlaying(!value))
 
 onBeforeUnmount(() => {
+  cancelStart()
   window.removeEventListener('scroll', readScroll)
   stage?.dispose()
   stage = null
@@ -71,7 +82,8 @@ onBeforeUnmount(() => {
 <template>
   <div class="event-horizon" aria-hidden="true">
     <canvas v-if="supported" ref="canvas" class="event-horizon__canvas" />
-    <div v-else class="event-horizon__fallback" />
+    <!-- 셰이더를 시작하기 전과 WebGL을 쓸 수 없을 때 -->
+    <div v-if="!started" class="event-horizon__fallback" />
   </div>
 </template>
 

@@ -3,3 +3,8 @@
 canvas {
   visibility: hidden !important;
 }
+
+/* 블랙홀 배경은 화면을 쓰기 시작한 뒤 셰이더로 바뀝니다. 바뀌기 전후가 같게 찍히도록 CSS 배경도 숨깁니다. */
+.event-horizon__fallback {
+  visibility: hidden !important;
+}

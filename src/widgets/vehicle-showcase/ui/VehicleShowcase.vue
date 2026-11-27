@@ -46,12 +46,20 @@ async function start() {
 
 const reload = () => window.location.reload()
 
+// WebGL을 쓸 수 있는지는 화면 가까이 왔을 때 확인합니다. 확인도 WebGL context를 만드는 일이라 GPU 없는 기기에서는
+// 주 스레드를 오래 막아, 미니어처가 아래쪽에 있는 소개 화면의 첫 로딩에서 하지 않습니다.
 onMounted(() => {
-  if (!canvas.value || !isWebGLAvailable()) {
+  if (!canvas.value) {
     supported.value = false
     return
   }
-  stopWatching = whenNearViewport(canvas.value, () => void start())
+  stopWatching = whenNearViewport(canvas.value, () => {
+    if (!isWebGLAvailable()) {
+      supported.value = false
+      return
+    }
+    void start()
+  })
 })
 
 watch(
