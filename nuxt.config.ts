@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 const src = (path: string) => fileURLToPath(new URL(`./src/${path}`, import.meta.url))
 
 /**
- * 파일 이름에 해시가 없는 정적 자산(3D 모델·지도·글꼴 조각·아이콘)의 캐시. 하루 동안은 다시 묻지 않고, 그 뒤 일주일은
+ * 파일 이름에 해시가 없는 정적 자산(3D 모델·지도·글꼴 조각·아이콘·로딩 화면 Rive 파일)의 캐시. 하루 동안은 다시 묻지 않고, 그 뒤 일주일은
  * 옛 파일을 바로 쓰면서 뒤에서 새로 받습니다. 바꾼 파일은 하루 안에 퍼지고, 급하면 파일 이름을 바꿉니다(개발 가이드).
  */
 const STATIC_ASSET_CACHE = { headers: { 'cache-control': 'public, max-age=86400, stale-while-revalidate=604800' } }
@@ -77,6 +77,7 @@ export default defineNuxtConfig({
     '/models/**': STATIC_ASSET_CACHE,
     '/maps/**': STATIC_ASSET_CACHE,
     '/fonts/**': STATIC_ASSET_CACHE,
+    '/rive/**': STATIC_ASSET_CACHE,
     '/favicon.svg': STATIC_ASSET_CACHE,
     '/favicon.ico': STATIC_ASSET_CACHE,
     '/apple-touch-icon.png': STATIC_ASSET_CACHE,
@@ -85,6 +86,16 @@ export default defineNuxtConfig({
     '/icon-maskable-512.png': STATIC_ASSET_CACHE,
     '/badge-96.png': STATIC_ASSET_CACHE,
     '/og-image.jpg': STATIC_ASSET_CACHE,
+  },
+  hooks: {
+    // 로딩 화면의 Rive 조각(런타임 포함)은 첫 로딩에서 받지 않습니다. Nuxt가 거는 prefetch 링크도 빼고,
+    // 첫 화면을 다 받고 한가할 때 앱이 직접 받습니다(src/widgets/route-loader/lib/preload.ts).
+    'build:manifest': (manifest) => {
+      const isRive = (key: string) => key.includes('widgets/route-loader/lib/rive-player')
+      for (const chunk of Object.values(manifest)) {
+        if (chunk.isEntry) chunk.dynamicImports = chunk.dynamicImports?.filter((key) => !isRive(key))
+      }
+    },
   },
   eslint: { config: { stylistic: false } },
   typescript: {

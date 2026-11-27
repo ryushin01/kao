@@ -172,6 +172,9 @@ importers:
       '@neondatabase/serverless':
         specifier: ^1.2.0
         version: 1.2.0
+      '@rive-app/canvas':
+        specifier: 2.55.1
+        version: 2.55.1
       h3:
         specifier: 1.15.11
         version: 1.15.11
@@ -1423,6 +1426,9 @@ packages:
 
   '@poppinss/exception@1.2.3':
     resolution: {integrity: sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw==}
+
+  '@rive-app/canvas@2.55.1':
+    resolution: {integrity: sha512-COPV4JYoE41v0t5sYh5b03LqseIFfbqVtCStBQq20oITZQj76JE0/5C2H00XeSsRLHQmq+bSfWIpPb1J8mcKKQ==}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
@@ -6718,6 +6724,8 @@ snapshots:
       supports-color: 10.2.2
 
   '@poppinss/exception@1.2.3': {}
+
+  '@rive-app/canvas@2.55.1': {}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true

@@ -4,6 +4,7 @@ import { NuxtPage } from '#components'
 import { useRoute } from '#imports'
 import { attachFonts, initMotionPreference, initOnlineStatus, registerOfflineSupport, rememberSignedInUser, savePageForOffline, useOnline } from '@shared/lib'
 import { homePathFor, useSession } from '@entities/session'
+import { RouteLoader } from '@widgets/route-loader'
 import { SiteFooter } from '@widgets/site-footer'
 import { SiteHeader } from '@widgets/site-header'
 
@@ -59,6 +60,7 @@ watch(
     <NuxtPage />
   </main>
   <SiteFooter />
+  <RouteLoader />
 </template>
 
 <style scoped>

@@ -39,7 +39,7 @@ test.describe('실제 3D 모델', () => {
     expect(workers.some((url) => url.includes('seoul-map.worker'))).toBe(true)
     await expect(page.getByRole('img', { name: /Lamborghini Aventador 미니어처/ })).toBeVisible()
     // 모델(CC BY 4.0)과 지도 데이터(ODbL) 출처는 README 표에 있고, 바닥글은 그 표로 잇습니다.
-    await expect(page.getByRole('contentinfo').getByRole('link', { name: '3D 모델·지도 데이터 출처 (README)' })).toHaveAttribute(
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: '3D 모델·애니메이션·지도 데이터 출처 (README)' })).toHaveAttribute(
       'href',
       'https://github.com/ryushin01/kao#출처',
     )

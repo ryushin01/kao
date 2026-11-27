@@ -10,7 +10,7 @@
 //   저장본이 없는 /fleet(홈 화면 앱의 시작 주소)을 열면 그 사람의 첫 화면(회원은 자기 탈것)으로 보냅니다.
 // - 관제 센터를 저장할 때 그 화면이 잇는 탈것 화면도 미리 저장합니다(같은 화면은 10분에 한 번, 데이터 절약 모드면 건너뜀).
 // - 빌드 조각(/_nuxt/의 해시 붙은 파일)은 바뀌지 않으므로 저장한 것을 먼저 씁니다.
-// - 지도·3D 모델·글꼴·아이콘은 저장한 것을 바로 쓰고, 뒤에서 새로 받아 둡니다.
+// - 지도·3D 모델·글꼴·아이콘·로딩 화면(Rive)은 저장한 것을 바로 쓰고, 뒤에서 새로 받아 둡니다.
 // - API·실시간 스트림·다른 사이트 요청은 건드리지 않습니다(늘 네트워크).
 // 저장 방식을 바꾸면 CACHE_VERSION을 올립니다(새 서비스 워커가 켜질 때 이전 저장소를 지움).
 // offline.html을 바꾸면 OFFLINE_PAGE_REVISION을 올립니다(이 파일이 바뀌어야 새로 설치되며 안내 화면을 다시 받음).
@@ -45,7 +45,7 @@ const PAGE_EXTRAS = { '/fleet': ['/maps/seoul.json'] }
 
 const HASHED_ASSET = /^\/_nuxt\/[\w.-]+\.(?:js|mjs|css|woff2?|wasm)$/
 const BUILD_META = /^\/_nuxt\/builds\/meta\/[\w-]+\.json$/
-const STATIC_DIRS = ['/maps/', '/models/', '/fonts/']
+const STATIC_DIRS = ['/maps/', '/models/', '/fonts/', '/rive/']
 const STATIC_FILES = ['/favicon.svg', '/favicon.ico', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/badge-96.png', '/manifest.webmanifest']
 
 /** 로그아웃하면 늘어, 그 전에 받기 시작한 로그인 화면을 저장하지 않게 합니다. */
