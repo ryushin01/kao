@@ -237,4 +237,40 @@ axe를 통과해도 KWCAG 2.2를 모두 만족하는 것은 아니므로 새 화
 
 ## CI
 
-`.github/workflows/ci.yml`이 푸시와 PR마다 설치(`--frozen-lockfile`) → ESLint → Steiger → 타입 검사 → 단위 테스트 → 빌드 → Storybook 빌드 → E2E를 차례로 돌립니다. E2E는 CI에서 브라우저 2개만 동시에 띄웁니다(GPU 없이 WebGL을 CPU로 그리므로, 코어가 많은 기기에서 `CI=1`로 돌려도 GitHub CI와 같은 조건이 되게). 의존성의 빌드 스크립트는 `pnpm-workspace.yaml`의 `allowBuilds`에 허용한 것만 실행됩니다.
+`.github/workflows/ci.yml`은 `pnpm check`의 단계를 작업으로 나눠 부릅니다. 로컬에서 `pnpm check` 하나로 CI와 같은 검사를 모두 돌릴 수 있습니다(`scripts/check.mjs`, 단계만 고르려면 `pnpm check unit build`).
+
+| 단계 | 내용 |
+|---|---|
+| `static` | ESLint, Steiger(FSD), `nuxt typecheck` |
+| `unit` | Vitest + 커버리지(`@vitest/coverage-v8`, `vitest.config.ts`). 로직 계층(시뮬레이션, 경고·위험 기준과 원격 조치 상태, 세션·시도 제한·DB 대체 저장소, 크론 판정)은 줄·분기·함수·문장 80%, 전체는 도입할 때 잰 값(줄 68·분기 63·함수 69·문장 67%) 아래로 내려가면 실패. CI는 커버리지 표를 작업 요약(`$GITHUB_STEP_SUMMARY`)에 씀 |
+| `build` | `nuxt build`, Storybook 빌드 |
+| `size` | size-limit 번들 예산(gzip, `.size-limit.js`): 첫 화면(소개 HTML이 받는 JS·CSS) 104 kB, 3D 관제 지도(three.js 조각) 185 kB, ECharts 조각 205 kB, Rive 런타임 조각 92 kB, Rive WASM 993 kB. 조각 이름에 해시만 있어 `scripts/size-entries.mjs`가 운영 빌드 서버의 소개 HTML과 조각 내용으로 묶음을 찾음 |
+| `e2e` | Playwright 데스크톱·모바일(axe 포함), 마지막 조각에서 실차 연동(`live`). `--shard=1/2`처럼 나눠 돌림 |
+| `visual` | 시각 회귀(아래). Linux에서만 |
+| `lighthouse` | Lighthouse CI(`lighthouserc.cjs`): 소개 화면을 데스크톱으로 세 번 재어 중간값으로 성능·접근성·권장 사항·SEO 모두 100점. 모바일(CPU 4배 느리게)도 재어 기록만 함(성능 90~96점, 남은 것은 Vue 하이드레이션·첫 배치 작업). 결과는 `.lighthouseci`에만 둠(`--upload.target=filesystem`). 점수 표를 작업 요약에 씀 |
+
+CI 작업: `changes`(문서 `docs/`·`*.md`만 바뀌면 검사를 건너뜀) → `static`·`unit`·`build`(동시에) → `build`가 만든 `.output`·`storybook-static`을 결과물로 넘겨 `e2e`(두 조각)·`visual`·`lighthouse`가 다시 씀 → 저장소 보호 규칙의 필수 검사 `check`가 모두 통과(또는 건너뜀)했는지 봅니다. 같은 브랜치에 새로 푸시하면 이전 실행을 취소합니다(`concurrency`).
+
+- 캐시: pnpm 저장소(`setup-node`), 빌드(`.nuxt`·`.output`·`storybook-static`, 빌드에 들어가는 파일의 해시가 같으면 빌드를 건너뜀), Playwright 브라우저(`~/.cache/ms-playwright`, 버전별. 맞으면 시스템 의존성만 설치). 원격 캐시는 쓰지 않습니다.
+- 실패할 때만 결과물(E2E 트레이스·스크린숏, 시각 회귀 차이 이미지, 커버리지, Lighthouse 보고서)을 올리고 7일 둡니다. 빌드 결과물은 작업끼리 넘기는 용도로 하루만 둡니다.
+- E2E는 CI에서 브라우저 2개만 동시에 띄웁니다(GPU 없이 WebGL을 CPU로 그리므로, 코어가 많은 기기에서 `CI=1`로 돌려도 GitHub CI와 같은 조건이 되게). 의존성의 빌드 스크립트는 `pnpm-workspace.yaml`의 `allowBuilds`에 허용한 것만 실행됩니다.
+
+### 시각 회귀
+
+`tests/visual/`의 `*.visual.ts`를 `VISUAL=1`일 때만 넣는 Playwright 프로젝트(`visual-desktop`, `visual-mobile`)로 돌립니다. 소개·로그인·404·관제 센터·탈것 상세(데스크톱·모바일)와 Storybook의 모든 스토리(데스크톱)를 `toHaveScreenshot`으로 기준 이미지(`tests/visual/__screenshots__/<프로젝트>/`)와 견줍니다.
+
+- 움직이는 것은 멈추거나 가립니다: 동작 줄이기, CSS 애니메이션 끔, 캔버스(three.js·Rive·블랙홀 배경)는 촬영 스타일(`tests/visual/screenshot.css`)로 숨기고 그 자리를 가림, ECharts·시계·속도·지표·건수·상태 배지·지도 이름표도 가림. 관제 센터·탈것 화면은 실시간 스트림을 끊어 서버가 그린 상태에서 멈추고 보이는 영역만 찍습니다.
+- 기준 이미지는 Linux CI가 만든 것입니다. 글꼴 렌더링이 운영체제마다 달라 macOS에서는 `pnpm check`가 이 단계를 건너뜁니다(`--force-visual`로 강제).
+- 화면을 바꿨으면 CI의 `visual` 작업이 실패하며 올린 결과물(`visual-diff`)에서 `…-actual.png`를 확인하고 기준 이미지로 바꿔 넣습니다. 기준 이미지가 없을 때도 같은 방법으로 만듭니다.
+
+### 첫 화면 성능(Lighthouse로 찾은 것)
+
+- GPU 없는 기기(CI 러너, 저사양 기기)에서는 WebGL 컨텍스트를 만드는 일 자체가 CPU로 초기화해 1초 넘게 주 스레드를 막습니다. 소개 화면의 블랙홀 배경은 첫 사용(포인터·키·터치·휠) 또는 15초 뒤 한가할 때 셰이더를 시작하고(`whenIdleAfterFirstUse`, `@shared/lib`), 확인용 컨텍스트(`isWebGLAvailable`)를 따로 만들지 않습니다. 턴테이블·관제 지도는 화면 가까이 올 때 확인합니다.
+- `NuxtLink` 미리 받기는 포인터·초점 때만 합니다(`nuxt.config.ts`의 `experimental.defaults.nuxtLink.prefetchOn`). 보이기만 해도 받으면 화면 조각을 실행해 첫 로딩을 막습니다.
+- 한글 나머지 글자 조각 CSS(@font-face 수백 개)는 첫 사용 뒤 붙입니다. 첫 화면 아래 장은 `content-visibility: auto`로 화면 가까이 올 때 배치합니다.
+
+### 부하 측정(로컬만)
+
+`pnpm build` 뒤 `pnpm load:test`(`scripts/load-test.mjs`)가 DB 없이 운영 빌드를 빈 포트에 띄우고 데모 계정으로 API와 실시간 스트림에 동시에 요청합니다. CI와 운영 주소에는 쓰지 않습니다(운영 DB에 부하를 주지 않게). 옵션: `--concurrency=20 --requests=400 --streams=50 --seconds=15`.
+
+1.4.2에서 잰 값(Apple Silicon, 다른 작업으로 부하가 큰 상태, 동시 20·요청 400·스트림 50개 15초): 오류 0. `/api/showroom` 초당 1,919(p95 28ms), `/api/auth/session` 2,546(p95 37ms), `/api/fleet` 3,143(p95 12ms), 지표 이력 60분 1,630(p95 28ms). 스트림 50개 모두 연결, 스트림마다 초당 2.07개 이벤트(0.5초 간격, p95 517ms).

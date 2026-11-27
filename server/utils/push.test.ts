@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VEHICLE_SPECS } from './fleet-specs'
 import { invalidateLiveCaches } from './fleet'
-import { isPushEndpoint, notifyCriticalIssues, PUSH_DEADLINE_MS, sendTestPush } from './push'
+import { isPushEndpoint, maybeNotify, notifyCriticalIssues, notifyIfDue, pushPublicKey, PUSH_DEADLINE_MS, sendTestPush } from './push'
 import { liveIssueId } from './sim/live'
 import { useStore } from './store'
 
@@ -128,5 +128,49 @@ describe('푸시 보내기', () => {
     expect(await notifyCriticalIssues()).toEqual({ sent: 0, issues: 0, subscriptions: 0 })
     expect(actions).not.toHaveBeenCalled()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('알림 검사 주기와 설정', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+  })
+
+  it('VAPID 키가 없으면 보내지 않고 공개 키도 알리지 않습니다', async () => {
+    vi.stubEnv('VAPID_PUBLIC_KEY', undefined)
+    vi.stubEnv('VAPID_PRIVATE_KEY', undefined)
+    expect(pushPublicKey()).toBeNull()
+    expect(await sendTestPush('user-operator')).toBe(0)
+    expect(await notifyCriticalIssues()).toEqual({ sent: 0, issues: 0, subscriptions: 0 })
+  })
+
+  it('스트림·수신 API의 알림 검사는 인스턴스마다 30초에 한 번이고, 실패는 1분에 한 번만 남깁니다', async () => {
+    vi.stubEnv('VAPID_PUBLIC_KEY', 'test-public')
+    vi.stubEnv('VAPID_PRIVATE_KEY', 'test-private')
+    const store = useStore()
+    const list = vi.spyOn(store, 'listPushSubscriptions').mockRejectedValue(new Error('db down'))
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const base = Date.now() + 10 * 60_000
+    // 실패 기록 간격은 서버 시계(Date.now)로 셉니다.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(base)
+
+    await notifyIfDue(base)
+    await notifyIfDue(base + 10_000)
+    expect(list).toHaveBeenCalledTimes(1)
+    expect(log).toHaveBeenCalledTimes(1)
+
+    vi.setSystemTime(base + 31_000)
+    await notifyIfDue(base + 31_000)
+    expect(list).toHaveBeenCalledTimes(2)
+    // 1분 안의 두 번째 실패는 남기지 않습니다.
+    expect(log).toHaveBeenCalledTimes(1)
+
+    vi.setSystemTime(base + 62_000)
+    maybeNotify(base + 62_000)
+    await vi.waitFor(() => expect(list).toHaveBeenCalledTimes(3))
+    await vi.waitFor(() => expect(log).toHaveBeenCalledTimes(2))
   })
 })

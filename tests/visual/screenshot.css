@@ -1,0 +1,15 @@
+/* 시각 회귀 촬영 때만 넣는 스타일: three.js·Rive·블랙홀 배경 캔버스를 숨깁니다(가림 상자는 그대로 그 자리에 찍힘).
+   GPU 없는 CI에서 WebGL 캔버스를 읽어 오는 데(ReadPixels) 몇 초씩 걸려 안정된 두 장을 제때 찍지 못하기 때문입니다. */
+canvas {
+  visibility: hidden !important;
+}
+
+/* 블랙홀 배경은 화면을 쓰기 시작한 뒤 셰이더로 바뀝니다. 바뀌기 전후가 같게 찍히도록 CSS 배경도 숨깁니다. */
+.event-horizon__fallback {
+  visibility: hidden !important;
+}
+
+/* 탈것 화면의 문제 목록은 가리지만, 문제 수에 따라 높이가 달라 가린 상자 크기가 바뀝니다. 촬영 때는 화면 아래까지 늘립니다. */
+.vehicle__issues {
+  min-height: 100vh !important;
+}

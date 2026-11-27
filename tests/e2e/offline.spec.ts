@@ -156,7 +156,9 @@ test('손님이 연 소개·로그인 화면도 설치 뒤 오프라인으로 �
   await page.goto('/login')
   await waitForHydration(page)
   await expect.poll(() => savedPaths(page, PAGE_CACHE), { timeout: 30_000 }).toContain('/login')
-  // 첫 화면 뒤에 붙이는 한글 나머지 글자 조각 CSS까지 저장합니다.
+  // 화면을 쓰기 시작하면 붙이는 한글 나머지 글자 조각 CSS까지 저장합니다.
+  await page.mouse.move(10, 10)
+  await page.mouse.move(40, 40)
   await expect.poll(() => savedPaths(page, STATIC_CACHE), { timeout: 30_000 }).toEqual(expect.arrayContaining(['/fonts/kao-sans-rest.css', '/fonts/orbit-rest.css']))
 
   await context.setOffline(true)
