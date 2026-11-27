@@ -313,6 +313,9 @@ const chapters = [
   align-items: center;
   min-height: 92svh;
   padding-block: var(--space-16);
+  /* 첫 화면 아래의 장은 화면 가까이 올 때 배치합니다(첫 로딩의 스타일·배치 계산을 줄임). 크기는 최소 높이로 어림하고, 한 번 그린 뒤에는 그린 크기를 씁니다(auto). */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 92svh;
 }
 
 .chapter__panel {
