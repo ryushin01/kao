@@ -17,6 +17,9 @@ export default defineConfig({
       '@features': src('features'),
       '@entities': src('entities'),
       '@shared': src('shared'),
+      // Nuxt 가상 모듈: 테스트가 불러오지 않은 파일도 커버리지에서 변환되게 빈 모듈로 연결(src/shared/testing/nuxt-virtual.ts)
+      '#imports': src('shared/testing/nuxt-virtual.ts'),
+      '#components': src('shared/testing/nuxt-virtual.ts'),
     },
   },
   test: {
