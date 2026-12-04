@@ -1,14 +1,20 @@
 allowBuilds:
   esbuild: true
   vue-demi: true
-# 보안 경고가 난 하위 의존성을 같은 메이저 안의 고침 버전으로 올립니다(상위 패키지가 옛 버전에 묶여 있음).
+# 보안 경고가 난 하위 의존성을 고침 버전으로 올립니다(상위 패키지가 옛 버전에 묶여 있음).
 # - @vercel/nft 1.11.19부터 glob 14.0.6 이상을 씁니다(nitropack은 ^1.11.0).
+# - tar 8: @mapbox/node-pre-gyp(^7.4.0)는 install·package 명령에서만 tar를 부르고,
+#   nitropack → @vercel/nft는 바이너리 위치 찾기(find)만 써서 tar를 읽지 않습니다.
+# - minimatch 10 → 11: typescript-eslint·editorconfig·readdir-glob이 쓰는 minimatch()·Minimatch·escape는 11에도 그대로 있습니다
+#   (11에서 빠진 makeRe·AST는 쓰지 않음). glob 13 → 14(js-beautify의 globSync·hasMagic)도 같습니다.
 minimumReleaseAgeExclude:
   - '@vercel/nft@1.11.19'
 overrides:
   cross-spawn: ^7.1.0
   ws: ^8.23.0
-  tar: ^7.5.24
+  tar: ^8.0.2
+  minimatch@10: ^11.0.10
+  glob@13: ^14.0.7
   node-forge: ^1.4.4
   terser: ^5.51.3
   '@vercel/nft': ^1.11.19
