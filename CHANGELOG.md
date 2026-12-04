@@ -1,6 +1,14 @@
 # 버전 기록
 
 
+## 1.4.4 — 2026-12-05
+
+- 보안: 1.4.3에서 남긴 경고를 오버라이드로 마저 고침(`pnpm-workspace.yaml`). 상위 패키지 최신판도 옛 메이저에 묶여 있어(node-pre-gyp 2.0.3 `tar ^7.4.0`, archiver 8 → readdir-glob 3, js-beautify 2.0.3 → editorconfig 3·glob 13) 실제로 쓰는 API를 확인한 뒤 강제함
+  - tar 7.5.24 → 8.1.1(nitropack → @vercel/nft → @mapbox/node-pre-gyp). Nitro 파일 추적은 node-pre-gyp의 바이너리 위치 찾기(`find`)만 쓰고, tar를 부르는 install·package 명령은 실행하지 않음. 운영 서버 결과물(`.output`)에는 tar가 들어가지 않음
+  - minimatch 10.2.6 → 11.0.10(typescript-eslint 8.72·editorconfig 3·readdir-glob 3). 세 곳 모두 `minimatch()`·`Minimatch`·`escape`만 쓰고 11에서 빠진 `makeRe`·`AST`는 쓰지 않음
+  - glob 13.0.7 → 14.0.7(js-beautify, @vue/test-utils). `globSync`·`hasMagic`은 14에도 그대로
+- `pnpm audit`(운영·개발 전체) 경고 0건. 화면과 API 동작은 그대로
+
 ## 1.4.3 — 2026-12-05
 
 - 보안: 경고가 난 하위 의존성을 같은 메이저 안의 고침 버전으로 올림(`pnpm-workspace.yaml` 오버라이드). 서버 빌드 경로 tar 7.5.22 → 7.5.24(nitropack → @vercel/nft → node-pre-gyp), node-forge 1.4.3 → 1.4.4(listhen), terser 5.51.2 → 5.51.4(Vite), @vercel/nft 1.11.1 → 1.11.19(glob 14.0.6 이상을 씀), 개발 도구 cross-spawn 7.0.6 → 7.1.2(Nuxt DevTools), ws 8.22.2 → 8.23.0(Nuxt DevTools·Storybook)
