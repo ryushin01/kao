@@ -1,6 +1,12 @@
 # 버전 기록
 
 
+## 1.4.3 — 2026-12-05
+
+- 보안: 경고가 난 하위 의존성을 같은 메이저 안의 고침 버전으로 올림(`pnpm-workspace.yaml` 오버라이드). 서버 빌드 경로 tar 7.5.22 → 7.5.24(nitropack → @vercel/nft → node-pre-gyp), node-forge 1.4.3 → 1.4.4(listhen), terser 5.51.2 → 5.51.4(Vite), @vercel/nft 1.11.1 → 1.11.19(glob 14.0.6 이상을 씀), 개발 도구 cross-spawn 7.0.6 → 7.1.2(Nuxt DevTools), ws 8.22.2 → 8.23.0(Nuxt DevTools·Storybook)
+- eslint 10.14.0 → 10.16.0(minimatch 11을 씀). 화면과 API 동작은 그대로
+- 남은 경고: tar는 대부분 8.0.0 이상에서만 고쳐지는데 node-pre-gyp가 아직 tar 7에 묶여 있어 남겨 둠(빌드 때 Nitro 파일 추적에만 쓰고 운영 런타임은 tar를 부르지 않음). minimatch 10(typescript-eslint 8.72·editorconfig, nitropack → archiver → readdir-glob)·glob 13(js-beautify, @vue/test-utils)은 11·14 이상에서만 고쳐지는데 상위가 옛 메이저에 묶여 있어 남겨 둠
+
 ## 1.4.2 — 2026-11-27
 
 - `pnpm check`(`scripts/check.mjs`): CI와 같은 검사를 한 명령으로(static·unit·build·size·e2e·visual·lighthouse 단계, 고른 단계만도). CI가 이 단계를 작업마다 부름
