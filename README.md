@@ -1,7 +1,7 @@
 # KAO — Kinetic Aero One
 
-[![CI](https://github.com/ryushin01/kao/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/kao/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.4.4-8B0000)
+[![CI](https://github.com/ryushin01/kao/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/kao/actions/workflows/ci.yml)
+![version](https://img.shields.io/badge/version-1.4.5-8B0000)
 
 회원의 자동차·모터사이클·자전거가 달리는 동안 상태를 실시간으로 지켜보고, 문제가 생기면 원격으로 조치하는 관제 서비스입니다. 등록된 탈것은 실제 모양을 본뜬 3D 미니어처로 서울 도심 지도의 실제 도로 위를 달립니다.
 
@@ -122,9 +122,15 @@ tests/e2e/  Playwright E2E
 
 ## 문서
 
-| 문서                               | 내용                                                                             |
-| ---------------------------------- | -------------------------------------------------------------------------------- |
-| [개발 가이드](docs/development.md) | 구조, API와 시뮬레이션, 로그인, 서울 지도, 미니어처 모델링, 오프라인, 테스트, CI |
-| [배포](docs/deploy.md)             | Vercel·Neon 구성, 환경 변수, 웹 푸시, 서버리스에서 상태 다루기                   |
-| [실차 연결](docs/integration.md)   | 측정값·GPS 수신, 실측 문제, 원격 조치 명령과 응답, 데모 장치                     |
-| [버전 기록](CHANGELOG.md)          | 버전별 변경 내용                                                                 |
+| 문서                                                         | 내용                                                                             |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| [개발 가이드](docs/development.md)                           | 구조, API와 시뮬레이션, 로그인, 서울 지도, 미니어처 모델링, 오프라인, 테스트, CI |
+| [배포](docs/deploy.md)                                       | Vercel·Neon 구성, 환경 변수, 웹 푸시, 서버리스에서 상태 다루기                   |
+| [실차 연결](docs/integration.md)                             | 측정값·GPS 수신, 실측 문제, 원격 조치 명령과 응답, 데모 장치                     |
+| [아키텍처](docs/ARCHITECTURE.md)                             | 구성, 데이터 흐름, 권한                                                          |
+| [서버 API](docs/API.md)                                      | 인증·관제·푸시·크론·실차 수신 엔드포인트                                         |
+| [디자인 시스템](docs/DESIGN_SYSTEM.md)                       | 토큰, 공용 UI, 접근성 기준                                                       |
+| [운영 매뉴얼](docs/RUNBOOK.md)                               | 배포 확인, 롤백, 자주 겪는 문제                                                  |
+| [기술 결정 기록](docs/adr/001-nuxt-serverless-simulation.md) | Nuxt SSR과 서버리스 시뮬레이션                                                   |
+| [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)              | 진행 현황, 취약점 제보와 보안 기준                                               |
+| [버전 기록](CHANGELOG.md)                                    | 버전별 변경 내용                                                                 |
