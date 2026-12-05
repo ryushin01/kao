@@ -1,13 +1,13 @@
 # KAO — Kinetic Aero One
 
 [![CI](https://github.com/ryushin01/kao/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/kao/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.0-8B0000)
+![version](https://img.shields.io/badge/version-1.5.1-8B0000)
 
 회원의 자동차·모터사이클·자전거가 달리는 동안 상태를 실시간으로 지켜보고, 문제가 생기면 원격으로 조치하는 관제 서비스입니다. 등록된 탈것은 실제 모양을 본뜬 3D 미니어처로 서울 도심 지도의 실제 도로 위를 달립니다.
 
-**[데모 바로 보기](https://kao-ryushin01.vercel.app/)** · 로그인 화면에서 데모 계정 버튼(관제 요원, 회원 01~07)을 누르면 됩니다. 비밀번호는 모두 `kao-demo-2026`입니다.
+**[데모 바로 보기](https://kao-ryushin01.ryushin01.workers.dev/)** · 로그인 화면에서 데모 계정 버튼(관제 요원, 회원 01~07)을 누르면 됩니다. 비밀번호는 모두 `kao-demo-2026`입니다.
 
-> **프로젝트 상태:** 1.5.0. 런칭을 가정해 보안·실시간 안정성·성능·웹 앱·오프라인을 다듬은 포트폴리오 프로젝트입니다. 실제 차량 대신 서버의 주행 시뮬레이션이 데이터를 만들고, 실제 차량은 [실차 연결 API](docs/integration.md)로 붙일 수 있습니다(데모 장치 스크립트로 시험). 회원·등록번호·주행 기록은 모두 가상 데이터입니다.
+> **프로젝트 상태:** 1.5.1. 런칭을 가정해 보안·실시간 안정성·성능·웹 앱·오프라인을 다듬은 포트폴리오 프로젝트입니다. 실제 차량 대신 서버의 주행 시뮬레이션이 데이터를 만들고, 실제 차량은 [실차 연결 API](docs/integration.md)로 붙일 수 있습니다(데모 장치 스크립트로 시험). 회원·등록번호·주행 기록은 모두 가상 데이터입니다.
 
 ## 화면
 
@@ -45,7 +45,7 @@
 
 ## 기술 스택
 
-![Nuxt, Vue, Three.js, TypeScript, PostgreSQL, Vercel, Cloudflare, pnpm, Vitest, GitHub Actions](https://skillicons.dev/icons?i=nuxtjs,vue,threejs,ts,postgres,vercel,cloudflare,pnpm,vitest,githubactions)
+![Nuxt, Vue, Three.js, TypeScript, PostgreSQL, Cloudflare, pnpm, Vitest, GitHub Actions](https://skillicons.dev/icons?i=nuxtjs,vue,threejs,ts,postgres,cloudflare,pnpm,vitest,githubactions)
 
 | 구분        | 사용 기술                                                                                                                         |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -57,7 +57,7 @@
 | 서버        | Nitro(h3) API, Server-Sent Events(gzip), 시간 기반 결정적 시뮬레이션, 서버 세션 로그인(scrypt, 시도 제한), 보안 헤더              |
 | 데이터·알림 | Neon(Postgres, `@neondatabase/serverless`), Web Push(`web-push`, 서비스 워커)                                                     |
 | 구조·품질   | Feature-Sliced Design v2.1(Steiger), ESLint(@nuxt/eslint), Vitest + Vue Test Utils(happy-dom), Storybook 10, Playwright + axe     |
-| 배포·CI     | Vercel(싱가포르 함수), Cloudflare Workers(5분 위험 알림 크론), GitHub Actions(CI)                                                 |
+| 배포·CI     | Cloudflare Workers(화면·API, 5분 위험 알림 크론), GitHub Actions(CI)                                                              |
 
 ## 시작하기
 
@@ -127,7 +127,7 @@ tests/e2e/  Playwright E2E
 | 문서                                                         | 내용                                                                             |
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | [개발 가이드](docs/development.md)                           | 구조, API와 시뮬레이션, 로그인, 서울 지도, 미니어처 모델링, 오프라인, 테스트, CI |
-| [배포](docs/deploy.md)                                       | Vercel·Neon 구성, 환경 변수, 웹 푸시, 서버리스에서 상태 다루기                   |
+| [배포](docs/deploy.md)                                       | Cloudflare Workers·Neon 구성, 환경 변수, 웹 푸시, 서버리스에서 상태 다루기       |
 | [실차 연결](docs/integration.md)                             | 측정값·GPS 수신, 실측 문제, 원격 조치 명령과 응답, 데모 장치                     |
 | [아키텍처](docs/ARCHITECTURE.md)                             | 구성, 데이터 흐름, 권한                                                          |
 | [서버 API](docs/API.md)                                      | 인증·관제·푸시·크론·실차 수신 엔드포인트                                         |

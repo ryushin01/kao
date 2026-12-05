@@ -4,10 +4,10 @@ KAO는 기본적으로 시뮬레이션으로 움직이지만, 실제 차량이 �
 
 모든 요청에 `Authorization: Bearer <토큰>`이 필요합니다. 토큰은 두 가지입니다.
 
-| 토큰                      | 쓰는 곳                                                              | 범위                                                          |
-| ------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 장치 토큰(`kaod_…`)       | 실제 장치. `pnpm device add`로 만듭니다([장치와 토큰](#장치와-토큰)) | 탈것 하나. 다른 탈것을 보내면 403, `vehicleId`를 빼면 그 탈것 |
-| 공용 토큰(`INGEST_TOKEN`) | 개발·시험(데모 장치, E2E). Vercel 환경 변수(읽을 수 없는 Secret)     | 모든 탈것                                                     |
+| 토큰                      | 쓰는 곳                                                                  | 범위                                                          |
+| ------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| 장치 토큰(`kaod_…`)       | 실제 장치. `pnpm device add`로 만듭니다([장치와 토큰](#장치와-토큰))     | 탈것 하나. 다른 탈것을 보내면 403, `vehicleId`를 빼면 그 탈것 |
+| 공용 토큰(`INGEST_TOKEN`) | 개발·시험(데모 장치, E2E). Cloudflare Worker 비밀(`wrangler secret put`) | 모든 탈것                                                     |
 
 토큰이 맞지 않거나 폐기한 장치 토큰이면 401입니다.
 
@@ -199,7 +199,7 @@ INGEST_TOKEN=local-token pnpm dev
 INGEST_TOKEN=local-token pnpm live:demo --vehicle kao-0001 --fault coolant
 
 # 운영: .env.ingest.local(커밋하지 않음)에 INGEST_TOKEN을 두고
-node --env-file=.env.ingest.local scripts/live-demo.mjs --url https://kao-ryushin01.vercel.app --vehicle kao-0003 --fault tire-r
+node --env-file=.env.ingest.local scripts/live-demo.mjs --url https://kao-ryushin01.ryushin01.workers.dev --vehicle kao-0003 --fault tire-r
 ```
 
 | 옵션                                     | 내용                                                                                                         |

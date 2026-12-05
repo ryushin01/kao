@@ -1,6 +1,6 @@
 # 아키텍처
 
-Nuxt 4(Vue 3) SSR 화면과 Nitro API를 Vercel 프로젝트 하나에 올립니다. 구현 메모는 `docs/development.md`, 배포는 `docs/deploy.md`, 실차 연동은 `docs/integration.md`, 결정의 배경은 `docs/adr/`에 있습니다.
+Nuxt 4(Vue 3) SSR 화면과 Nitro API를 Cloudflare Worker(`kao-ryushin01`) 하나에 올립니다. 구현 메모는 `docs/development.md`, 배포는 `docs/deploy.md`, 실차 연동은 `docs/integration.md`, 결정의 배경은 `docs/adr/`에 있습니다.
 
 ## 구성
 
@@ -39,4 +39,4 @@ Nuxt 4(Vue 3) SSR 화면과 Nitro API를 Vercel 프로젝트 하나에 올립니
 
 ## 빌드와 배포
 
-`vercel-build`가 `scripts/migrate.mjs`(스키마·데모 계정·오래된 기록 정리) 뒤 `nuxt build`를 합니다. 검사는 `pnpm check`(`scripts/check.mjs`)로 모읍니다.
+`pnpm build:cf`가 Nitro `cloudflare_module` 프리셋으로 빌드하고 `pnpm deploy:cf`가 `wrangler deploy`로 올립니다. 운영 DB를 쓸 때는 `pnpm db:migrate`(`scripts/migrate.mjs`: 스키마·데모 계정·오래된 기록 정리)를 따로 돌립니다. 검사는 `pnpm check`(`scripts/check.mjs`)로 모읍니다.

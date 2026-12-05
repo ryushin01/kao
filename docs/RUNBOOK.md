@@ -1,16 +1,16 @@
 # 운영 매뉴얼
 
-운영은 Vercel 프로젝트 `kao`(Nuxt SSR + `/api` 함수)와 Neon(Postgres), Cloudflare Workers 크론(5분마다 알림 검사)으로 구성됩니다. 배포 구성은 `docs/deploy.md`에 있습니다.
+운영은 Cloudflare Worker `kao-ryushin01`(Nuxt SSR + `/api`, DB 없이 메모리 저장소로 도는 공개 데모)과 5분마다 알림을 검사하는 Cloudflare Workers 크론으로 구성됩니다. Neon(Postgres)은 `DATABASE_URL`을 넣을 때만 씁니다. 배포 구성은 `docs/deploy.md`에 있습니다.
 
 ## 확인할 곳
 
-| 대상        | 위치                                                                                       |
-| :---------- | :----------------------------------------------------------------------------------------- |
-| 운영 사이트 | `https://kao-ryushin01.vercel.app`                                                         |
-| 배포        | Vercel 프로젝트 `kao`(`main`만 배포, `vercel.json`)                                        |
-| DB          | Vercel Marketplace로 연결한 Neon(운영 환경에만 연결)                                       |
-| 크론        | Cloudflare 워커 `workers/notify-cron`(KV `GATE`), 수동 실행 `.github/workflows/notify.yml` |
-| 오류        | Vercel 함수 로그(`[fleet/stream]`, `[cron/notify]` 접두사)                                 |
+| 대상        | 위치                                                                                                                                                   |
+| :---------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 운영 사이트 | `https://kao-ryushin01.ryushin01.workers.dev`                                                                                                          |
+| 배포        | Cloudflare Worker `kao-ryushin01`(`pnpm deploy:cf`, 이 Mac에서 `wrangler deploy`)                                                                      |
+| DB          | 없음(메모리 저장소). 쓰려면 Worker 비밀 `DATABASE_URL`(Neon)                                                                                           |
+| 크론        | Cloudflare 워커 `workers/notify-cron`(KV `GATE`), 수동 실행 `.github/workflows/notify.yml`                                                             |
+| 오류        | Worker 로그(`wrangler tail kao-ryushin01`, 대시보드 Observability, `[fleet/stream]`·`[cron/notify]` 접두사) (`[fleet/stream]`, `[cron/notify]` 접두사) |
 
 ## 장애 등급
 
@@ -23,36 +23,36 @@
 ## 배포 직후 확인
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" https://kao-ryushin01.vercel.app/
-curl -s https://kao-ryushin01.vercel.app/api/showroom
+curl -s -o /dev/null -w "%{http_code}\n" https://kao-ryushin01.ryushin01.workers.dev/
+curl -s https://kao-ryushin01.ryushin01.workers.dev/api/showroom
 ```
 
-로그인과 스트림 확인 명령은 `docs/deploy.md`의 "배포된 사이트 확인"에 있습니다. 운영 배포가 병합 커밋에서 READY인지도 Vercel에서 확인합니다.
+로그인과 스트림 확인 명령은 `docs/deploy.md`의 "배포된 사이트 확인"에 있습니다. `npx wrangler@4.161.0 deployments list --name kao-ryushin01`로 병합 커밋 뒤 배포가 올라갔는지도 봅니다.
 
 ## 롤백
 
-1. Vercel 대시보드의 Deployments에서 직전 정상 배포를 **Promote to Production**으로 되돌립니다.
+1. `npx wrangler@4.161.0 rollback --name kao-ryushin01`으로 직전 정상 버전으로 되돌립니다.
 2. 소스는 문제의 PR을 되돌리는 PR(`git revert -m 1 <병합 커밋>` 브랜치)로 고칩니다. `main`에 직접 푸시하지 않습니다.
 3. DB 스키마는 `scripts/migrate.mjs`가 여러 번 실행해도 안전하게 적용합니다. 스키마를 바꾼 배포를 되돌릴 때는 새 열이 남아도 이전 코드가 동작하는지 먼저 확인합니다.
 4. 운영 DB를 바꾸는 명령(`pnpm db:migrate`, `pnpm device`)은 사용자에게 먼저 묻습니다.
 
 ## 자주 겪는 문제
 
-| 증상                                  | 원인과 조치                                                                                                                                                                                                                  |
-| :------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 서버가 시작하지 않음                  | 운영에 `SESSION_SECRET`이 없습니다. Vercel 환경 변수를 확인합니다.                                                                                                                                                           |
-| 머리글 아래에 "데모로 대신" 안내가 뜸 | Neon에 닿지 못해 데모 시뮬레이션·데모 로그인으로 대신하는 정상 동작입니다(`resilient.ts`). `DATABASE_URL`·Neon 상태를 확인합니다.                                                                                            |
-| 로그인이 429                          | 15분 창에서 같은 아이디·주소 10번, 같은 주소 50번을 넘었습니다. 15분 뒤 다시 시도합니다.                                                                                                                                     |
-| 스트림이 50초마다 끊김                | 정상입니다. 함수 최대 실행 시간(60초)보다 먼저 닫고 EventSource가 1초 뒤 다시 연결합니다.                                                                                                                                    |
-| 푸시 알림이 안 옴                     | `VAPID_*` 키, 크론의 `CRON_SECRET`(Vercel·GitHub·Cloudflare 세 곳이 같아야 함), 구독 여부를 확인합니다. 구독이 없으면 크론 워커가 1시간 동안 Vercel·DB를 깨우지 않습니다. iPhone은 홈 화면에 추가한 웹 앱만 푸시를 받습니다. |
-| 다른 인스턴스의 조치가 늦게 보임      | 조치·실측값을 인스턴스 메모리에 1.5초 기억하므로 길어야 1.5초 뒤에 보입니다.                                                                                                                                                 |
-| 배포가 막힘(한도)                     | Vercel Hobby의 하루 100회 배포 한도는 계정 전체가 함께 씁니다. 한도에 걸리면 다음 날 반영합니다.                                                                                                                             |
-| 로컬 E2E 포트 충돌                    | `CI=1`로 돌리면 CI와 같은 조건(브라우저 2개)입니다.                                                                                                                                                                          |
-| 커밋이 `lint-staged`에서 멈춤         | 스테이징한 파일의 ESLint·Stylelint·Prettier 오류를 고칩니다. `--no-verify`로 우회하지 않습니다.                                                                                                                              |
+| 증상                                  | 원인과 조치                                                                                                                                                                                                                                                                                      |
+| :------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 서버가 시작하지 않음                  | `SESSION_SECRET`이 필요한 환경인데 없습니다(Vercel 환경이면 `VERCEL_ENV=production`). 공개 데모 Worker는 기본 개발용 키를 씁니다. 실제 데이터를 쓰면 `wrangler secret put SESSION_SECRET`.                                                                                                       |
+| 머리글 아래에 "데모로 대신" 안내가 뜸 | Neon에 닿지 못해 데모 시뮬레이션·데모 로그인으로 대신하는 정상 동작입니다(`resilient.ts`). `DATABASE_URL`·Neon 상태를 확인합니다.                                                                                                                                                                |
+| 로그인이 429                          | 15분 창에서 같은 아이디·주소 10번, 같은 주소 50번을 넘었습니다. 15분 뒤 다시 시도합니다.                                                                                                                                                                                                         |
+| 스트림이 50초마다 끊김                | 정상입니다. 함수 최대 실행 시간(60초)보다 먼저 닫고 EventSource가 1초 뒤 다시 연결합니다.                                                                                                                                                                                                        |
+| 푸시 알림이 안 옴                     | `VAPID_*` 키, 크론의 `CRON_SECRET`(앱 Worker·GitHub·크론 워커가 같아야 함), 구독 여부를 확인합니다. 구독이 없으면 크론 워커가 1시간 동안 서버·DB를 깨우지 않습니다. 공개 데모 Worker에는 `VAPID_*`·`CRON_SECRET`이 없어 알림이 가지 않습니다. iPhone은 홈 화면에 추가한 웹 앱만 푸시를 받습니다. |
+| 다른 인스턴스의 조치가 늦게 보임      | 조치·실측값을 인스턴스 메모리에 1.5초 기억하므로 길어야 1.5초 뒤에 보입니다.                                                                                                                                                                                                                     |
+| 1102·1101 오류(Workers 한도)          | 무료 요금제는 요청당 CPU 10ms입니다. 어느 화면에서 나는지 `wrangler tail`의 `cpuTime`으로 보고, 서버 렌더링이 무거우면 그 화면을 미리 그리거나 클라이언트로 옮깁니다(`/`는 이미 미리 그림).                                                                                                      |
+| 로컬 E2E 포트 충돌                    | `CI=1`로 돌리면 CI와 같은 조건(브라우저 2개)입니다.                                                                                                                                                                                                                                              |
+| 커밋이 `lint-staged`에서 멈춤         | 스테이징한 파일의 ESLint·Stylelint·Prettier 오류를 고칩니다. `--no-verify`로 우회하지 않습니다.                                                                                                                                                                                                  |
 
 ## 비밀값 바꾸기
 
-`CRON_SECRET`은 Vercel·GitHub 저장소 비밀·Cloudflare 워커 비밀 세 곳을 함께 바꿉니다(`docs/deploy.md`의 이어 실행 명령). 그 밖의 값은 `vercel env rm` 후 `vercel env add`합니다.
+`CRON_SECRET`은 앱 Worker·GitHub 저장소 비밀·크론 워커 비밀 세 곳을 함께 바꿉니다(`docs/deploy.md`의 이어 실행 명령). 그 밖의 값은 `wrangler secret put <이름> --config .output/server/wrangler.json`으로 넣습니다.
 
 ## 사후 분석
 

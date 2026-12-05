@@ -1,6 +1,6 @@
 {
   "name": "kao",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "type": "module",
   "description": "KAO(Kinetic Aero One) — 회원 탈것의 주행을 실시간으로 지켜보고 문제를 원격으로 조치하는 서비스",
@@ -31,7 +31,8 @@
     "build-storybook": "storybook build",
     "build:models": "node scripts/build-models.mjs",
     "build:map": "node scripts/build-seoul-map.mjs",
-    "vercel-build": "node scripts/migrate.mjs && nuxt build",
+    "build:cf": "NITRO_PRESET=cloudflare_module nuxt build",
+    "deploy:cf": "pnpm build:cf && npx --yes wrangler@4.161.0 deploy --config .output/server/wrangler.json",
     "db:migrate": "node scripts/migrate.mjs",
     "live:demo": "node scripts/live-demo.mjs",
     "device": "node scripts/devices.mjs",

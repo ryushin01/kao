@@ -1,5 +1,16 @@
 # 버전 기록
 
+## 1.5.1 — 2026-12-06
+
+Vercel 팀이 무료 사용량(Fluid Active CPU)을 넘겨 일시 중지되어(2027-01-05까지 모든 주소가 402), 운영을 Cloudflare Workers(무료 요금제)로 옮겼습니다. 화면 기능은 그대로입니다.
+
+- 새 운영 주소: https://kao-ryushin01.ryushin01.workers.dev (Worker `kao-ryushin01`). 코드·문서·메타(og:url·og:image)·시험의 옛 `kao-ryushin01.vercel.app` 주소를 모두 바꿈
+- 배포 방식: Nitro `cloudflare_module` 프리셋(`pnpm build:cf`)으로 빌드해 정적 자산과 Worker를 함께 올림(`pnpm deploy:cf`, 로컬에서 `wrangler deploy`). 다른 빌드(`pnpm build`, E2E)는 Node 서버 그대로. `vercel.json`·`vercel-build` 제거, 보안 헤더는 `routeRules`가 Worker와 정적 자산(`_headers`) 모두에 붙임
+- 공개 데모는 DB·비밀값 없이 메모리 저장소(데모 계정·시간 기반 시뮬레이션)로 돎. Worker 인스턴스마다 메모리가 달라 세션은 서명한 데모 세션 쿠키(DB가 끊겼을 때와 같은 방식, 1시간)로 엶. 원격 조치 기록은 인스턴스마다 따로 있음
+- 요청 주소는 Cloudflare에서 `cf-connecting-ip`를 씀(로그인 시도 제한). `web-push`는 푸시를 보낼 때만 불러와(VAPID 키가 없는 데모에서는 불러오지 않음) Worker 시작이 실패하지 않게 함. 소개 화면(`/`)은 Workers 빌드에서 미리 그려 정적 파일로 내어 요청당 CPU 시간을 아낌
+- 5분 알림 크론의 `SITE_URL`을 새 주소로 바꿈(크론 워커 재배포 필요, 데모 Worker에는 `CRON_SECRET`이 없어 알림은 오지 않음)
+- 테스트: DB 없는 Cloudflare 데모의 세션과 `cf-connecting-ip` 주소 시험 추가
+
 ## 1.5.0 — 2026-12-06
 
 탈것 화면에 TensorFlow.js로 '30초 안에 경고선을 넘을지'를 미리 알리는 AI 이상 징후 예측을 더했습니다.

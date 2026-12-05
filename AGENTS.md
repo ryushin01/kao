@@ -6,11 +6,11 @@
 
 - KAO(Kinetic Aero One): 회원의 자동차·모터사이클·자전거 주행 상태를 실시간으로 지켜보고 원격으로 조치하는 관제 서비스입니다. 실제 차량 대신 서버의 시간 기반 주행 시뮬레이션이 데이터를 만들고, 회원·주행 기록은 모두 가상 데이터입니다.
 - 화면 축: 관제 웹(소개, 로그인, 관제 센터, 탈것 상세)와 Nuxt 서버 API. 관제 요원은 모든 탈것과 원격 조치, 회원은 자기 탈것만 봅니다.
-- 운영·데모: https://kao-ryushin01.vercel.app/ (로그인 화면의 데모 계정 버튼, 비밀번호는 README 참고)
+- 운영·데모: https://kao-ryushin01.ryushin01.workers.dev/ (로그인 화면의 데모 계정 버튼, 비밀번호는 README 참고)
 
 ## 2. 기술 스택과 구조
 
-- Nuxt 4, Vue 3, TypeScript 6, Three.js(미니어처·GLSL 셰이더·3D 지도), TensorFlow.js(탈것 화면 이상 징후 예측, 모델은 `pnpm train:anomaly`로 학습해 `public/models/anomaly`에 커밋), Nitro(h3) API와 SSE, Neon(`@neondatabase/serverless`), Web Push(`web-push`, 서비스 워커), Cloudflare Workers 크론.
+- Nuxt 4, Vue 3, TypeScript 6, Three.js(미니어처·GLSL 셰이더·3D 지도), TensorFlow.js(탈것 화면 이상 징후 예측, 모델은 `pnpm train:anomaly`로 학습해 `public/models/anomaly`에 커밋), Nitro(h3) API와 SSE, Neon(`@neondatabase/serverless`), Web Push(`web-push`, 서비스 워커), Cloudflare Workers(화면·API와 5분 크론).
 - `app/`은 Nuxt 라우트·진입점만 두고 `src/`를 다시 내보내기만 합니다. 서버는 `server/`(시뮬레이션·실차 연동 `server/utils/sim/`, 저장소 `server/utils/store/`, 스키마 `server/db/schema.sql`), 크론은 `workers/notify-cron`입니다.
 - Feature-Sliced Design v2.1. 층 순서(위가 아래를 가져옴): `src/app` → `src/pages` → `src/widgets` → `src/features` → `src/entities` → `src/shared`.
   - 슬라이스는 공개 API(`index.ts`)로만 가져옵니다. 별칭은 `@app`, `@pages`, `@widgets`, `@features`, `@entities`, `@shared`입니다.
@@ -86,26 +86,25 @@ pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 
 
 ## 7. 배포·릴리스
 
-- Vercel 프로젝트 `kao` 하나에 화면(Nuxt SSR)과 `/api` 함수(싱가포르 `sin1`)를 올립니다. 빌드는 `vercel-build`(`node scripts/migrate.mjs && nuxt build`)로 운영 DB 스키마를 적용합니다.
-- `vercel.json`의 `git.deploymentEnabled`로 `main`만 배포합니다. 문서만 바뀐 커밋도 건너뛰지 않고 배포되므로, 사용자가 일괄 배포일을 정하면 그때까지 병합하지 않고 PR만 올려 둡니다(Vercel Hobby 하루 100회는 계정 전체 한도).
-- Neon 연동은 운영 환경에만 있습니다. 운영 데모 계정·탈것은 `scripts/migrate.mjs`가 맞춥니다.
+- 2026-12-06 Vercel 팀 일시 중지로 Cloudflare Workers(무료)의 Worker `kao-ryushin01` 하나에 화면(Nuxt SSR)과 `/api`를 올립니다. 배포는 이 Mac에서 `pnpm deploy:cf`(`NITRO_PRESET=cloudflare_module nuxt build` 뒤 `wrangler deploy`)로 하고, CI 워크플로는 없습니다(저장소 시크릿 토큰에 Workers 권한이 없음).
+- Workers 무료 한도(요청당 CPU 10ms)가 있어 `/`는 빌드 때 미리 그립니다. 공개 데모는 `DATABASE_URL`·비밀값 없이 메모리 저장소로 돌고, 세션은 서명한 데모 세션 쿠키입니다([배포](docs/deploy.md)). 운영 DB를 쓸 때의 스키마 적용은 `pnpm db:migrate`입니다.
 - 5분 위험 알림은 Cloudflare Workers 크론(`workers/notify-cron`)이 부르고, `.github/workflows/notify.yml`은 손으로 한 번 부를 때만 씁니다.
 - 릴리스: 병합 뒤 `vX.Y.Z` 태그와 같은 이름의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 `CHANGELOG.md`의 해당 절)를 만듭니다.
-- 배포 뒤 운영 배포가 병합 커밋에서 READY인지, 운영 주소가 200인지 확인합니다([배포](docs/deploy.md#배포된-사이트-확인)).
+- 배포 뒤 운영 주소가 200이고 보안 헤더가 붙는지 확인합니다([배포](docs/deploy.md#배포된-사이트-확인)).
 - 릴리스 뒤 `bash ~/Documents/Archive/Backup/backup.sh`를 돌려 DONE을 확인합니다.
 - 보관함 계획 문서 `~/Documents/Obsidian Vault/KAO v1.0.0 고도화 계획.md`에 날짜와 진행 기록을 남깁니다.
 - 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README의 프로젝트 표를 고칩니다(버전 숫자는 자동 갱신).
 
 ## 8. 보안·주의사항
 
-- 비밀값과 `.env.local`, `.env.cron.local`, `.env.ingest.local`을 커밋하지 않습니다. 비밀은 Vercel에 읽을 수 없는 Secret으로 넣습니다.
-- `CRON_SECRET`은 Vercel·GitHub 저장소 비밀·Cloudflare 워커 비밀 세 곳이 같아야 합니다. 바꿀 때는 [배포](docs/deploy.md)의 이어 실행 명령으로 세 곳을 함께 바꿉니다.
+- 비밀값과 `.env.local`, `.env.cron.local`, `.env.ingest.local`을 커밋하지 않습니다. 비밀은 Cloudflare에 `wrangler secret put`으로 넣습니다(공개 데모 Worker에는 넣지 않음).
+- `CRON_SECRET`은 앱 Worker·GitHub 저장소 비밀·크론 워커 비밀이 같아야 합니다. 바꿀 때는 [배포](docs/deploy.md)의 이어 실행 명령으로 세 곳을 함께 바꿉니다.
 - 보안 헤더, 서버 세션(scrypt, 서명 쿠키), 로그인 시도 제한(15분 창)을 유지합니다. 운영에 `SESSION_SECRET`이 없으면 서버가 시작하지 않습니다.
 - 실차 장치는 탈것 하나에 묶인 장치 토큰(`pnpm device add`)을 씁니다.
 - 공개 데모에 유료 API 키를 넣지 않습니다. 회원·등록번호·주행 기록은 가상 데이터로만 둡니다.
 - 3D 모델·지도 데이터의 출처(CC BY 4.0, ODbL)를 README 출처 표와 화면에 유지합니다.
-- CI·배포·릴리스 상태는 명령 결과(`gh run`, Vercel API, `curl`)로 확인한 것만 말합니다.
-- 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`nuxt.config.ts`, `vercel.json`, `vercel-build`) 변경, 운영 DB를 바꾸는 명령(`pnpm db:migrate`, `pnpm device`) 실행.
+- CI·배포·릴리스 상태는 명령 결과(`gh run`, `wrangler deployments list`, `curl`)로 확인한 것만 말합니다.
+- 먼저 묻기: 새 런타임 의존성 추가, 빌드·배포 설정(`nuxt.config.ts`, `wrangler` 설정) 변경, 운영 DB를 바꾸는 명령(`pnpm db:migrate`, `pnpm device`) 실행.
 - 절대 금지: 비밀값을 `NUXT_PUBLIC_*`·`runtimeConfig.public`에 넣기, `.env*` 커밋, `eslint-disable`·`--no-verify`로 검사 우회, `main` 직접 푸시.
 
 ## 9. 공통 규칙

@@ -18,7 +18,7 @@
 ## 남은 일
 
 - 실제 차량·제조사 서버 연동은 데모 장치 스크립트로만 시험했습니다(`docs/integration.md`).
-- Neon 무료 요금제와 Vercel Hobby의 한도가 바뀔 수 있어 주기적으로 확인합니다(`docs/deploy.md`).
+- Neon 무료 요금제와 Cloudflare Workers 무료 요금제의 한도가 바뀔 수 있어 주기적으로 확인합니다(`docs/deploy.md`).
 
 ## 하지 않는 것
 
