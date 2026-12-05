@@ -1,10 +1,26 @@
-import { generateRequestDetails, setVapidDetails } from 'web-push'
 import { criticalIssues } from './sim/engine'
 import { frameInput } from './fleet'
 import { useStore } from './store'
 import type { PushSubscriptionRecord } from './store'
 
 let configured: boolean | null = null
+let webPush: Promise<typeof import('web-push')> | undefined
+
+/**
+ * web-push는 푸시를 보낼 때만 불러옵니다. VAPID 키가 없는 공개 데모(Cloudflare Workers)에서는 Node 전용 의존성을
+ * 모듈 초기화 때 읽다가 모든 API가 실패하기 때문입니다.
+ */
+function loadWebPush() {
+  webPush ??= import('web-push').then((module) => {
+    module.setVapidDetails(
+      process.env.VAPID_SUBJECT ?? 'https://kao-ryushin01.ryushin01.workers.dev',
+      process.env.VAPID_PUBLIC_KEY!,
+      process.env.VAPID_PRIVATE_KEY!,
+    )
+    return module
+  })
+  return webPush
+}
 
 /** 브라우저 푸시 서비스 주소만 받습니다(다른 주소로 서버가 요청을 보내는 SSRF 방지). */
 const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /(^|\.)push\.apple\.com$/, /(^|\.)notify\.windows\.com$/]
@@ -27,7 +43,6 @@ function ensureConfigured() {
   const publicKey = process.env.VAPID_PUBLIC_KEY
   const privateKey = process.env.VAPID_PRIVATE_KEY
   configured = Boolean(publicKey && privateKey)
-  if (configured) setVapidDetails(process.env.VAPID_SUBJECT ?? 'https://kao-ryushin01.vercel.app', publicKey!, privateKey!)
   return configured
 }
 
@@ -52,7 +67,7 @@ async function deliver(subscription: PushSubscriptionRecord, payload: PushPayloa
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(new Error('push deadline')), PUSH_DEADLINE_MS)
   try {
-    const request = generateRequestDetails(
+    const request = (await loadWebPush()).generateRequestDetails(
       { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
       JSON.stringify(payload),
       { TTL: 600, urgency: 'high' },

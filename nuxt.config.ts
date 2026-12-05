@@ -9,7 +9,9 @@ const src = (path: string) => fileURLToPath(new URL(`./src/${path}`, import.meta
 const STATIC_ASSET_CACHE = { headers: { 'cache-control': 'public, max-age=86400, stale-while-revalidate=604800' } }
 
 /** 운영 주소. 공유 미리보기(og:image, og:url)는 절대 주소여야 합니다. */
-const SITE_URL = 'https://kao-ryushin01.vercel.app'
+const SITE_URL = 'https://kao-ryushin01.ryushin01.workers.dev'
+/** Cloudflare Workers 빌드인지(`pnpm build:cf`). 이때만 소개 화면을 미리 그려 정적 파일로 냅니다(Worker CPU 시간 절약). */
+const CLOUDFLARE = process.env.NITRO_PRESET === 'cloudflare_module'
 const DESCRIPTION = '회원 탈것의 주행을 실시간으로 지켜보고, 문제가 생기면 원격으로 조치하는 관제 서비스'
 
 export default defineNuxtConfig({
@@ -77,6 +79,8 @@ export default defineNuxtConfig({
         'cross-origin-opener-policy': 'same-origin',
       },
     },
+    // 소개 화면은 세션과 상관없는 공개 화면이라 빌드 때 그려 둡니다. 서버 렌더링은 요청당 CPU 10ms(Workers 무료 한도)를 넘기 쉽습니다.
+    ...(CLOUDFLARE ? { '/': { prerender: true } } : {}),
     '/models/**': STATIC_ASSET_CACHE,
     '/maps/**': STATIC_ASSET_CACHE,
     '/fonts/**': STATIC_ASSET_CACHE,
@@ -109,12 +113,17 @@ export default defineNuxtConfig({
   nitro: {
     // 서버 코드는 모두 명시적으로 가져옵니다.
     imports: false,
-    vercel: {
-      functions: {
-        // DB(Neon)와 같은 싱가포르에서 실행합니다. 관제 스트림은 50초마다 닫고 다시 연결합니다.
-        regions: ['sin1'],
-        maxDuration: 60,
-        supportsResponseStreaming: true,
+    // Workers 번들에서 풀 수 없는 선택 의존성은 빈 모듈로 대신합니다(server/stubs/empty.mjs).
+    alias: CLOUDFLARE ? { kerberos: src('../server/stubs/empty.mjs') } : {},
+    // Cloudflare Workers 배포(`pnpm build:cf`가 NITRO_PRESET=cloudflare_module로 빌드). 다른 빌드(로컬·E2E)는 Node 서버 그대로입니다.
+    cloudflare: {
+      deployConfig: true,
+      nodeCompat: true,
+      wrangler: {
+        name: 'kao-ryushin01',
+        // 공개 데모: DATABASE_URL 없이 메모리 저장소(데모 계정·시간 기반 시뮬레이션)로 돕니다. 비밀값은 넣지 않습니다.
+        vars: { CLOUDFLARE: '1' },
+        observability: { enabled: true },
       },
     },
   },

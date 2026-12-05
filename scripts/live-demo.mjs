@@ -4,7 +4,7 @@
  *
  *   INGEST_TOKEN=local-token pnpm dev                       # 다른 터미널에서 로컬 서버
  *   INGEST_TOKEN=local-token pnpm live:demo --vehicle kao-0001 --fault coolant
- *   node --env-file=.env.ingest.local scripts/live-demo.mjs --url https://kao-ryushin01.vercel.app --vehicle kao-0003 --fault tire-r
+ *   node --env-file=.env.ingest.local scripts/live-demo.mjs --url https://kao-ryushin01.ryushin01.workers.dev --vehicle kao-0003 --fault tire-r
  *
  * 옵션
  *   --url        서버 주소(기본 http://localhost:3000)

@@ -12,7 +12,7 @@ preview_urls = false
 crons = ["*/5 * * * *"]
 
 [vars]
-SITE_URL = "https://kao-ryushin01.vercel.app"
+SITE_URL = "https://kao-ryushin01.ryushin01.workers.dev"
 
 [observability]
 enabled = true

@@ -69,6 +69,16 @@ describe('요청 주소', () => {
   })
 })
 
+describe('Cloudflare 요청 주소', () => {
+  it('Cloudflare에서는 cf-connecting-ip를 쓰고 앞에 꾸민 x-forwarded-for는 믿지 않습니다', async () => {
+    vi.stubEnv('CLOUDFLARE', '1')
+    const headers = { 'x-forwarded-for': '198.51.100.9', 'cf-connecting-ip': '203.0.113.7' }
+    const cloudflare = (await (await fetch(`${base}/address`, { headers })).json()) as { address: string }
+    expect(cloudflare.address).toBe('203.0.113.7')
+    vi.unstubAllEnvs()
+  })
+})
+
 describe('권한과 로그아웃', () => {
   it('로그인하지 않았으면 401, 쿠키가 있어도 서명이 맞지 않으면 401입니다', async () => {
     expect((await fetch(`${base}/operator-only`)).status).toBe(401)

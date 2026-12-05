@@ -72,13 +72,20 @@ function fallbackSessionUser(token: string, now: number): SessionUser | null {
  * 로그인 세션을 엽니다. 운영 DB가 끊겨 데모 시뮬레이션으로 대신하는 중이면(storeDegraded) 저장소 대신 서명한 데모 세션을 줍니다.
  * DB에 세션을 넣다가 끊긴 경우도 같습니다(메모리에 넣은 세션은 다른 인스턴스가 모름).
  */
+/**
+ * DB 없이 도는 Cloudflare Workers 공개 데모인지. 요청마다 다른 Worker 인스턴스가 받아 메모리 저장소가 서로 달라,
+ * 저장소에 넣은 세션을 다른 인스턴스가 모릅니다. 그래서 DB가 끊겼을 때와 같은 서명한 데모 세션을 씁니다.
+ */
+const statelessDemo = () => process.env.CLOUDFLARE === '1' && !process.env.DATABASE_URL
+
 export async function startSession(event: H3Event, userId: string, now = Date.now()) {
   let token = ''
-  if (!storeDegraded()) {
+  const degraded = storeDegraded() || statelessDemo()
+  if (!degraded) {
     token = randomBytes(32).toString('base64url')
     await useStore().createSession({ id: sessionId(token), userId, createdAt: now, expiresAt: now + MAX_AGE * 1000 })
   }
-  const fallback = storeDegraded()
+  const fallback = degraded
   if (fallback) token = fallbackSessionToken(userId, now + FALLBACK_MAX_AGE * 1000)
   setCookie(event, COOKIE, encodeSessionCookie(token), {
     httpOnly: true,
@@ -139,9 +146,11 @@ export function assertSameOrigin(event: H3Event) {
 }
 
 /**
- * 요청한 쪽의 주소(로그인 시도 제한에 씀). Vercel은 x-forwarded-for를 클라이언트 주소로 덮어써 믿을 수 있고,
+ * 요청한 쪽의 주소(로그인 시도 제한에 씀). Vercel은 x-forwarded-for를 클라이언트 주소로 덮어써 믿을 수 있고, Cloudflare는 cf-connecting-ip를 쓰며,
  * 직접 띄운 서버에서는 누구나 그 헤더를 꾸밀 수 있어 연결 주소를 씁니다.
  */
 export function clientAddress(event: H3Event) {
+  // Cloudflare는 CF-Connecting-IP를 연결한 쪽 주소로 덮어쓰므로 믿을 수 있습니다(X-Forwarded-For는 앞 값이 그대로 남음).
+  if (process.env.CLOUDFLARE === '1') return getRequestHeader(event, 'cf-connecting-ip') ?? 'unknown'
   return getRequestIP(event, { xForwardedFor: process.env.VERCEL === '1' }) ?? 'unknown'
 }
