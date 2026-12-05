@@ -35,9 +35,7 @@ onMounted(() => {
 
 // 분류 필터: 아래의 조치 대기열·조치 기록·등록 탈것에 함께 적용합니다.
 const kind = ref<VehicleKind | 'all'>('all')
-const categories = computed(() =>
-  VEHICLE_CATEGORIES.filter((category) => frame.value?.vehicles.some((vehicle) => vehicle.kind === category.kind)),
-)
+const categories = computed(() => VEHICLE_CATEGORIES.filter((category) => frame.value?.vehicles.some((vehicle) => vehicle.kind === category.kind)))
 const shown = computed(() => (frame.value?.vehicles ?? []).filter((vehicle) => kind.value === 'all' || vehicle.kind === kind.value))
 const shownLog = computed(() => {
   const ids = new Set(shown.value.map((vehicle) => vehicle.id))
@@ -50,9 +48,7 @@ const queue = computed(() =>
     .flatMap((vehicle) => activeIssues(vehicle).map((issue) => ({ vehicle, issue })))
     .sort((a, b) => (a.issue.severity === b.issue.severity ? a.issue.detectedAt - b.issue.detectedAt : a.issue.severity === 'critical' ? -1 : 1)),
 )
-const statusText = computed(
-  () => ({ connecting: '연결 중', live: '실시간 수신 중', reconnecting: '다시 연결하는 중' })[status.value],
-)
+const statusText = computed(() => ({ connecting: '연결 중', live: '실시간 수신 중', reconnecting: '다시 연결하는 중' })[status.value])
 
 const onSent = (response: RemoteActionResponse) => applyAction(response)
 </script>
@@ -97,11 +93,13 @@ const onSent = (response: RemoteActionResponse) => applyAction(response)
       <fieldset class="fleet__filter">
         <legend>분류</legend>
         <label>
-          <input v-model="kind" type="radio" name="fleet-kind" value="all" >
-          <span>전체 <small class="tabular">{{ frame.vehicles.length }}</small></span>
+          <input v-model="kind" type="radio" name="fleet-kind" value="all" />
+          <span
+            >전체 <small class="tabular">{{ frame.vehicles.length }}</small></span
+          >
         </label>
         <label v-for="category in categories" :key="category.kind">
-          <input v-model="kind" type="radio" name="fleet-kind" :value="category.kind" >
+          <input v-model="kind" type="radio" name="fleet-kind" :value="category.kind" />
           <span>
             {{ category.label }}
             <small class="tabular">{{ frame.vehicles.filter((vehicle) => vehicle.kind === category.kind).length }}</small>
@@ -120,16 +118,13 @@ const onSent = (response: RemoteActionResponse) => applyAction(response)
                 <NuxtLink :to="`/fleet/${vehicle.id}`">{{ MODEL_PROFILES[vehicle.modelId].displayName }}</NuxtLink>
                 · {{ vehicle.plate }}
               </p>
-              <RemoteActionPanel
-                :vehicle-id="vehicle.id"
-                :vehicle-name="MODEL_PROFILES[vehicle.modelId].displayName"
-                :issue="issue"
-                @success="onSent"
-              />
+              <RemoteActionPanel :vehicle-id="vehicle.id" :vehicle-name="MODEL_PROFILES[vehicle.modelId].displayName" :issue="issue" @success="onSent" />
             </li>
           </ul>
           <p v-else class="fleet__empty">
-            {{ kind === 'all' ? '지금은 조치할 문제가 없습니다. 모든 탈것이 기준 안에서 달리고 있습니다.' : `${scopeLabel} 분류에는 지금 조치할 문제가 없습니다.` }}
+            {{
+              kind === 'all' ? '지금은 조치할 문제가 없습니다. 모든 탈것이 기준 안에서 달리고 있습니다.' : `${scopeLabel} 분류에는 지금 조치할 문제가 없습니다.`
+            }}
           </p>
         </HudPanel>
         <ActionLog :entries="shownLog" />

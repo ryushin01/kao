@@ -22,7 +22,4 @@ export const VEHICLE_CATEGORIES: readonly VehicleCategory[] = [
   { kind: 'mpv', label: 'MPV', description: '넓은 실내에 여럿이 타는 다인승 차', representative: 'toyota-alphard' },
 ]
 
-export const CATEGORY_LABELS = Object.fromEntries(VEHICLE_CATEGORIES.map((category) => [category.kind, category.label])) as Record<
-  VehicleKind,
-  string
->
+export const CATEGORY_LABELS = Object.fromEntries(VEHICLE_CATEGORIES.map((category) => [category.kind, category.label])) as Record<VehicleKind, string>

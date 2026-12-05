@@ -27,9 +27,7 @@ const issues = computed(() => activeIssues(props.vehicle))
     <dl class="vehicle-card__stats">
       <div>
         <dt>속도</dt>
-        <dd class="tabular">
-          {{ formatNumber(vehicle.speed) }}<span class="vehicle-card__unit">km/h</span>
-        </dd>
+        <dd class="tabular">{{ formatNumber(vehicle.speed) }}<span class="vehicle-card__unit">km/h</span></dd>
       </div>
       <div>
         <dt>{{ route.name }} · 정각부터</dt>

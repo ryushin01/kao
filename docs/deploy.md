@@ -2,13 +2,13 @@
 
 Vercel 프로젝트 `kao` 하나에 화면(Nuxt SSR)과 `/api` 함수를 함께 올립니다. DB는 Vercel Marketplace로 연결한 Neon(Postgres)입니다.
 
-| 항목 | 값 |
-|---|---|
-| 운영 주소 | https://kao-ryushin01.vercel.app |
-| 운영 브랜치 | `main` (PR마다 미리보기 배포) |
-| 함수 지역 | 싱가포르 `sin1` (Neon DB와 같은 지역) — `nuxt.config.ts`의 `nitro.vercel.functions` |
+| 항목           | 값                                                                                                                                                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 운영 주소      | https://kao-ryushin01.vercel.app                                                                                                                                                                          |
+| 운영 브랜치    | `main` (PR마다 미리보기 배포)                                                                                                                                                                             |
+| 함수 지역      | 싱가포르 `sin1` (Neon DB와 같은 지역) — `nuxt.config.ts`의 `nitro.vercel.functions`                                                                                                                       |
 | 함수 최대 실행 | 60초. 관제 스트림(SSE)은 50초마다 닫고 브라우저(EventSource)가 1초 뒤 다시 연결합니다. 스트림은 gzip(약 0.6 KB/초)이고, 1분 넘게 숨긴 탭은 스트림을 닫습니다([개발 가이드](development.md#실시간-스트림)) |
-| 빌드 명령 | `vercel-build` = `node scripts/migrate.mjs && nuxt build` |
+| 빌드 명령      | `vercel-build` = `node scripts/migrate.mjs && nuxt build`                                                                                                                                                 |
 
 > Vercel Hobby와 Neon 무료 요금제의 한도(함수 실행 시간, DB 용량·컴퓨트, 크론 횟수)는 바뀔 수 있으니 공식 문서에서 확인하세요.
 
@@ -28,14 +28,14 @@ Vercel 프로젝트 `kao` 하나에 화면(Nuxt SSR)과 `/api` 함수를 함께 
 
 ## 환경 변수
 
-| 이름 | 환경 | 내용 |
-|---|---|---|
-| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | 운영 | Neon 연동이 자동으로 넣음 |
-| `SESSION_SECRET` | 운영·미리보기 | 세션 쿠키 서명 키(서명이 틀린 쿠키는 DB를 묻지 않고 거절). 운영에 없으면 서버가 시작하지 않습니다 |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | 운영·미리보기 | 웹 푸시 키 쌍(`web-push`의 `generateVAPIDKeys()`). 없으면 알림 버튼을 숨깁니다 |
-| `VAPID_SUBJECT` | 선택 | 푸시 서비스에 알리는 연락처(URL). 기본값은 운영 주소 |
-| `CRON_SECRET` | 운영 | `/api/cron/notify` 인증. Cloudflare 워커 비밀·GitHub 저장소 비밀에도 같은 값(바꿀 때 세 곳을 함께) |
-| `INGEST_TOKEN` | 선택 | 실차 수신 API의 공용 토큰(모든 탈것, 데모 장치·시험용). 실제 장치는 `pnpm device add`로 만든 장치 토큰(`devices` 테이블)을 씁니다([실차 연결](integration.md)) |
+| 이름                                    | 환경          | 내용                                                                                                                                                           |
+| --------------------------------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | 운영          | Neon 연동이 자동으로 넣음                                                                                                                                      |
+| `SESSION_SECRET`                        | 운영·미리보기 | 세션 쿠키 서명 키(서명이 틀린 쿠키는 DB를 묻지 않고 거절). 운영에 없으면 서버가 시작하지 않습니다                                                              |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | 운영·미리보기 | 웹 푸시 키 쌍(`web-push`의 `generateVAPIDKeys()`). 없으면 알림 버튼을 숨깁니다                                                                                 |
+| `VAPID_SUBJECT`                         | 선택          | 푸시 서비스에 알리는 연락처(URL). 기본값은 운영 주소                                                                                                           |
+| `CRON_SECRET`                           | 운영          | `/api/cron/notify` 인증. Cloudflare 워커 비밀·GitHub 저장소 비밀에도 같은 값(바꿀 때 세 곳을 함께)                                                             |
+| `INGEST_TOKEN`                          | 선택          | 실차 수신 API의 공용 토큰(모든 탈것, 데모 장치·시험용). 실제 장치는 `pnpm device add`로 만든 장치 토큰(`devices` 테이블)을 씁니다([실차 연결](integration.md)) |
 
 비밀 값은 Vercel에 읽을 수 없는 Secret으로 넣었습니다. 바꾸려면 `vercel env rm` 후 다시 `vercel env add`합니다.
 

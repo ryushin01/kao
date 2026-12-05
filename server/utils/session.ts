@@ -57,7 +57,14 @@ function fallbackSessionUser(token: string, now: number): SessionUser | null {
   if (!Number.isFinite(expiresAt) || expiresAt <= now) return null
   const account = DEMO_ACCOUNTS.find((item) => `user-${item.login}` === userId)
   return account
-    ? toSessionUser({ id: `user-${account.login}`, login: account.login, name: account.name, role: account.role, vehicleIds: account.vehicleIds, passwordHash: '' })
+    ? toSessionUser({
+        id: `user-${account.login}`,
+        login: account.login,
+        name: account.name,
+        role: account.role,
+        vehicleIds: account.vehicleIds,
+        passwordHash: '',
+      })
     : null
 }
 

@@ -1,5 +1,16 @@
 # 버전 기록
 
+## 1.4.5 — 2026-12-05
+
+개발 도구와 문서를 보강했습니다. 화면과 API 동작은 그대로입니다(지표 이력 그래프의 접근성 역할만 바뀜).
+
+- 접근성 린트: `eslint-plugin-vuejs-accessibility` recommended를 켬. 라벨은 `for`+`id` 연결이나 입력칸 감싸기 중 하나면 되도록 `label-has-for`의 `required`만 `some`으로 설정함
+- 접근성: 지표 이력 그래프(`LineChart`)의 키보드 영역이 `role="group"`에 키 입력 처리만 있던 것을 `role="slider"`(`aria-valuemin`·`valuemax`·`valuenow`·`valuetext`)로 바꾸고, 읽어 줄 값의 알림 영역을 그 옆으로 옮김. E2E(`auth.spec.ts`, `history-chart.spec.ts`)를 맞춤
+- Prettier 도입(작은따옴표, 세미콜론 없음, 너비 160)과 `eslint-config-prettier`. 전체 포맷은 별도 커밋. `pnpm format`·`pnpm format:check`, `pnpm check`의 `static` 단계에 포함
+- Stylelint(`stylelint-config-standard` + `stylelint-config-recommended-vue`) 도입: 클래스는 BEM, 색 표기(`rgb(… / 14%)`)·`currentcolor`·빈 줄 등 정리. `pnpm lint`와 `pnpm check`에 포함
+- Husky + lint-staged: 커밋 전에 스테이징한 파일에만 ESLint·Stylelint·Prettier(`prepare`는 `husky || true`)
+- 문서 추가: `SECURITY.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/001-nuxt-serverless-simulation.md`, `.github/PULL_REQUEST_TEMPLATE.md`
+- README CI 배지를 main 기준으로
 
 ## 1.4.4 — 2026-12-05
 

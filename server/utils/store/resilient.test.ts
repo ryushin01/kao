@@ -109,9 +109,13 @@ describe('checkDegraded', () => {
     let now = 0
     const { primary, state } = fakePrimary()
     const findUserById = vi.fn(primary.findUserById)
-    const store = createResilientStore({ ...primary, findUserById: (id) => (state.down ? Promise.reject(new Error('fetch failed')) : findUserById(id)) }, () => createMemoryStore(), {
-      now: () => now,
-    })
+    const store = createResilientStore(
+      { ...primary, findUserById: (id) => (state.down ? Promise.reject(new Error('fetch failed')) : findUserById(id)) },
+      () => createMemoryStore(),
+      {
+        now: () => now,
+      },
+    )
     await store.listActionsSince(0)
     expect(await store.checkDegraded()).toBe(false)
     expect(findUserById).not.toHaveBeenCalled()
@@ -133,9 +137,21 @@ describe('모든 저장소 기능', () => {
     expect(store.degraded).toBe(true)
     const calls = state.calls
     const now = Date.now()
-    const device = { id: 'd1', vehicleId: 'kao-0001', name: '시험', tokenHash: 'h1', createdAt: now, revokedAt: null, lastSeenAt: null, webhookUrl: 'https://example.com/hook', webhookSecret: 's' }
+    const device = {
+      id: 'd1',
+      vehicleId: 'kao-0001',
+      name: '시험',
+      tokenHash: 'h1',
+      createdAt: now,
+      revokedAt: null,
+      lastSeenAt: null,
+      webhookUrl: 'https://example.com/hook',
+      webhookSecret: 's',
+    }
 
-    expect(await store.insertAction({ id: 'a1', issueId: 'i1', vehicleId: 'kao-0001', action: 'notify-rider', sentAt: now, userId: 'user-operator' })).toBe(true)
+    expect(await store.insertAction({ id: 'a1', issueId: 'i1', vehicleId: 'kao-0001', action: 'notify-rider', sentAt: now, userId: 'user-operator' })).toBe(
+      true,
+    )
     await store.expireCommands('i1', now)
     expect(await store.takeCommands('kao-0001', now)).toEqual([])
     expect(await store.ackCommand({ id: 'none', vehicleId: 'kao-0001', ack: { at: now, result: 'applied', message: null }, now })).toBe('missing')
@@ -164,7 +180,16 @@ describe('모든 저장소 기능', () => {
     expect(await store.latestReadingAt('kao-0001')).toBe(now)
     expect(await store.lastPositionedReading('kao-0001', now - 1)).toBeNull()
     await store.deleteReadingsBefore(now - 1)
-    const issue: LiveIssueRecord = { id: 'live-1', vehicleId: 'kao-0001', metricKey: 'coolant', severity: 'warning', detectedAt: now, clearedAt: null, resolvedAt: null, checkedAt: now }
+    const issue: LiveIssueRecord = {
+      id: 'live-1',
+      vehicleId: 'kao-0001',
+      metricKey: 'coolant',
+      severity: 'warning',
+      detectedAt: now,
+      clearedAt: null,
+      resolvedAt: null,
+      checkedAt: now,
+    }
     expect(await store.insertLiveIssue(issue)).toBe(true)
     expect(await store.listLiveIssues(0)).toHaveLength(1)
     expect(await store.listOpenLiveIssues('kao-0001')).toHaveLength(1)

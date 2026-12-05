@@ -53,7 +53,10 @@ describe('RemoteActionPanel', () => {
     expect(dialog.text()).toContain('냉각 모드 명령을 보낼까요?')
     expect(send).not.toHaveBeenCalled()
 
-    await dialog.findAll('button').find((b) => b.text() === '명령 보내기')!.trigger('click')
+    await dialog
+      .findAll('button')
+      .find((b) => b.text() === '명령 보내기')!
+      .trigger('click')
     await flushPromises()
     expect(send).toHaveBeenCalledWith('kao-0001', { issueId: issueFixture.id, action: 'cooling-mode' })
     expect(wrapper.get('[role="status"]').text()).toContain('냉각 모드 명령을 보냈습니다')
@@ -66,7 +69,10 @@ describe('RemoteActionPanel', () => {
     const send = vi.fn(() => new Promise<RemoteActionResponse>((r) => (resolve = r)))
     const { wrapper } = setup(send)
     await wrapper.findAll('.issue__actions button')[0]!.trigger('click')
-    const confirm = wrapper.get('dialog').findAll('button').find((b) => b.text() === '명령 보내기')!
+    const confirm = wrapper
+      .get('dialog')
+      .findAll('button')
+      .find((b) => b.text() === '명령 보내기')!
     await Promise.all([confirm.trigger('click'), confirm.trigger('click'), confirm.trigger('dblclick')])
     await flushPromises()
     resolve(response)
@@ -76,14 +82,15 @@ describe('RemoteActionPanel', () => {
   })
 
   it('실패하면 원인을 role="alert"로 알리고 다시 보낼 수 있게 풉니다', async () => {
-    const send = vi
-      .fn()
-      .mockRejectedValueOnce(new Error('이미 조치 중이거나 해결된 문제입니다.'))
-      .mockResolvedValueOnce(response)
+    const send = vi.fn().mockRejectedValueOnce(new Error('이미 조치 중이거나 해결된 문제입니다.')).mockResolvedValueOnce(response)
     const { wrapper } = setup(send)
     const sendOnce = async () => {
       await wrapper.findAll('.issue__actions button')[1]!.trigger('click')
-      await wrapper.get('dialog').findAll('button').find((b) => b.text() === '명령 보내기')!.trigger('click')
+      await wrapper
+        .get('dialog')
+        .findAll('button')
+        .find((b) => b.text() === '명령 보내기')!
+        .trigger('click')
       await flushPromises()
     }
     await sendOnce()

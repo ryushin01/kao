@@ -1,13 +1,5 @@
 import { ACTIONS } from '../../../src/shared/api/contract'
-import type {
-  ActionCode,
-  ActionLogEntry,
-  FleetFrame,
-  HealthState,
-  Issue,
-  MetricReading,
-  VehicleSnapshot,
-} from '../../../src/shared/api/contract'
+import type { ActionCode, ActionLogEntry, FleetFrame, HealthState, Issue, MetricReading, VehicleSnapshot } from '../../../src/shared/api/contract'
 import { findRoute } from '../../../src/shared/config/routes'
 import { createRouteGeo, turnRateAt } from '../../../src/shared/lib/route-geo'
 import type { RouteGeo } from '../../../src/shared/lib/route-geo'
@@ -137,8 +129,7 @@ function paceWave(vehicle: VehicleSpec) {
   return {
     at: (seconds: number) => mid + amp * (0.65 * Math.sin(w1 * seconds + p1) + 0.35 * Math.sin(w2 * seconds + p2)),
     /** ∫m dt(유효 시간 초) */
-    integral: (seconds: number) =>
-      mid * seconds - amp * ((0.65 / w1) * Math.cos(w1 * seconds + p1) + (0.35 / w2) * Math.cos(w2 * seconds + p2)),
+    integral: (seconds: number) => mid * seconds - amp * ((0.65 / w1) * Math.cos(w1 * seconds + p1) + (0.35 / w2) * Math.cos(w2 * seconds + p2)),
   }
 }
 
@@ -559,11 +550,27 @@ export function computeFrame({ now, actions, readings = [], liveIssues = [], veh
       }
       const label = `${vehicle.model} · ${titles.get(action.issueId) ?? '문제'}: ${ACTIONS[action.action].label}`
       const entries: ActionLogEntry[] = [
-        { id: `${action.id}-sent`, vehicleId: action.vehicleId, issueId: action.issueId, action: action.action, at: action.sentAt, phase: 'sent', message: `${label} 명령 전송` },
+        {
+          id: `${action.id}-sent`,
+          vehicleId: action.vehicleId,
+          issueId: action.issueId,
+          action: action.action,
+          at: action.sentAt,
+          phase: 'sent',
+          message: `${label} 명령 전송`,
+        },
       ]
       const doneAt = action.sentAt + ACTION_LATENCY
       if (doneAt <= now) {
-        entries.push({ id: `${action.id}-completed`, vehicleId: action.vehicleId, issueId: action.issueId, action: action.action, at: doneAt, phase: 'completed', message: `${label} 완료` })
+        entries.push({
+          id: `${action.id}-completed`,
+          vehicleId: action.vehicleId,
+          issueId: action.issueId,
+          action: action.action,
+          at: doneAt,
+          phase: 'completed',
+          message: `${label} 완료`,
+        })
       }
       return entries
     })
@@ -573,9 +580,7 @@ export function computeFrame({ now, actions, readings = [], liveIssues = [], veh
   return { at: now, timeScale: TIME_SCALE, vehicles, log }
 }
 
-export type ActionCheck =
-  | { ok: true; vehicle: VehicleSpec }
-  | { ok: false; statusCode: 404 | 409 | 422; message: string }
+export type ActionCheck = { ok: true; vehicle: VehicleSpec } | { ok: false; statusCode: 404 | 409 | 422; message: string }
 
 /** 지금 이 문제에 이 조치를 보낼 수 있는지 확인합니다. */
 export function checkAction(input: Omit<FrameInput, 'vehicleIds'>, vehicleId: string, issueId: string, action: ActionCode): ActionCheck {
@@ -674,8 +679,6 @@ export function computeHistory({ vehicleId, metricKey, from, to, points, actions
 /** 지금 위험 등급인 열린 문제(웹 푸시 알림 대상) */
 export function criticalIssues(input: Omit<FrameInput, 'vehicleIds'>) {
   return computeFrame(input).vehicles.flatMap((vehicle) =>
-    vehicle.issues
-      .filter((issue) => issue.status === 'open' && issue.severity === 'critical')
-      .map((issue) => ({ vehicle, issue })),
+    vehicle.issues.filter((issue) => issue.status === 'open' && issue.severity === 'critical').map((issue) => ({ vehicle, issue })),
   )
 }

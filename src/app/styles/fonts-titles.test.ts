@@ -12,7 +12,7 @@ describe('제목 글꼴(오빗)에 담을 글자', () => {
     const vue = [
       '<script setup lang="ts">',
       'const heading = computed(() =>',
-      "  notFound.value",
+      '  notFound.value',
       "    ? '사건의 지평선 너머로 사라진 화면입니다'",
       "    : '관제 신호가 끊겼습니다',",
       ')',
@@ -30,7 +30,7 @@ describe('제목 글꼴(오빗)에 담을 글자', () => {
     const vue = [
       '<script setup lang="ts">',
       'const props = withDefaults(defineProps<{ title?: string }>(), {',
-      "  title:",
+      '  title:',
       "    '원격 조치 기록',",
       '})',
       '</script>',

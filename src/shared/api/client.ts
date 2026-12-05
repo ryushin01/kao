@@ -36,9 +36,7 @@ async function request<T>(send: () => Promise<FetchResponse<T>>): Promise<T> {
 }
 
 export function sendRemoteAction(vehicleId: string, body: RemoteActionRequest): Promise<RemoteActionResponse> {
-  return request(() =>
-    $fetch.raw<RemoteActionResponse>(`/api/vehicles/${encodeURIComponent(vehicleId)}/actions`, { ...OPTIONS, method: 'POST', body }),
-  )
+  return request(() => $fetch.raw<RemoteActionResponse>(`/api/vehicles/${encodeURIComponent(vehicleId)}/actions`, { ...OPTIONS, method: 'POST', body }))
 }
 
 export function login(body: LoginRequest): Promise<{ user: SessionUser }> {

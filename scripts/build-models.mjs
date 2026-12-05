@@ -162,9 +162,7 @@ function parseBox(text) {
 await MeshoptEncoder.ready
 await MeshoptDecoder.ready
 await MeshoptSimplifier.ready
-const io = new NodeIO()
-  .registerExtensions(ALL_EXTENSIONS)
-  .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder })
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder })
 
 /** forward 축을 +x, +y를 위로 두는 회전·축척·이동 행렬(열 우선 4x4) */
 function normalizeMatrix(bounds, forward, length) {
@@ -178,12 +176,7 @@ function normalizeMatrix(bounds, forward, length) {
   const cz = (bounds.min[2] + bounds.max[2]) / 2
   const minY = bounds.min[1]
   // p' = S * R * (p - c),  R: x' = cos*x - sin*z, z' = sin*x + cos*z
-  const m = [
-    s * cos, 0, s * sin, 0,
-    0, s, 0, 0,
-    -s * sin, 0, s * cos, 0,
-    0, 0, 0, 1,
-  ]
+  const m = [s * cos, 0, s * sin, 0, 0, s, 0, 0, -s * sin, 0, s * cos, 0, 0, 0, 0, 1]
   m[12] = -(m[0] * cx + m[8] * cz)
   m[13] = -s * minY
   m[14] = -(m[2] * cx + m[10] * cz)
@@ -255,10 +248,16 @@ function splitWheels(document, wheels, keepOnBody) {
       if (!pos || !indices || prim.getMode() !== 4) continue
       const groups = wheels.map(() => [])
       const rest = []
-      const a = [], b = [], c = []
+      const a = [],
+        b = [],
+        c = []
       for (let i = 0; i < indices.getCount(); i += 3) {
-        const ia = indices.getScalar(i), ib = indices.getScalar(i + 1), ic = indices.getScalar(i + 2)
-        pos.getElement(ia, a); pos.getElement(ib, b); pos.getElement(ic, c)
+        const ia = indices.getScalar(i),
+          ib = indices.getScalar(i + 1),
+          ic = indices.getScalar(i + 2)
+        pos.getElement(ia, a)
+        pos.getElement(ib, b)
+        pos.getElement(ic, c)
         // 세 꼭짓점이 모두 바퀴 원기둥 안에 있어야 바퀴로 봅니다(포크·스윙암 같은 걸친 부품 제외).
         const inside = (w, p) => (p[0] - w.x) ** 2 + (p[1] - w.y) ** 2 <= (w.r * 1.02) ** 2 && Math.abs(p[2] - w.z) <= w.halfWidth
         const hit = wheels.findIndex((w) => inside(w, a) && inside(w, b) && inside(w, c))
@@ -341,7 +340,10 @@ async function build(id, config) {
   }
 
   if (inspectOnly) {
-    console.log(`\n=== ${id}`, JSON.stringify(getBounds(scene), (k, v) => (typeof v === 'number' ? +v.toFixed(3) : v)))
+    console.log(
+      `\n=== ${id}`,
+      JSON.stringify(getBounds(scene), (k, v) => (typeof v === 'number' ? +v.toFixed(3) : v)),
+    )
     for (const [name, { min, max, tris }] of materialBounds(document)) {
       const f = (v) => v.map((n) => n.toFixed(2)).join(',')
       console.log(`${name.slice(0, 60).padEnd(60)} tris ${String(Math.round(tris)).padStart(7)}  min ${f(min)}  max ${f(max)}`)
@@ -444,14 +446,12 @@ async function flattenTextures(document) {
       const [fr, fg, fb, fa] = material.getBaseColorFactor()
       material.setBaseColorFactor([fr * r, fg * g, fb * b, fa])
     }
-    material
-      .setBaseColorTexture(null)
-      .setMetallicRoughnessTexture(null)
-      .setNormalTexture(null)
-      .setOcclusionTexture(null)
-      .setEmissiveTexture(null)
+    material.setBaseColorTexture(null).setMetallicRoughnessTexture(null).setNormalTexture(null).setOcclusionTexture(null).setEmissiveTexture(null)
   }
-  for (const prim of document.getRoot().listMeshes().flatMap((mesh) => mesh.listPrimitives())) {
+  for (const prim of document
+    .getRoot()
+    .listMeshes()
+    .flatMap((mesh) => mesh.listPrimitives())) {
     if (kept.has(prim.getMaterial())) continue
     for (const semantic of prim.listSemantics()) if (semantic.startsWith('TEXCOORD_')) prim.setAttribute(semantic, null)
   }
@@ -459,14 +459,20 @@ async function flattenTextures(document) {
 
 async function buildLite(id, config = MODELS[id]) {
   const lite = await io.read(`public/models/${id}.glb`)
-  for (const prim of lite.getRoot().listMeshes().flatMap((mesh) => mesh.listPrimitives())) {
+  for (const prim of lite
+    .getRoot()
+    .listMeshes()
+    .flatMap((mesh) => mesh.listPrimitives())) {
     prim.setAttribute('NORMAL', null)
     prim.setAttribute('TANGENT', null)
   }
   if (config.liteFlatten) await flattenTextures(lite)
   await lite.transform(dedup(), weld())
   let kept = 0
-  for (const prim of lite.getRoot().listMeshes().flatMap((mesh) => mesh.listPrimitives())) {
+  for (const prim of lite
+    .getRoot()
+    .listMeshes()
+    .flatMap((mesh) => mesh.listPrimitives())) {
     const triangles = (prim.getIndices()?.getCount() ?? 0) / 3
     if (prim.getMaterial()?.getAlphaMode() === 'BLEND') {
       kept += triangles
@@ -500,6 +506,5 @@ for (const [id, config] of Object.entries(MODELS)) {
   if (onlyId && onlyId !== id) continue
   if (liteOnly) {
     if (config.lite !== false) await buildLite(id, config)
-  }
-  else await build(id, config)
+  } else await build(id, config)
 }

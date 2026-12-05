@@ -1,0 +1,15 @@
+.nuxt/
+.output/
+.cache/
+node_modules/
+coverage/
+test-results/
+playwright-report/
+storybook-static/
+.lighthouseci/
+pnpm-lock.yaml
+public/
+tests/e2e/__screenshots__/
+docs/images/
+src/app/styles/fonts/
+scripts/fonts/ko-slices.json

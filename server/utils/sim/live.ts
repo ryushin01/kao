@@ -68,9 +68,7 @@ export interface LiveState {
 
 /** 최근 30초 안의 측정값을 지표마다 가장 새 값으로 합칩니다. 장치가 지표를 나눠 보내도 됩니다. */
 export function liveStateOf(readings: readonly LiveReading[], vehicleId: string, now: number): LiveState | null {
-  const recent = readings
-    .filter((reading) => reading.vehicleId === vehicleId && now - reading.at <= LIVE_READING_MAX_AGE)
-    .sort((a, b) => b.at - a.at)
+  const recent = readings.filter((reading) => reading.vehicleId === vehicleId && now - reading.at <= LIVE_READING_MAX_AGE).sort((a, b) => b.at - a.at)
   const latest = recent[0]
   if (!latest) return null
   const state: LiveState = { at: latest.at, metrics: {} }
@@ -118,8 +116,7 @@ export function commandStage(action: ActionRecord | undefined, now: number): 'aw
 }
 
 /** 차량이 아직 받거나 응답할 수 있는 명령인지 */
-export const isPendingCommand = (action: ActionRecord, now: number) =>
-  isLiveIssueId(action.issueId) && !action.ack && now - action.sentAt < ACK_TIMEOUT
+export const isPendingCommand = (action: ActionRecord, now: number) => isLiveIssueId(action.issueId) && !action.ack && now - action.sentAt < ACK_TIMEOUT
 
 // ── 실측 문제 ──────────────────────────────────────────────────────────────
 
@@ -236,7 +233,13 @@ export function liveActionLog(action: ActionRecord, label: string, now: number, 
       })
     }
   } else if (ack?.result === 'failed') {
-    entries.push({ ...base, id: `${action.id}-failed`, at: ack.at, phase: 'failed', message: `${label} 차량 적용 실패${ack.message ? ` — ${ack.message}` : ''}` })
+    entries.push({
+      ...base,
+      id: `${action.id}-failed`,
+      at: ack.at,
+      phase: 'failed',
+      message: `${label} 차량 적용 실패${ack.message ? ` — ${ack.message}` : ''}`,
+    })
   } else if (ack?.result === 'timeout' || (!ack && now - action.sentAt >= ACK_TIMEOUT)) {
     entries.push({
       ...base,

@@ -59,9 +59,7 @@ describe('푸시 보내기', () => {
 
   /** 응답하지 않다가, 끊기면(abort) 그 이유로 실패하는 푸시 서비스 */
   const hang = () =>
-    fetchMock.mockImplementation(
-      (_url, init) => new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason))),
-    )
+    fetchMock.mockImplementation((_url, init) => new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal!.reason))))
 
   it('허용한 주소로 리다이렉트 없이 보내고, 201이면 보낸 것으로 셉니다', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 201 }))
@@ -100,7 +98,16 @@ describe('푸시 보내기', () => {
     await store.savePushSubscription({ endpoint: MEMBER_ENDPOINT, p256dh: 'p', auth: 'a', userId: 'user-member01' })
     const g80 = VEHICLE_SPECS.find((vehicle) => vehicle.id === 'kao-0001')!
     const now = Date.now()
-    const issue = { id: liveIssueId(g80.id, 'coolant', now - 5000), vehicleId: g80.id, metricKey: 'coolant', severity: 'critical' as const, detectedAt: now - 5000, clearedAt: null, resolvedAt: null, checkedAt: now - 1000 }
+    const issue = {
+      id: liveIssueId(g80.id, 'coolant', now - 5000),
+      vehicleId: g80.id,
+      metricKey: 'coolant',
+      severity: 'critical' as const,
+      detectedAt: now - 5000,
+      clearedAt: null,
+      resolvedAt: null,
+      checkedAt: now - 1000,
+    }
     await store.insertReading({ vehicleId: g80.id, at: now - 1000, metrics: { coolant: 118 } })
     await store.insertLiveIssue(issue)
     invalidateLiveCaches()

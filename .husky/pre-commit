@@ -1,0 +1,2 @@
+# 스테이징된 파일에만 ESLint·Stylelint·Prettier를 돌립니다. 설정은 package.json의 "lint-staged".
+pnpm exec lint-staged

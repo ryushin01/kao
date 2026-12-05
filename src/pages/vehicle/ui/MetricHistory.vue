@@ -101,7 +101,7 @@ watch([metricKey, minutes], load)
       <fieldset class="history__range">
         <legend>기간</legend>
         <label v-for="range in RANGES" :key="range">
-          <input v-model="minutes" type="radio" :name="`${id}-range`" :value="range" >
+          <input v-model="minutes" type="radio" :name="`${id}-range`" :value="range" />
           <span>최근 {{ range }}분</span>
         </label>
       </fieldset>

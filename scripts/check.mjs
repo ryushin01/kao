@@ -5,7 +5,7 @@
 //   pnpm check e2e --shard=1/2      단계 이름이 아닌 인자는 Playwright에 넘깁니다
 //
 // 단계
-//   static      ESLint, Steiger(FSD), nuxt typecheck
+//   static      Prettier, ESLint·Stylelint, Steiger(FSD), nuxt typecheck
 //   unit        Vitest + 커버리지 기준(vitest.config.ts). CI에서는 커버리지 표를 $GITHUB_STEP_SUMMARY에 씀
 //   build       nuxt build, Storybook 빌드
 //   size        size-limit 번들 예산(.size-limit.js)
@@ -89,7 +89,9 @@ function lighthouseSummary(dir, label) {
     '',
     `| 실행 | ${categories.join(' | ')} |`,
     `| --- | ${categories.map(() => '---:').join(' | ')} |`,
-    ...runs.map((run, index) => `| ${index + 1}${run.isRepresentativeRun ? ' (대표)' : ''} | ${categories.map((key) => score(run.summary[key])).join(' | ')} |`),
+    ...runs.map(
+      (run, index) => `| ${index + 1}${run.isRepresentativeRun ? ' (대표)' : ''} | ${categories.map((key) => score(run.summary[key])).join(' | ')} |`,
+    ),
     '',
   ]
   console.log(`\n${lines.join('\n')}`)
@@ -98,6 +100,7 @@ function lighthouseSummary(dir, label) {
 
 const steps = {
   static() {
+    pnpm('format:check')
     pnpm('lint')
     pnpm('lint:fsd')
     pnpm('typecheck')

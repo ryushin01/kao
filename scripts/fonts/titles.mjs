@@ -10,8 +10,7 @@ import ts from 'typescript'
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src')
 
 /** 코드 조각 안의 문자열 값(여러 줄 템플릿 문자열 포함) */
-const strings = (code) =>
-  [...code.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`/g)].map((m) => m[1] ?? m[2] ?? m[3])
+const strings = (code) => [...code.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|`([^`]*)`/g)].map((m) => m[1] ?? m[2] ?? m[3])
 
 /**
  * <script>에서 이 이름들에 넣는 값의 문자열을 모읍니다. 값이 여러 줄에 걸쳐 있어도 끝까지 읽습니다.
@@ -21,13 +20,11 @@ function assignedStrings(script, names) {
   const out = []
   const source = ts.createSourceFile('script.ts', script, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS)
   const collect = (node) => {
-    if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node))
-      out.push(node.text)
+    if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) out.push(node.text)
     ts.forEachChild(node, collect)
   }
   const visit = (node) => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && names.has(node.name.text) && node.initializer)
-      collect(node.initializer)
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && names.has(node.name.text) && node.initializer) collect(node.initializer)
     else if (ts.isPropertyAssignment(node) && names.has(node.name.getText(source))) collect(node.initializer)
     ts.forEachChild(node, visit)
   }

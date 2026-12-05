@@ -1,6 +1,6 @@
 # KAO — 에이전트 작업 안내
 
-이 저장소에서 일하는 에이전트(Codex, Claude Code 등)를 위한 규칙입니다. 자세한 설명은 [개발 가이드](docs/development.md), [배포](docs/deploy.md), [실차 연결](docs/integration.md)에 있습니다.
+이 저장소에서 일하는 에이전트(Codex, Claude Code 등)를 위한 규칙입니다. 자세한 설명은 [개발 가이드](docs/development.md), [배포](docs/deploy.md), [실차 연결](docs/integration.md), [아키텍처](docs/ARCHITECTURE.md), [서버 API](docs/API.md), [디자인 시스템](docs/DESIGN_SYSTEM.md), [운영 매뉴얼](docs/RUNBOOK.md), [기술 결정](docs/adr/001-nuxt-serverless-simulation.md), [로드맵](ROADMAP.md), [보안 정책](SECURITY.md)에 있습니다.
 
 ## 1. 프로젝트 개요
 
@@ -45,7 +45,7 @@ pnpm check                # static → unit → build → size → e2e → light
 pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 인자를 받음
 ```
 
-- 단계: `static`(ESLint·Steiger·typecheck), `unit`(Vitest + 커버리지 기준: 로직 계층 80%, 전체 기준선), `build`(Nuxt·Storybook), `size`(size-limit, `.size-limit.js`), `e2e`(데스크톱·모바일·axe, 실차 연동), `visual`(시각 회귀, Linux 기준 이미지), `lighthouse`(소개 화면 네 범주 100점, `--upload.target=filesystem`).
+- 단계: `static`(Prettier·ESLint·Stylelint·Steiger·typecheck), `unit`(Vitest + 커버리지 기준: 로직 계층 80%, 전체 기준선), `build`(Nuxt·Storybook), `size`(size-limit, `.size-limit.js`), `e2e`(데스크톱·모바일·axe, 실차 연동), `visual`(시각 회귀, Linux 기준 이미지), `lighthouse`(소개 화면 네 범주 100점, `--upload.target=filesystem`).
 - 번들 예산·Lighthouse 기준·커버리지 기준선은 낮추지 않습니다. 넘으면 원인을 고치고, 늘려야 하면 PR에 까닭을 적습니다.
 - 서버 API·SSE 부하는 `pnpm load:test`로 이 기기에서만 잽니다(운영 주소·운영 DB에 쓰지 않음).
 
@@ -62,10 +62,10 @@ pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 
 ## 5. 코드 스타일
 
 - **TypeScript strict**(`nuxt.config.ts`의 `typescript.strict: true`, `pnpm typecheck`는 `nuxt typecheck`)를 유지합니다. `any`·`as` 단언·`@ts-ignore`는 피합니다.
-- 코드 모양: Prettier·Biome 설정이 없습니다. ESLint(`@nuxt/eslint`)와 기존 코드 형식을 따릅니다.
+- 코드 모양: Prettier(`.prettierrc.json`: 세미콜론 없음, 작은따옴표, 너비 160), ESLint(`@nuxt/eslint`, `eslint-config-prettier`), Stylelint(`.stylelintrc.json`, `stylelint-config-standard`·`-recommended-vue`, 클래스는 BEM)를 지킵니다. 커밋 전에는 husky가 lint-staged(ESLint·Stylelint·Prettier)를 스테이징 파일에만 돌립니다. 쓰기는 `pnpm format`, 검사는 `pnpm format:check`.
 - 시뮬레이션은 시간의 순수 함수로 둡니다. 어느 서버 인스턴스든 같은 시각에 같은 상태를 내야 합니다(서버리스).
 - 3D는 화면에 다가올 때 받고, 지도 도형은 웹 워커에서 만들며, three.js를 첫 로딩에 넣지 않습니다.
-- 접근성은 **WCAG 2.2와 KWCAG 2.2**를 따릅니다. 자동 검사는 Playwright의 axe(WCAG 2.2 AA 태그)뿐이고, Vue라 jsx-a11y 같은 접근성 린트 규칙과 Storybook axe 애드온은 없습니다(표준과 다른 점):
+- 접근성은 **WCAG 2.2와 KWCAG 2.2**를 따릅니다. 자동 검사는 `eslint-plugin-vuejs-accessibility` recommended(라벨은 `for`+`id` 또는 감싸기 중 하나면 되도록 `label-has-for`의 `required`만 `some`으로 설정)와 Playwright의 axe(WCAG 2.2 AA 태그)입니다. Storybook axe 애드온은 없습니다(표준과 다른 점):
   - 네이티브 요소를 먼저 씁니다(`<button type="button">`, `<a href>`, `<dialog>`).
   - 텍스트 대비 4.5:1 이상, 모든 기능은 키보드로 되고 초점 표시를 지우지 않습니다. 조작 크기 24×24px 이상입니다.
   - 입력칸마다 레이블, 오류는 `aria-invalid`·`aria-describedby`로 연결합니다.

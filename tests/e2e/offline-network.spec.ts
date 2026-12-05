@@ -12,7 +12,10 @@ const isLocal = (url: URL) => url.hostname === 'localhost' || url.hostname === '
 
 test.beforeEach(async ({ context }) => {
   // context.route는 웹 워커가 보내는 요청도 막습니다.
-  await context.route((url) => !isLocal(url), (route) => route.abort('internetdisconnected'))
+  await context.route(
+    (url) => !isLocal(url),
+    (route) => route.abort('internetdisconnected'),
+  )
 })
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']
@@ -148,7 +151,12 @@ test.describe('주요 상태', () => {
     await history.scrollIntoViewIfNeeded()
     const graph = history.getByRole('img', { name: /이력 그래프\./ })
     await expect(graph).toBeVisible({ timeout: 15_000 })
-    await expect(history.getByRole('table', { name: /기록 표/ }).locator('tbody tr').first()).toBeVisible()
+    await expect(
+      history
+        .getByRole('table', { name: /기록 표/ })
+        .locator('tbody tr')
+        .first(),
+    ).toBeVisible()
     await history.getByRole('radio', { name: '최근 60분' }).check({ force: true })
     await expect(history.getByRole('radio', { name: '최근 60분' })).toBeChecked()
     await expect(graph).toBeVisible()

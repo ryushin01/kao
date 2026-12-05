@@ -35,6 +35,11 @@ for (const story of list) {
     await expect(root).toBeVisible()
     await page.evaluate(() => document.fonts.ready.then(() => undefined))
     // ECharts·캔버스는 그리는 시점에 따라 픽셀이 달라 가립니다. 시각·속도 같은 숫자는 스토리가 고정값을 씁니다.
-    await expect(root).toHaveScreenshot(`${story.id}.png`, { animations: 'disabled', caret: 'hide', stylePath: 'tests/visual/screenshot.css', mask: [page.locator('canvas, .echarts-host')] })
+    await expect(root).toHaveScreenshot(`${story.id}.png`, {
+      animations: 'disabled',
+      caret: 'hide',
+      stylePath: 'tests/visual/screenshot.css',
+      mask: [page.locator('canvas, .echarts-host')],
+    })
   })
 }

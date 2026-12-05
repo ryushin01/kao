@@ -138,7 +138,7 @@ async function tick() {
   elapsed += dt
   const raw = (low + high) / 2 + ((high - low) / 2) * Math.sin(elapsed / 25)
   const speed = Math.max(0, Math.min(raw, speedCap ?? Infinity) + noise(1.5))
-  progress = (progress + (speed / 3600) * dt / route.lengthKm) % 1
+  progress = (progress + ((speed / 3600) * dt) / route.lengthKm) % 1
 
   if (faulty) {
     const goal = faulty.fault.target - faulty.nominal
@@ -160,7 +160,9 @@ async function tick() {
 
   const result = await post('/api/ingest/telemetry', { vehicleId: vehicle.id, at: Date.now(), speed: Number(speed.toFixed(1)), metrics, ...gps })
   const watched = faulty ? ` · ${faulty.label} ${metrics[faulty.key]}${faulty.unit}(${HEALTH_LABELS[metricState(faulty, metrics[faulty.key])]})` : ''
-  const where = result.position ? ` · ${result.position.onRoute ? `${result.position.lap}바퀴째 ${(result.position.progress * 100).toFixed(1)}%` : '경로 밖'}` : ''
+  const where = result.position
+    ? ` · ${result.position.onRoute ? `${result.position.lap}바퀴째 ${(result.position.progress * 100).toFixed(1)}%` : '경로 밖'}`
+    : ''
   console.log(`${new Date().toLocaleTimeString('ko-KR')} ${speed.toFixed(0)}km/h${watched}${where}`)
   for (const command of result.commands ?? []) {
     if (handled.has(command.id)) continue

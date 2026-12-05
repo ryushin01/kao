@@ -99,10 +99,7 @@ const toReading = (row: ReadingRow): LiveReading => ({
   at: Number(row.at),
   speed: row.speed ?? undefined,
   metrics: row.metrics,
-  position:
-    row.lat !== null && row.lng !== null
-      ? { lat: row.lat, lng: row.lng, progress: row.route_progress, odometer: row.odometer ?? 0 }
-      : undefined,
+  position: row.lat !== null && row.lng !== null ? { lat: row.lat, lng: row.lng, progress: row.route_progress, odometer: row.odometer ?? 0 } : undefined,
 })
 
 const toLiveIssue = (row: LiveIssueRow): LiveIssueRecord => ({
@@ -255,7 +252,14 @@ export function createPostgresStore(url: string): Store {
         select s.endpoint, s.p256dh, s.auth, s.user_id, u.role, u.vehicle_ids
         from push_subscriptions s join users u on u.id = s.user_id
       `) as Array<{ endpoint: string; p256dh: string; auth: string; user_id: string; role: UserRole; vehicle_ids: string[] }>
-      return rows.map((row) => ({ endpoint: row.endpoint, p256dh: row.p256dh, auth: row.auth, userId: row.user_id, role: row.role, vehicleIds: row.vehicle_ids }))
+      return rows.map((row) => ({
+        endpoint: row.endpoint,
+        p256dh: row.p256dh,
+        auth: row.auth,
+        userId: row.user_id,
+        role: row.role,
+        vehicleIds: row.vehicle_ids,
+      }))
     },
     async claimDelivery(issueId, endpoint) {
       const rows = await sql`

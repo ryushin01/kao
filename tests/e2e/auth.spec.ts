@@ -31,7 +31,7 @@ test('회원은 자기 탈것만 보고, 원격 조치 버튼 대신 안내를 �
   await expect(page.getByRole('navigation', { name: '주요 메뉴' }).getByRole('link', { name: '내 탈것' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '지표 이력' })).toBeVisible()
   // 이력은 화면이 뜬 뒤 따로 받아 그립니다.
-  await expect(page.getByRole('group', { name: /이력 그래프/ })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('slider', { name: /이력 그래프/ })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByRole('button', { name: '명령 보내기' })).toHaveCount(0)
 
   await page.goto('/fleet')

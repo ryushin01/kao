@@ -44,7 +44,9 @@ const SOURCES = {
     bbox: ROUTING_BBOX,
     split: 1,
     out: 'body;>;out skel qt',
-    select: (b) => `way["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|cycleway)$"](${b});
+    select: (
+      b,
+    ) => `way["highway"~"^(motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|cycleway)$"](${b});
       way["highway"~"^(path|footway)$"]["bicycle"~"^(yes|designated)$"](${b});`,
   },
   minor: { bbox: DISPLAY_BBOX, split: 1, out: 'body;>;out skel qt', select: (b) => `way["highway"~"^(residential|unclassified|living_street)$"](${b});` },
@@ -87,8 +89,7 @@ const SOURCES = {
     bbox: DISPLAY_BBOX,
     split: 1,
     out: 'geom',
-    select: (b) =>
-      `way["railway"~"^(rail|subway|light_rail)$"]["tunnel"!~"^(yes|building_passage|covered)$"]["layer"!~"^-"]["service"!~"."](${b});`,
+    select: (b) => `way["railway"~"^(rail|subway|light_rail)$"]["tunnel"!~"^(yes|building_passage|covered)$"]["layer"!~"^-"]["service"!~"."](${b});`,
   },
 }
 
@@ -259,7 +260,7 @@ class Heap {
   push(item) {
     const a = this.items
     a.push(item)
-    for (let i = a.length - 1; i > 0; ) {
+    for (let i = a.length - 1; i > 0;) {
       const parent = (i - 1) >> 1
       if (a[parent][0] <= a[i][0]) break
       ;[a[parent], a[i]] = [a[i], a[parent]]
@@ -272,7 +273,7 @@ class Heap {
     const last = a.pop()
     if (a.length) {
       a[0] = last
-      for (let i = 0; ; ) {
+      for (let i = 0; ;) {
         const l = i * 2 + 1
         const r = l + 1
         let m = i
@@ -471,7 +472,18 @@ const NAMED_SPEED = (() => {
   return new Map([...counts].map(([name, byValue]) => [name, [...byValue].sort((a, b) => b[1] - a[1])[0][0]]))
 })()
 /** 도로 등급 기본값(km/h): 도시고속도로 80, 일반 도로 50(안전속도 5030), 진출입로 40, 자전거길 20 */
-const CLASS_SPEED = { motorway: 80, trunk: 70, motorway_link: 40, trunk_link: 40, primary_link: 40, secondary_link: 40, tertiary_link: 40, cycleway: 20, path: 20, footway: 20 }
+const CLASS_SPEED = {
+  motorway: 80,
+  trunk: 70,
+  motorway_link: 40,
+  trunk_link: 40,
+  primary_link: 40,
+  secondary_link: 40,
+  tertiary_link: 40,
+  cycleway: 20,
+  path: 20,
+  footway: 20,
+}
 const speedOf = (way) => kmh(way.tags.maxspeed) ?? NAMED_SPEED.get(way.tags.name) ?? CLASS_SPEED[way.tags.highway] ?? 50
 const SIGNALS = new Set(signalsRaw.elements.filter((el) => el.type === 'node').map((el) => el.id))
 /** 이만큼(m) 안에 붙은 신호는 한 번만 섭니다(한 교차로의 진입 신호·횡단보도 신호 등). */
@@ -520,7 +532,10 @@ function buildRoute(plan) {
   }
   path.pop() // 닫힌 경로라 마지막(첫 점과 같음)은 뺍니다.
   // 1.5m보다 작은 굽이는 줄입니다(닫힌 경로라 첫 점을 끝에 붙였다가 뺍니다).
-  const points = simplify([...path, path[0]].map((id) => nodes.get(id)), 1.5).slice(0, -1)
+  const points = simplify(
+    [...path, path[0]].map((id) => nodes.get(id)),
+    1.5,
+  ).slice(0, -1)
   let length = 0
   for (let i = 0; i < points.length; i += 1) length += distance(points[i], points[(i + 1) % points.length])
   const { speedLimits, signals } = drivingRules(path, plan)
@@ -566,7 +581,10 @@ export interface RouteDefinition {
   path: ReadonlyArray<readonly [number, number]>
 }
 
-export const ROUTES: readonly RouteDefinition[] = ${JSON.stringify(routes, null, 2).replace(/\[\s+((?:-?[\d.]+,\s+)*-?[\d.]+)\s+\]/g, (_, list) => `[${list.split(/,\s+/).join(', ')}]`).replace(/"(\w+)":/g, '$1:').replace(/"/g, "'")}
+export const ROUTES: readonly RouteDefinition[] = ${JSON.stringify(routes, null, 2)
+  .replace(/\[\s+((?:-?[\d.]+,\s+)*-?[\d.]+)\s+\]/g, (_, list) => `[${list.split(/,\s+/).join(', ')}]`)
+  .replace(/"(\w+)":/g, '$1:')
+  .replace(/"/g, "'")}
 
 export function findRoute(id: string): RouteDefinition {
   const route = ROUTES.find((item) => item.id === id)
@@ -626,9 +644,22 @@ function encode(points) {
 }
 
 const ROAD_CLASS = {
-  motorway: 'trunk', trunk: 'trunk', primary: 'primary', secondary: 'secondary', tertiary: 'tertiary',
-  motorway_link: 'link', trunk_link: 'link', primary_link: 'link', secondary_link: 'link', tertiary_link: 'link',
-  residential: 'minor', unclassified: 'minor', living_street: 'minor', cycleway: 'cycleway', path: 'cycleway', footway: 'cycleway',
+  motorway: 'trunk',
+  trunk: 'trunk',
+  primary: 'primary',
+  secondary: 'secondary',
+  tertiary: 'tertiary',
+  motorway_link: 'link',
+  trunk_link: 'link',
+  primary_link: 'link',
+  secondary_link: 'link',
+  tertiary_link: 'link',
+  residential: 'minor',
+  unclassified: 'minor',
+  living_street: 'minor',
+  cycleway: 'cycleway',
+  path: 'cycleway',
+  footway: 'cycleway',
 }
 const TOLERANCE = { trunk: 2, primary: 2, secondary: 2, tertiary: 2.5, link: 2, minor: 4, cycleway: 3 }
 /** 바깥 고리까지 그리는 큰길(고속도로·도시고속도로·간선·보조간선). 나머지는 안쪽만 그립니다. */
@@ -658,11 +689,21 @@ function addRoad(kind, points, box) {
 for (const way of outerRaw.elements) {
   const kind = way.type === 'way' && way.geometry ? ROAD_CLASS[way.tags.highway] : undefined
   // 진출입로는 멀리서는 보이지 않으므로 안쪽에만 그립니다.
-  if (kind) addRoad(kind, way.geometry.map((p) => toLocal(p.lat, p.lon)), kind === 'link' ? detail : bounds)
+  if (kind)
+    addRoad(
+      kind,
+      way.geometry.map((p) => toLocal(p.lat, p.lon)),
+      kind === 'link' ? detail : bounds,
+    )
 }
 for (const way of [...roadWays, ...minorWays]) {
   const kind = ROAD_CLASS[way.tags.highway]
-  if (kind && !OUTER_ROADS.has(way.tags.highway)) addRoad(kind, way.nodes.map((id) => nodes.get(id)), detail)
+  if (kind && !OUTER_ROADS.has(way.tags.highway))
+    addRoad(
+      kind,
+      way.nodes.map((id) => nodes.get(id)),
+      detail,
+    )
 }
 
 /** 다각형을 사각형 범위로 자릅니다(Sutherland–Hodgman). */
@@ -703,7 +744,7 @@ function joinRings(lines) {
   const pool = lines.filter((line) => line.length > 1).map((line) => [...line])
   while (pool.length) {
     const ring = pool.shift()
-    for (let grown = true; grown && key(ring[0]) !== key(ring.at(-1)); ) {
+    for (let grown = true; grown && key(ring[0]) !== key(ring.at(-1));) {
       grown = false
       for (let i = 0; i < pool.length; i += 1) {
         const line = pool[i]
@@ -726,7 +767,9 @@ function polygons(filter, minArea, tolerance) {
   const push = (outer, holes) => {
     const clipped = clip(simplify([...outer, outer[0]], tolerance).slice(0, -1), bounds)
     if (clipped.length < 3 || area(clipped) < minArea) return
-    const inner = holes.map((hole) => clip(simplify([...hole, hole[0]], tolerance).slice(0, -1), bounds)).filter((hole) => hole.length > 2 && area(hole) > minArea / 10)
+    const inner = holes
+      .map((hole) => clip(simplify([...hole, hole[0]], tolerance).slice(0, -1), bounds))
+      .filter((hole) => hole.length > 2 && area(hole) > minArea / 10)
     result.push({ outer: encode(clipped), holes: inner.map(encode) })
   }
   for (const el of areasRaw.elements) {

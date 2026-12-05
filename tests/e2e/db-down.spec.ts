@@ -54,7 +54,10 @@ test.afterAll(() => {
 })
 
 test.beforeEach(async ({ context }) => {
-  await context.route((url) => url.hostname !== 'localhost', (route) => route.abort('internetdisconnected'))
+  await context.route(
+    (url) => url.hostname !== 'localhost',
+    (route) => route.abort('internetdisconnected'),
+  )
 })
 
 const notice = '관제 DB에 연결할 수 없어 데모 시뮬레이션으로 보여 드립니다'

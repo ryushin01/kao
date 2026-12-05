@@ -54,7 +54,7 @@ function useDemo(account: string) {
           :aria-invalid="missing.login ? 'true' : undefined"
           :aria-describedby="missing.login ? `${id}-login-error` : undefined"
           :aria-errormessage="missing.login ? `${id}-login-error` : undefined"
-        >
+        />
         <p v-if="loginError" :id="`${id}-login-error`" class="login__field-error">{{ loginError }}</p>
       </div>
       <div class="login__field">
@@ -69,7 +69,7 @@ function useDemo(account: string) {
           :aria-invalid="missing.password ? 'true' : undefined"
           :aria-describedby="missing.password ? `${id}-password-error` : undefined"
           :aria-errormessage="missing.password ? `${id}-password-error` : undefined"
-        >
+        />
         <p v-if="passwordError" :id="`${id}-password-error`" class="login__field-error">{{ passwordError }}</p>
       </div>
       <p :id="`${id}-error`" role="alert" class="login__error">{{ error ?? '' }}</p>
@@ -85,9 +85,7 @@ function useDemo(account: string) {
       </p>
       <ul>
         <li v-for="account in DEMO_ACCOUNTS" :key="account.login">
-          <HudButton :disabled="isPending" @click="useDemo(account.login)">
-            {{ account.name }}<span class="visually-hidden">(으)로 로그인</span>
-          </HudButton>
+          <HudButton :disabled="isPending" @click="useDemo(account.login)"> {{ account.name }}<span class="visually-hidden">(으)로 로그인</span> </HudButton>
           <span class="login__demo-desc">
             <code>{{ account.login }}</code> · {{ account.description }}
           </span>

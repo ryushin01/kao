@@ -25,8 +25,14 @@ beforeAll(async () => {
       return { ok: true }
     }),
   )
-  app.use('/address', defineEventHandler((event) => ({ address: clientAddress(event) })))
-  app.use('/operator-only', defineEventHandler(async (event) => requireUser(event, 'operator')))
+  app.use(
+    '/address',
+    defineEventHandler((event) => ({ address: clientAddress(event) })),
+  )
+  app.use(
+    '/operator-only',
+    defineEventHandler(async (event) => requireUser(event, 'operator')),
+  )
   app.use(
     '/logout',
     defineEventHandler(async (event) => {

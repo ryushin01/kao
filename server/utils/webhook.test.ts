@@ -9,10 +9,34 @@ import type { WebhookResult } from './webhook'
 
 describe('isPublicAddress', () => {
   it('사설·루프백·링크 로컬·CGNAT·멀티캐스트·문서용 주소는 내부망으로 봅니다', () => {
-    for (const address of ['10.1.2.3', '127.0.0.1', '0.0.0.0', '169.254.169.254', '172.16.0.1', '172.31.255.255', '192.168.0.1', '100.64.0.1', '198.18.0.1', '224.0.0.1', '255.255.255.255', '192.0.2.10']) {
+    for (const address of [
+      '10.1.2.3',
+      '127.0.0.1',
+      '0.0.0.0',
+      '169.254.169.254',
+      '172.16.0.1',
+      '172.31.255.255',
+      '192.168.0.1',
+      '100.64.0.1',
+      '198.18.0.1',
+      '224.0.0.1',
+      '255.255.255.255',
+      '192.0.2.10',
+    ]) {
       expect(isPublicAddress(address), address).toBe(false)
     }
-    for (const address of ['::1', '::', 'fc00::1', 'fd12::1', 'fe80::1', 'ff02::1', '2001:db8::1', '::ffff:127.0.0.1', '::ffff:10.0.0.1', '64:ff9b::192.168.0.1']) {
+    for (const address of [
+      '::1',
+      '::',
+      'fc00::1',
+      'fd12::1',
+      'fe80::1',
+      'ff02::1',
+      '2001:db8::1',
+      '::ffff:127.0.0.1',
+      '::ffff:10.0.0.1',
+      '64:ff9b::192.168.0.1',
+    ]) {
       expect(isPublicAddress(address), address).toBe(false)
     }
   })
@@ -66,7 +90,12 @@ describe('deliverCommand', () => {
     const [url, secret, body] = send.mock.calls[0] as unknown as [string, string, string]
     expect(url).toBe('https://maker.example/kao/commands')
     expect(secret).toBe('hook-secret')
-    expect(JSON.parse(body)).toMatchObject({ type: 'kao.command', deviceId: 'dev-hook', vehicleId: vehicle.id, command: { id: 'cmd-1', action: 'cooling-mode' } })
+    expect(JSON.parse(body)).toMatchObject({
+      type: 'kao.command',
+      deviceId: 'dev-hook',
+      vehicleId: vehicle.id,
+      command: { id: 'cmd-1', action: 'cooling-mode' },
+    })
     const saved = (await store.listActionsSince(0)).find((item) => item.id === 'cmd-1')!
     expect(saved.deliveredAt).not.toBeNull()
     expect(saved.deliveredAt).toBeGreaterThan(0)

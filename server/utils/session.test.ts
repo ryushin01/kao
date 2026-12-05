@@ -32,7 +32,11 @@ describe('비밀번호', () => {
 
   it('없는 아이디에 쓰는 가짜 해시는 데모 비밀번호와도 맞지 않고, 진짜 해시와 같은 길이입니다', async () => {
     expect(await verifyPassword('kao-demo-2026', DUMMY_PASSWORD_HASH)).toBe(false)
-    expect(DUMMY_PASSWORD_HASH.split('$').map((part) => part.length)).toEqual(hashPassword('x').split('$').map((part) => part.length))
+    expect(DUMMY_PASSWORD_HASH.split('$').map((part) => part.length)).toEqual(
+      hashPassword('x')
+        .split('$')
+        .map((part) => part.length),
+    )
   })
 })
 
@@ -104,7 +108,16 @@ describe('오래된 기록 정리', () => {
     await store.reserveLoginAttempt(['ip:new'], now - 1000, 15 * 60_000)
     await store.insertAction({ id: 'old', issueId: 'old', vehicleId: 'kao-0001', action: 'notify-rider', sentAt: now - 8 * day, userId: 'u' })
     await store.insertAction({ id: 'new', issueId: 'new', vehicleId: 'kao-0001', action: 'notify-rider', sentAt: now - day, userId: 'u' })
-    await store.insertLiveIssue({ id: 'r', vehicleId: 'kao-0001', metricKey: 'coolant', severity: 'warning', detectedAt: 0, clearedAt: 0, resolvedAt: now - 8 * day, checkedAt: 0 })
+    await store.insertLiveIssue({
+      id: 'r',
+      vehicleId: 'kao-0001',
+      metricKey: 'coolant',
+      severity: 'warning',
+      detectedAt: 0,
+      clearedAt: 0,
+      resolvedAt: now - 8 * day,
+      checkedAt: 0,
+    })
     await store.createSession({ id: 's', userId: 'user-operator', createdAt: now - 8 * day, expiresAt: now - day })
     await store.pruneRecords(now)
     expect(await store.listVehicleReadings('kao-0001', 0, now)).toEqual([])

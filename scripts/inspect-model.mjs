@@ -8,7 +8,19 @@ const doc = await io.read(process.argv[2])
 const root = doc.getRoot()
 const scene = root.getDefaultScene() ?? root.listScenes()[0]
 console.log('bounds', JSON.stringify(getBounds(scene)))
-console.log('materials', root.listMaterials().map((m) => `${m.getName()}${m.getBaseColorTexture() ? '[tex]' : ''}(${m.getBaseColorFactor().map((v) => v.toFixed(2)).join(',')})`).join(' | '))
+console.log(
+  'materials',
+  root
+    .listMaterials()
+    .map(
+      (m) =>
+        `${m.getName()}${m.getBaseColorTexture() ? '[tex]' : ''}(${m
+          .getBaseColorFactor()
+          .map((v) => v.toFixed(2))
+          .join(',')})`,
+    )
+    .join(' | '),
+)
 console.log('textures', root.listTextures().length, 'meshes', root.listMeshes().length, 'nodes', root.listNodes().length)
 const walk = (node, depth) => {
   if (depth > 6) return

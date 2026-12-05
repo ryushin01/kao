@@ -58,7 +58,7 @@ describe('LineChart', () => {
   it('화살표 키로 시각을 옮기면 그 점의 툴팁을 열고 읽기 문구가 따라갑니다', async () => {
     const wrapper = mount(LineChart, { props: { samples, label: '냉각수', unit: '°C', thresholds } })
     await vi.waitFor(() => expect(wrapper.find('.fake-echarts').exists()).toBe(true))
-    const plot = wrapper.get('[role="group"]')
+    const plot = wrapper.get('[role="slider"]')
     await plot.trigger('keydown', { key: 'End' })
     expect(received.activeIndex).toBe(4)
     expect(wrapper.get('[aria-live="polite"]').text()).toContain('108°C 경고')

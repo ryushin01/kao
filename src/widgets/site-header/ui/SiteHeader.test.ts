@@ -12,7 +12,11 @@ vi.mock('@shared/api', async (importOriginal) => ({
 
 const operator: SessionUser = { id: 'user-operator', login: 'operator', name: '관제 요원', role: 'operator', vehicleIds: [] }
 const member: SessionUser = { id: 'user-member', login: 'member', name: '가상 회원', role: 'member', vehicleIds: ['kao-0003'] }
-const links = (wrapper: ReturnType<typeof mount>) => wrapper.get('nav').findAll('a').map((a) => [a.text(), a.attributes('href')])
+const links = (wrapper: ReturnType<typeof mount>) =>
+  wrapper
+    .get('nav')
+    .findAll('a')
+    .map((a) => [a.text(), a.attributes('href')])
 
 beforeEach(() => nuxtTest.reset())
 afterEach(() => vi.useRealTimers())

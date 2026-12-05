@@ -151,11 +151,11 @@ onBeforeUnmount(() => {
       <fieldset class="tracker__follow">
         <legend class="hud-label">카메라 시점</legend>
         <label>
-          <input v-model="follow" type="radio" :name="`${id}-follow`" value="all" >
+          <input v-model="follow" type="radio" :name="`${id}-follow`" value="all" />
           <span>전체</span>
         </label>
         <label v-for="vehicle in vehicles" :key="vehicle.id">
-          <input v-model="follow" type="radio" :name="`${id}-follow`" :value="vehicle.id" >
+          <input v-model="follow" type="radio" :name="`${id}-follow`" :value="vehicle.id" />
           <span>{{ MODEL_PROFILES[vehicle.modelId].shortName }}</span>
         </label>
       </fieldset>
@@ -167,9 +167,7 @@ onBeforeUnmount(() => {
         새 버전이 배포되어 3D 지도를 불러오지 못했습니다. 새로 고치면 다시 보입니다. 위치는 아래 표에서 확인할 수 있습니다.
         <HudButton size="sm" class="tracker__reload" @click="reload">새로 고침</HudButton>
       </p>
-      <p v-else class="tracker__fallback">
-        이 브라우저에서는 3D 지도를 그릴 수 없습니다(WebGL 미지원). 아래 표에서 위치를 확인해 주세요.
-      </p>
+      <p v-else class="tracker__fallback">이 브라우저에서는 3D 지도를 그릴 수 없습니다(WebGL 미지원). 아래 표에서 위치를 확인해 주세요.</p>
       <div v-if="drawable" class="tracker__labels" aria-hidden="true">
         <span v-for="place in MAP_PLACES" :key="place.id" :ref="setLabel(`place:${place.id}`)" class="tracker__place">{{ place.name }}</span>
         <div
@@ -187,16 +185,16 @@ onBeforeUnmount(() => {
       </div>
       <div class="tracker__footer">
         <!-- 지도 데이터 출처는 OpenStreetMap 재단 지침대로 지도 위에 둡니다(다른 자료의 출처는 README). -->
-        <p v-if="drawable" class="tracker__attribution">
-          지도 데이터 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>
-        </p>
+        <p v-if="drawable" class="tracker__attribution">지도 데이터 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a></p>
         <p class="tracker__hint hud-label" aria-hidden="true">끌어서 회전 · 휠로 확대 · 탈것을 누르면 따라가기</p>
       </div>
     </div>
 
     <div class="tracker__table-wrap" role="region" :aria-labelledby="`${id}-caption`" tabindex="0">
       <table class="tracker__table">
-        <caption :id="`${id}-caption`" class="hud-label">주행 위치 표(실제 속도·GPS 기준)</caption>
+        <caption :id="`${id}-caption`" class="hud-label">
+          주행 위치 표(실제 속도·GPS 기준)
+        </caption>
         <thead>
           <tr>
             <th scope="col">탈것</th>
@@ -336,7 +334,7 @@ onBeforeUnmount(() => {
   display: grid;
   padding: 0.25rem 0.5rem;
   border-left: 2px solid var(--color-text);
-  background: rgb(0 0 0 / 0.72);
+  background: rgb(0 0 0 / 72%);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.35;
@@ -354,7 +352,9 @@ onBeforeUnmount(() => {
   font-size: 0.6875rem;
   letter-spacing: 0.04em;
   color: var(--color-text-muted);
-  text-shadow: 0 0 4px #000, 0 0 2px #000;
+  text-shadow:
+    0 0 4px #000,
+    0 0 2px #000;
   white-space: nowrap;
   opacity: 0;
 }
@@ -365,9 +365,9 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 100%;
   left: 50%;
-  width: var(--leader-length, 0px);
+  width: var(--leader-length, 0);
   height: 1px;
-  background: currentColor;
+  background: currentcolor;
   opacity: 0.6;
   transform: rotate(var(--leader-angle, 90deg));
   transform-origin: 0 50%;
@@ -409,7 +409,7 @@ onBeforeUnmount(() => {
   padding: 0 var(--space-2);
   font-size: 0.6875rem;
   color: var(--color-text-muted);
-  background: rgb(0 0 0 / 0.65);
+  background: rgb(0 0 0 / 65%);
   pointer-events: auto;
 }
 
@@ -426,7 +426,7 @@ onBeforeUnmount(() => {
   margin: 0 0 var(--space-1) auto;
   padding: 0 var(--space-2);
   font-size: 0.6875rem;
-  background: rgb(0 0 0 / 0.65);
+  background: rgb(0 0 0 / 65%);
 }
 
 .tracker__table-wrap {

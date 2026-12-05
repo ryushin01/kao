@@ -74,9 +74,7 @@ async function confirm() {
       </p>
     </header>
 
-    <p v-if="issue.status === 'open' && readonly" class="issue__readonly">
-      관제 센터가 확인하고 있습니다. 원격 조치는 관제 요원이 보냅니다.
-    </p>
+    <p v-if="issue.status === 'open' && readonly" class="issue__readonly">관제 센터가 확인하고 있습니다. 원격 조치는 관제 요원이 보냅니다.</p>
     <div v-else-if="issue.status === 'open'" class="issue__actions">
       <p :id="`${id}-hint`" class="hud-label">원격 조치</p>
       <ul :aria-labelledby="`${id}-hint`">
@@ -104,17 +102,11 @@ async function confirm() {
       <p role="alert" class="issue__error">{{ error ?? '' }}</p>
     </div>
 
-    <dialog
-      ref="dialog"
-      class="issue__dialog"
-      role="alertdialog"
-      :aria-labelledby="`${id}-dialog-title`"
-      :aria-describedby="`${id}-dialog-desc`"
-    >
+    <dialog ref="dialog" class="issue__dialog" role="alertdialog" :aria-labelledby="`${id}-dialog-title`" :aria-describedby="`${id}-dialog-desc`">
       <template v-if="chosen">
         <h4 :id="`${id}-dialog-title`" class="issue__dialog-title">{{ ACTIONS[chosen].label }} 명령을 보낼까요?</h4>
         <p :id="`${id}-dialog-desc`">
-          {{ vehicleName }} · {{ issue.title }}<br >
+          {{ vehicleName }} · {{ issue.title }}<br />
           {{ ACTIONS[chosen].description }}
           {{ isLive ? '보내면 차량이 명령을 받아 적용한 뒤 결과를 알려 옵니다.' : '보내면 주행 중인 차량에 바로 적용됩니다.' }}
         </p>
@@ -137,7 +129,7 @@ async function confirm() {
 }
 
 .issue[data-status='open'] {
-  border-color: rgb(255 92 77 / 0.55);
+  border-color: rgb(255 92 77 / 55%);
 }
 
 .issue[data-status='resolved'] {
@@ -216,7 +208,7 @@ async function confirm() {
 .issue__spinner {
   width: 0.875rem;
   height: 0.875rem;
-  border: 2px solid currentColor;
+  border: 2px solid currentcolor;
   border-right-color: transparent;
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
@@ -254,7 +246,7 @@ async function confirm() {
 }
 
 .issue__dialog::backdrop {
-  background: rgb(0 0 0 / 0.75);
+  background: rgb(0 0 0 / 75%);
 }
 
 .issue__dialog p {

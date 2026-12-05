@@ -79,8 +79,27 @@ export const fleetFrameFixture: FleetFrame = {
       member: '가상 회원 02',
       speedCap: 80,
       health: 'critical',
-      issues: [{ ...issueFixture, id: 'kao-0002-oil-1', vehicleId: 'kao-0002', severity: 'critical', title: '엔진오일 과열', detectedAt: issueFixture.detectedAt + 1000 }],
+      issues: [
+        {
+          ...issueFixture,
+          id: 'kao-0002-oil-1',
+          vehicleId: 'kao-0002',
+          severity: 'critical',
+          title: '엔진오일 과열',
+          detectedAt: issueFixture.detectedAt + 1000,
+        },
+      ],
     },
   ],
-  log: [{ id: 'log-1', vehicleId: 'kao-0002', issueId: 'kao-0002-oil-1', action: 'power-limit', at: Date.UTC(2026, 10, 12, 11, 30, 30), phase: 'sent', message: '출력 제한 명령을 보냈습니다.' }],
+  log: [
+    {
+      id: 'log-1',
+      vehicleId: 'kao-0002',
+      issueId: 'kao-0002-oil-1',
+      action: 'power-limit',
+      at: Date.UTC(2026, 10, 12, 11, 30, 30),
+      phase: 'sent',
+      message: '출력 제한 명령을 보냈습니다.',
+    },
+  ],
 }

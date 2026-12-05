@@ -38,7 +38,7 @@ function seeded(seed: number) {
 // 사인파 배수와 위치마다 다른 속도 표(굽이·신호를 흉내 낸 톱니)
 const integrand: CapIntegrand = {
   pace: (at) => 0.85 + 0.15 * Math.sin(at / 41_000),
-  base: (at) => 0.85 * (at / 1000) - (0.15 * 41) * Math.cos(at / 41_000),
+  base: (at) => 0.85 * (at / 1000) - 0.15 * 41 * Math.cos(at / 41_000),
   speedAt: (effective) => {
     const phase = ((effective % 300) + 300) % 300
     return phase < 20 ? 0.3 + phase * 0.4 : 4 + 18 * Math.abs(Math.sin(phase / 37))
@@ -83,7 +83,7 @@ describe('createCapDeficit', () => {
 
   it('지난 구간은 한 번만 적분합니다', () => {
     let calls = 0
-    const counted: CapIntegrand = { ...integrand, pace: (at) => (calls += 1, integrand.pace(at)) }
+    const counted: CapIntegrand = { ...integrand, pace: (at) => ((calls += 1), integrand.pace(at)) }
     const windows = randomWindows(seeded(3), 40, 2_000_000_000)
     const deficit = createCapDeficit(windows, counted)
     const end = windows.at(-1)!.end + 60_000

@@ -6,13 +6,7 @@
 export type VehicleKind = 'sedan' | 'supercar' | 'superbike' | 'bicycle' | 'ev' | 'suv' | 'mpv'
 
 export type VehicleModelId =
-  | 'genesis-g80'
-  | 'lamborghini-aventador'
-  | 'ducati-panigale-v4s'
-  | 'strida-lt'
-  | 'genesis-essentia'
-  | 'renault-arkana'
-  | 'toyota-alphard'
+  'genesis-g80' | 'lamborghini-aventador' | 'ducati-panigale-v4s' | 'strida-lt' | 'genesis-essentia' | 'renault-arkana' | 'toyota-alphard'
 
 export type HealthState = 'nominal' | 'warning' | 'critical'
 
@@ -21,14 +15,7 @@ export type Severity = Exclude<HealthState, 'nominal'>
 export type IssueStatus = 'open' | 'resolving' | 'resolved'
 
 export type ActionCode =
-  | 'cooling-mode'
-  | 'power-limit'
-  | 'speed-limit'
-  | 'tpms-recalibrate'
-  | 'notify-rider'
-  | 'traction-boost'
-  | 'eco-power'
-  | 'dispatch-service'
+  'cooling-mode' | 'power-limit' | 'speed-limit' | 'tpms-recalibrate' | 'notify-rider' | 'traction-boost' | 'eco-power' | 'dispatch-service'
 
 export interface MetricReading {
   key: string

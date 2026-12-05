@@ -15,9 +15,7 @@ const push = usePush(() => session.pushPublicKey.value)
 const now = ref<number | null>(null)
 let timer: ReturnType<typeof setInterval> | undefined
 
-const workspace = computed(() =>
-  user.value ? { to: homePathFor(user.value), label: user.value.role === 'operator' ? '관제 센터' : '내 탈것' } : null,
-)
+const workspace = computed(() => (user.value ? { to: homePathFor(user.value), label: user.value.role === 'operator' ? '관제 센터' : '내 탈것' } : null))
 
 onMounted(() => {
   now.value = Date.now()
@@ -39,14 +37,16 @@ async function onLoggedOut() {
   <header class="site-header">
     <div class="site-header__inner">
       <NuxtLink to="/" class="site-header__brand">
-        <img class="site-header__mark" src="/favicon.svg" alt="" width="28" height="28">
+        <img class="site-header__mark" src="/favicon.svg" alt="" width="28" height="28" />
         <span class="site-header__name">KAO</span>
         <span class="site-header__full">Kinetic Aero One</span>
       </NuxtLink>
       <nav class="site-header__nav" aria-label="주요 메뉴">
         <ul>
           <li><NuxtLink to="/">소개</NuxtLink></li>
-          <li v-if="workspace"><NuxtLink :to="workspace.to">{{ workspace.label }}</NuxtLink></li>
+          <li v-if="workspace">
+            <NuxtLink :to="workspace.to">{{ workspace.label }}</NuxtLink>
+          </li>
           <li v-else><NuxtLink to="/login">로그인</NuxtLink></li>
         </ul>
       </nav>
@@ -58,9 +58,7 @@ async function onLoggedOut() {
         <MotionToggle />
         <template v-if="user">
           <PushToggle :push="push" />
-          <p class="site-header__user">
-            <span class="visually-hidden">로그인: </span>{{ user.name }}
-          </p>
+          <p class="site-header__user"><span class="visually-hidden">로그인: </span>{{ user.name }}</p>
           <LogoutButton :before-logout="push.clear" @done="onLoggedOut" />
         </template>
       </div>
@@ -74,7 +72,7 @@ async function onLoggedOut() {
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--color-line);
-  background: rgb(0 0 0 / 0.78);
+  background: rgb(0 0 0 / 78%);
   backdrop-filter: blur(10px);
 }
 

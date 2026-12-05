@@ -106,8 +106,7 @@ onBeforeUnmount(() => {
   inset: 0;
   background:
     radial-gradient(circle at 50% 50%, #000 0 9vmin, transparent 9.5vmin),
-    radial-gradient(ellipse 34vmin 8vmin at 50% 52%, rgb(255 120 80 / 0.7), rgb(139 0 0 / 0.5) 45%, transparent 70%),
-    radial-gradient(circle at 50% 50%, rgb(139 0 0 / 0.45), transparent 45vmin),
-    #000;
+    radial-gradient(ellipse 34vmin 8vmin at 50% 52%, rgb(255 120 80 / 70%), rgb(139 0 0 / 50%) 45%, transparent 70%),
+    radial-gradient(circle at 50% 50%, rgb(139 0 0 / 45%), transparent 45vmin), #000;
 }
 </style>

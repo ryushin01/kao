@@ -80,7 +80,9 @@ test('한 번 연 관제 센터·서울 지도·탈것 화면을 오프라인에
   await expect.poll(() => savedPaths(page, STATIC_CACHE), { timeout: 30_000 }).toContain('/maps/seoul.json')
   // 관제 센터가 미리 받는 탈것 화면 조각(Nuxt가 [id] 화면 조각에 붙이는 이름 _id_)까지 받은 뒤 저장됐는지 봅니다.
   await expect
-    .poll(() => page.evaluate(() => performance.getEntriesByType('resource').some((entry) => /\/_nuxt\/_id_\.[\w-]+\.css$/.test(entry.name))), { timeout: 30_000 })
+    .poll(() => page.evaluate(() => performance.getEntriesByType('resource').some((entry) => /\/_nuxt\/_id_\.[\w-]+\.css$/.test(entry.name))), {
+      timeout: 30_000,
+    })
     .toBe(true)
   await expect.poll(() => unsavedChunks(page), { timeout: 30_000 }).toEqual([])
   await expect.poll(() => savedPaths(page, PAGE_CACHE), { timeout: 60_000 }).toEqual(expect.arrayContaining(VEHICLE_PAGES))
@@ -159,7 +161,9 @@ test('손님이 연 소개·로그인 화면도 설치 뒤 오프라인으로 �
   // 화면을 쓰기 시작하면 붙이는 한글 나머지 글자 조각 CSS까지 저장합니다.
   await page.mouse.move(10, 10)
   await page.mouse.move(40, 40)
-  await expect.poll(() => savedPaths(page, STATIC_CACHE), { timeout: 30_000 }).toEqual(expect.arrayContaining(['/fonts/kao-sans-rest.css', '/fonts/orbit-rest.css']))
+  await expect
+    .poll(() => savedPaths(page, STATIC_CACHE), { timeout: 30_000 })
+    .toEqual(expect.arrayContaining(['/fonts/kao-sans-rest.css', '/fonts/orbit-rest.css']))
 
   await context.setOffline(true)
   for (const [path, heading] of [

@@ -55,7 +55,10 @@ await sharp({ create: { width: 512, height: 512, channels: 4, background } })
   .toFile(out('icon-maskable-512.png'))
 
 // 바탕 사각형을 빼고 모든 선을 흰색으로(알림 표시줄은 모양의 투명도만 씀)
-const silhouette = svg.replace(/<rect[^>]*\/>/, '').replace(/stroke="#[0-9a-f]{3,6}"/gi, 'stroke="#ffffff"').replace(/fill="#[0-9a-f]{3,6}"/gi, 'fill="#ffffff"')
+const silhouette = svg
+  .replace(/<rect[^>]*\/>/, '')
+  .replace(/stroke="#[0-9a-f]{3,6}"/gi, 'stroke="#ffffff"')
+  .replace(/fill="#[0-9a-f]{3,6}"/gi, 'fill="#ffffff"')
 await png(96, silhouette).toFile(out('badge-96.png'))
 
 await sharp(fileURLToPath(new URL('docs/images/home.jpg', ROOT)))

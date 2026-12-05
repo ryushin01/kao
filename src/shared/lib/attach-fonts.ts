@@ -23,8 +23,7 @@ export function attachFonts(href: string): () => void {
   }
   const schedule = () => {
     timer = setTimeout(() => {
-      if (typeof window.requestIdleCallback === 'function')
-        idle = window.requestIdleCallback(attach, { timeout: IDLE_TIMEOUT_MS })
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(attach, { timeout: IDLE_TIMEOUT_MS })
       else attach()
     }, DELAY_MS)
   }

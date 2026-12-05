@@ -12,12 +12,7 @@ withDefaults(
 </script>
 
 <template>
-  <button
-    :type="type"
-    :class="['hud-button', `hud-button--${variant}`, `hud-button--${size}`]"
-    :disabled="disabled"
-    :aria-pressed="pressed"
-  >
+  <button :type="type" :class="['hud-button', `hud-button--${variant}`, `hud-button--${size}`]" :disabled="disabled" :aria-pressed="pressed">
     <slot />
   </button>
 </template>

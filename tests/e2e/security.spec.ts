@@ -39,7 +39,10 @@ test('웹 앱 매니페스트·아이콘·robots·공유 미리보기를 제공�
   // SVG 파비콘을 읽지 못하는 브라우저·도구가 찾는 /favicon.ico: Nuxt의 자리 표시 글자가 아니라 16·32·48 ICO
   const ico = await (await request.get('/favicon.ico')).body()
   expect(ico.subarray(0, 4).toString('hex'), '/favicon.ico 머리').toBe('00000100')
-  expect(Array.from({ length: ico.readUInt16LE(4) }, (_, index) => ico[6 + 16 * index]), '/favicon.ico 크기').toEqual([16, 32, 48])
+  expect(
+    Array.from({ length: ico.readUInt16LE(4) }, (_, index) => ico[6 + 16 * index]),
+    '/favicon.ico 크기',
+  ).toEqual([16, 32, 48])
 
   const robots = await (await request.get('/robots.txt')).text()
   expect(robots).toContain('Disallow: /fleet')

@@ -13,13 +13,7 @@ const visible = computed(() => state.value === 'on' || state.value === 'off' || 
 
 <template>
   <div v-if="visible" class="push">
-    <HudButton
-      v-if="visible"
-      size="sm"
-      :pressed="state === 'on'"
-      :disabled="busy"
-      @click="state === 'on' ? disable() : enable()"
-    >
+    <HudButton v-if="visible" size="sm" :pressed="state === 'on'" :disabled="busy" @click="state === 'on' ? disable() : enable()">
       <span class="push__icon" aria-hidden="true">{{ state === 'on' ? '●' : '○' }}</span>
       위험 알림
     </HudButton>

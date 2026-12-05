@@ -16,7 +16,11 @@ const device = (token: string, overrides: Partial<DeviceRecord> = {}): DeviceRec
   webhookSecret: null,
   ...overrides,
 })
-const status = (promise: Promise<unknown>) => promise.then(() => 200, (error: { statusCode?: number }) => error.statusCode ?? 500)
+const status = (promise: Promise<unknown>) =>
+  promise.then(
+    () => 200,
+    (error: { statusCode?: number }) => error.statusCode ?? 500,
+  )
 
 describe('장치 토큰 인증', () => {
   const previous = process.env.INGEST_TOKEN

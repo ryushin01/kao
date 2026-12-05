@@ -15,7 +15,6 @@ export { createDeviceToken, createWebhookSecret, DEVICE_TOKEN_PREFIX, hashToken 
 /** 장치의 마지막 요청 시각은 인스턴스마다 이 간격(ms)으로만 기록합니다(측정값마다 DB에 쓰지 않게). */
 const TOUCH_INTERVAL_MS = 60_000
 
-
 /** 인증한 쪽: 공용 토큰(모든 탈것) 또는 탈것 하나에 묶인 장치 */
 export type IngestPrincipal = { kind: 'fleet' } | { kind: 'device'; device: DeviceRecord }
 
