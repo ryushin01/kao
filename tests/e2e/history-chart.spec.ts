@@ -56,10 +56,10 @@ test('지표 이력 그래프를 ECharts로 그리고, 같은 데이터를 표�
   await expect.poll(async () => Date.parse((await firstTime()) ?? ''), { timeout: 15_000 }).toBeLessThan(before - 20 * 60_000)
 
   // 키보드: End로 마지막 점의 툴팁과 읽기 문구
-  const plot = history.getByRole('group', { name: /이력 그래프/ })
+  const plot = history.getByRole('slider', { name: /이력 그래프/ })
   await plot.focus()
   await plot.press('End')
-  await expect(plot.locator('[aria-live="polite"]')).toHaveText(/\d{2}:\d{2}:\d{2} .+ (정상|경고|위험)/)
+  await expect(history.locator('.chart__plot + [aria-live="polite"]')).toHaveText(/\d{2}:\d{2}:\d{2} .+ (정상|경고|위험)/)
   // ECharts 툴팁도 그 점의 값과 상태 글자를 보여 줍니다.
   await expect(history.locator('.echarts-host')).toContainText(/· (정상|경고|위험)/)
 

@@ -86,7 +86,8 @@ onBeforeUnmount(stopPlayer)
   z-index: 50;
   display: grid;
   place-items: center;
-  background: rgb(0 0 0 / 0.86);
+  background: rgb(0 0 0 / 86%);
+
   /* 보기만 하는 화면입니다. 누르기와 초점은 그 아래 화면에 그대로 둡니다. */
   pointer-events: none;
   animation: route-loader-in 160ms var(--ease-out) both;
@@ -112,6 +113,7 @@ onBeforeUnmount(stopPlayer)
   width: 100%;
   height: 100%;
   opacity: 0;
+
   /* 아트보드 바탕(네모)이 보이지 않게 가장자리를 흐립니다. */
   mask-image: radial-gradient(closest-side, #000 72%, transparent);
 }

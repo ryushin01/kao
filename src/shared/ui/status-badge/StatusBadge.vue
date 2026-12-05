@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<{ state: HealthState; label?: string }>()
   align-items: center;
   gap: 0.4em;
   padding: 0.1rem 0.5rem;
-  border: 1px solid currentColor;
+  border: 1px solid currentcolor;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.08em;
@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<{ state: HealthState; label?: string }>()
 .status-badge__dot {
   width: 0.5rem;
   height: 0.5rem;
-  background: currentColor;
+  background: currentcolor;
 }
 
 .status-badge--nominal {

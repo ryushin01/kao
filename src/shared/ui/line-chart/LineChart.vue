@@ -106,18 +106,24 @@ function onBlur() {
 
 <template>
   <figure class="chart" :class="{ 'chart--loading': loading }">
+    <!-- 화살표 키로 시각을 옮기며 값을 읽으므로 slider 역할을 줍니다. 읽어 줄 값은 aria-valuetext와 아래의 알림 영역에 있습니다. -->
     <div
       class="chart__plot"
       tabindex="0"
-      role="group"
+      role="slider"
       :aria-label="`${label} 그래프. 화살표 키로 시각을 옮기며 값을 읽을 수 있습니다.`"
       :aria-describedby="`${id}-summary`"
+      aria-orientation="horizontal"
+      :aria-valuemin="0"
+      :aria-valuemax="Math.max(0, lastIndex)"
+      :aria-valuenow="active ?? lastIndex"
+      :aria-valuetext="keyboardText || summary"
       @keydown="onKey"
       @blur="onBlur"
     >
       <LineChartCanvas v-if="mounted" :option="option" :active-index="active" />
-      <p class="visually-hidden" aria-live="polite">{{ keyboardText }}</p>
     </div>
+    <p class="visually-hidden" aria-live="polite">{{ keyboardText }}</p>
     <figcaption :id="`${id}-summary`" class="chart__caption">{{ summary }}</figcaption>
     <div class="chart__table-wrap" role="region" tabindex="0" :aria-labelledby="`${id}-table`">
       <table class="chart__table">

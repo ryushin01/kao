@@ -232,7 +232,7 @@ const chapters = [
   min-height: 3rem;
   padding: 0 var(--space-6);
   border: 1px solid var(--color-line-strong);
-  background: rgb(0 0 0 / 0.6);
+  background: rgb(0 0 0 / 60%);
   font-family: var(--font-mono);
   font-size: 0.875rem;
   letter-spacing: 0.02em;
@@ -312,6 +312,7 @@ const chapters = [
   align-items: center;
   min-height: 92svh;
   padding-block: var(--space-16);
+
   /* 첫 화면 아래의 장은 화면 가까이 올 때 배치합니다(첫 로딩의 스타일·배치 계산을 줄임). 크기는 최소 높이로 어림하고, 한 번 그린 뒤에는 그린 크기를 씁니다(auto). */
   content-visibility: auto;
   contain-intrinsic-size: auto 92svh;
@@ -321,7 +322,7 @@ const chapters = [
   display: grid;
   gap: var(--space-4);
   max-width: 40rem;
-  background: rgb(4 2 2 / 0.86);
+  background: rgb(4 2 2 / 86%);
   backdrop-filter: blur(6px);
 }
 

@@ -129,7 +129,7 @@ async function confirm() {
 }
 
 .issue[data-status='open'] {
-  border-color: rgb(255 92 77 / 0.55);
+  border-color: rgb(255 92 77 / 55%);
 }
 
 .issue[data-status='resolved'] {
@@ -208,7 +208,7 @@ async function confirm() {
 .issue__spinner {
   width: 0.875rem;
   height: 0.875rem;
-  border: 2px solid currentColor;
+  border: 2px solid currentcolor;
   border-right-color: transparent;
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
@@ -246,7 +246,7 @@ async function confirm() {
 }
 
 .issue__dialog::backdrop {
-  background: rgb(0 0 0 / 0.75);
+  background: rgb(0 0 0 / 75%);
 }
 
 .issue__dialog p {

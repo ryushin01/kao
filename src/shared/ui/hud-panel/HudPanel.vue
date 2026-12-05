@@ -16,7 +16,7 @@ withDefaults(defineProps<{ as?: string; labelledby?: string }>(), { as: 'section
   min-width: 0;
   padding: var(--space-6);
   border: 1px solid var(--color-line);
-  background: linear-gradient(180deg, rgb(139 0 0 / 0.08), transparent 40%), var(--color-surface);
+  background: linear-gradient(180deg, rgb(139 0 0 / 8%), transparent 40%), var(--color-surface);
 }
 
 .hud-panel__corner {

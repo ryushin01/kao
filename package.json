@@ -1,6 +1,6 @@
 {
   "name": "kao",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "private": true,
   "type": "module",
   "description": "KAO(Kinetic Aero One) — 회원 탈것의 주행을 실시간으로 지켜보고 문제를 원격으로 조치하는 서비스",
@@ -13,9 +13,13 @@
     "build": "nuxt build",
     "preview": "node .output/server/index.mjs",
     "postinstall": "nuxt prepare",
-    "lint": "eslint .",
+    "prepare": "husky || true",
+    "lint": "eslint . && pnpm lint:css",
+    "lint:css": "stylelint \"**/*.{css,vue}\"",
     "lint:fsd": "steiger ./src",
     "typecheck": "nuxt typecheck",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "check": "node scripts/check.mjs",
     "fonts": "node scripts/build-fonts.mjs",
     "icons": "node scripts/build-icons.mjs",
@@ -86,5 +90,21 @@
     "typescript": "6.0.3",
     "vitest": "^5.1.0",
     "vue-tsc": "^3.3.14"
+  },
+  "lint-staged": {
+    "*.vue": [
+      "eslint --fix --max-warnings 0",
+      "stylelint --fix",
+      "prettier --write"
+    ],
+    "*.{ts,mts,js,mjs,cjs}": [
+      "eslint --fix --max-warnings 0",
+      "prettier --write"
+    ],
+    "*.css": [
+      "stylelint --fix --allow-empty-input",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": "prettier --write"
   }
 }

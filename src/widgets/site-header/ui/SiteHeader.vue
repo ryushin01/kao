@@ -72,7 +72,7 @@ async function onLoggedOut() {
   top: 0;
   z-index: 20;
   border-bottom: 1px solid var(--color-line);
-  background: rgb(0 0 0 / 0.78);
+  background: rgb(0 0 0 / 78%);
   backdrop-filter: blur(10px);
 }
 

@@ -46,12 +46,12 @@ const limits = computed(() => {
 }
 
 .metric[data-state='warning'] {
-  border-color: rgb(245 181 68 / 0.6);
+  border-color: rgb(245 181 68 / 60%);
 }
 
 .metric[data-state='critical'] {
   border-color: var(--color-critical);
-  background: linear-gradient(180deg, rgb(139 0 0 / 0.35), var(--color-surface-raised));
+  background: linear-gradient(180deg, rgb(139 0 0 / 35%), var(--color-surface-raised));
 }
 
 .metric__head {

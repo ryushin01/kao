@@ -70,7 +70,7 @@ useHead({ title: () => `${notFound.value ? '찾을 수 없음' : '오류'} — K
   max-width: 40rem;
   margin: 0 var(--gutter) var(--space-16);
   padding: var(--space-8);
-  background: rgb(0 0 0 / 0.8);
+  background: rgb(0 0 0 / 80%);
 }
 
 .not-found__title {

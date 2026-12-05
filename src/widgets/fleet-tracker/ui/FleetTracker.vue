@@ -334,7 +334,7 @@ onBeforeUnmount(() => {
   display: grid;
   padding: 0.25rem 0.5rem;
   border-left: 2px solid var(--color-text);
-  background: rgb(0 0 0 / 0.72);
+  background: rgb(0 0 0 / 72%);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.35;
@@ -365,9 +365,9 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 100%;
   left: 50%;
-  width: var(--leader-length, 0px);
+  width: var(--leader-length, 0);
   height: 1px;
-  background: currentColor;
+  background: currentcolor;
   opacity: 0.6;
   transform: rotate(var(--leader-angle, 90deg));
   transform-origin: 0 50%;
@@ -409,7 +409,7 @@ onBeforeUnmount(() => {
   padding: 0 var(--space-2);
   font-size: 0.6875rem;
   color: var(--color-text-muted);
-  background: rgb(0 0 0 / 0.65);
+  background: rgb(0 0 0 / 65%);
   pointer-events: auto;
 }
 
@@ -426,7 +426,7 @@ onBeforeUnmount(() => {
   margin: 0 0 var(--space-1) auto;
   padding: 0 var(--space-2);
   font-size: 0.6875rem;
-  background: rgb(0 0 0 / 0.65);
+  background: rgb(0 0 0 / 65%);
 }
 
 .tracker__table-wrap {

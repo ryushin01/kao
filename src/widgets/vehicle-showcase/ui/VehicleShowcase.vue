@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  background: radial-gradient(ellipse at 50% 70%, rgb(139 0 0 / 0.35), transparent 60%), radial-gradient(ellipse at 50% 0%, #120808, #000 70%);
+  background: radial-gradient(ellipse at 50% 70%, rgb(139 0 0 / 35%), transparent 60%), radial-gradient(ellipse at 50% 0%, #120808, #000 70%);
 }
 
 .showcase__canvas {
