@@ -74,10 +74,7 @@ export function ribbon(lines: ReadonlyArray<ArrayLike<number>>, width: number, u
  * 지면 위 평면 레이어. 모두 같은 높이(0)에 있어 깊이 대신 그리는 순서(renderOrder, 음수라 건물·미니어처보다 먼저)로 겹칩니다.
  */
 export function flatLayer(geometry: BufferGeometry, color: string, order: number, opacity = 1) {
-  const mesh = new Mesh(
-    geometry,
-    new MeshBasicMaterial({ color, side: DoubleSide, depthTest: false, depthWrite: false, transparent: opacity < 1, opacity }),
-  )
+  const mesh = new Mesh(geometry, new MeshBasicMaterial({ color, side: DoubleSide, depthTest: false, depthWrite: false, transparent: opacity < 1, opacity }))
   mesh.renderOrder = order
   return mesh
 }

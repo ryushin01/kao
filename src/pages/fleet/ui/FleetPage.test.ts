@@ -25,10 +25,7 @@ describe('FleetPage', () => {
     expect(wrapper.get('.fleet__lead').text()).toContain('등록된 탈것 2대')
     const summary = Object.fromEntries(wrapper.findAll('.fleet__summary > div').map((row) => [row.get('dt').text(), row.get('dd').text()]))
     expect(summary).toMatchObject({ '수신 상태': '연결 중', '조치 필요': '2건', '위험 등급': '1건', '조치 중': '0건' })
-    expect(wrapper.findAll('.fleet__issue-list > li > .hud-label > a').map((link) => link.attributes('href'))).toEqual([
-      '/fleet/kao-0002',
-      '/fleet/kao-0001',
-    ])
+    expect(wrapper.findAll('.fleet__issue-list > li > .hud-label > a').map((link) => link.attributes('href'))).toEqual(['/fleet/kao-0002', '/fleet/kao-0001'])
     // 첫 탈것 화면을 미리 받아 둡니다.
     expect(preloadRouteComponents).toHaveBeenCalledWith('/fleet/kao-0001')
   })

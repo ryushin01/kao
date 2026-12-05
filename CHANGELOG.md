@@ -1,6 +1,5 @@
 # 버전 기록
 
-
 ## 1.4.4 — 2026-12-05
 
 - 보안: 1.4.3에서 남긴 경고를 오버라이드로 마저 고침(`pnpm-workspace.yaml`). 상위 패키지 최신판도 옛 메이저에 묶여 있어(node-pre-gyp 2.0.3 `tar ^7.4.0`, archiver 8 → readdir-glob 3, js-beautify 2.0.3 → editorconfig 3·glob 13) 실제로 쓰는 API를 확인한 뒤 강제함

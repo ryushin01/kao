@@ -48,7 +48,9 @@ const onSent = (response: RemoteActionResponse) => applyAction(response)
       <ol>
         <li v-if="isOperator"><NuxtLink to="/fleet">관제 센터</NuxtLink></li>
         <li v-else><NuxtLink to="/">소개</NuxtLink></li>
-        <li><a :href="`/fleet/${vehicle.id}`" aria-current="page">{{ title }}</a></li>
+        <li>
+          <a :href="`/fleet/${vehicle.id}`" aria-current="page">{{ title }}</a>
+        </li>
       </ol>
     </nav>
 
@@ -64,7 +66,8 @@ const onSent = (response: RemoteActionResponse) => applyAction(response)
           {{ findRoute(vehicle.routeId).name }}에서 벗어남 · GPS {{ formatNumber(vehicle.gps.lat, 5) }}, {{ formatNumber(vehicle.gps.lng, 5) }}
         </span>
         <span v-else>
-          {{ findRoute(vehicle.routeId).name }} · 정각부터 {{ vehicle.lap }}바퀴째 · {{ formatPercent(vehicle.progress) }}<template v-if="vehicle.positionSource === 'gps'"> · GPS 기준</template>
+          {{ findRoute(vehicle.routeId).name }} · 정각부터 {{ vehicle.lap }}바퀴째 · {{ formatPercent(vehicle.progress)
+          }}<template v-if="vehicle.positionSource === 'gps'"> · GPS 기준</template>
         </span>
         <span v-if="vehicle.speedCap" class="vehicle__cap">속도 제한 {{ vehicle.speedCap }} km/h 적용 중</span>
       </div>
@@ -86,13 +89,7 @@ const onSent = (response: RemoteActionResponse) => applyAction(response)
         <h2 id="issues-title" class="vehicle__section-title">문제와 원격 조치</h2>
         <ul v-if="issues.length">
           <li v-for="issue in issues" :key="issue.id">
-            <RemoteActionPanel
-              :vehicle-id="vehicle.id"
-              :vehicle-name="title"
-              :issue="issue"
-              :readonly="!isOperator"
-              @success="onSent"
-            />
+            <RemoteActionPanel :vehicle-id="vehicle.id" :vehicle-name="title" :issue="issue" :readonly="!isOperator" @success="onSent" />
           </li>
         </ul>
         <p v-else class="vehicle__empty">감지된 문제가 없습니다. 모든 지표가 기준 안에 있습니다.</p>

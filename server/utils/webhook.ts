@@ -122,7 +122,8 @@ export async function deliverCommand(vehicle: VehicleSpec, action: ActionRecord,
   const store = useStore()
   const devices = await store.listWebhookDevices(vehicle.id)
   if (!devices.length) return []
-  const body = (device: DeviceRecord) => JSON.stringify({ type: 'kao.command', deviceId: device.id, vehicleId: vehicle.id, command: toCommand(vehicle, action) })
+  const body = (device: DeviceRecord) =>
+    JSON.stringify({ type: 'kao.command', deviceId: device.id, vehicleId: vehicle.id, command: toCommand(vehicle, action) })
   const results = await Promise.all(
     devices.map(async (device) => ({ deviceId: device.id, ...(await send(device.webhookUrl!, device.webhookSecret ?? '', body(device))) })),
   )

@@ -182,10 +182,7 @@ function createTrail() {
   geometry.setAttribute('position', positions)
   geometry.setAttribute('color', new BufferAttribute(colors, 4))
   geometry.setIndex(index)
-  const mesh = new Mesh(
-    geometry,
-    new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: DoubleSide }),
-  )
+  const mesh = new Mesh(geometry, new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: DoubleSide }))
   // 매 프레임 모양이 바뀌어 화면 밖 판정(경계 구)을 쓰지 않습니다.
   mesh.frustumCulled = false
   mesh.renderOrder = -1
@@ -578,7 +575,10 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     const rect = canvas.getBoundingClientRect()
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
     raycaster.setFromCamera(pointer, camera as PerspectiveCamera)
-    const hit = raycaster.intersectObjects([...markers.values()].map((m) => m.holder), true)[0]
+    const hit = raycaster.intersectObjects(
+      [...markers.values()].map((m) => m.holder),
+      true,
+    )[0]
     let node: Object3D | null = hit?.object ?? null
     while (node && !node.userData.vehicleId) node = node.parent
     if (node) onPick(node.userData.vehicleId as string)

@@ -1,14 +1,6 @@
 import { Alignment, Fit, Layout, Rive, RiveFile, RuntimeLoader } from '@rive-app/canvas'
 import riveWasmUrl from '@rive-app/canvas/rive.wasm?url'
-import {
-  DRIVING_UI_ACCELERATOR,
-  DRIVING_UI_ARTBOARD,
-  DRIVING_UI_SRC,
-  DRIVING_UI_STATE_MACHINE,
-  KAO_PRIMARY,
-  KAO_SECONDARY,
-  drivingUiFrame,
-} from './driving-ui'
+import { DRIVING_UI_ACCELERATOR, DRIVING_UI_ARTBOARD, DRIVING_UI_SRC, DRIVING_UI_STATE_MACHINE, KAO_PRIMARY, KAO_SECONDARY, drivingUiFrame } from './driving-ui'
 import type { DrivingUiFrame } from './driving-ui'
 
 // 이 조각은 첫 화면 뒤에 따로 받습니다(preload.ts). Rive 런타임(WASM)도 CDN이 아니라 이 사이트의 빌드 파일에서 받아
@@ -74,10 +66,12 @@ export function createDrivingUiPlayer(canvas: HTMLCanvasElement, file: RiveFile,
       if (finishing) fireConfirmed()
       if (options.still) {
         // 바인딩한 값이 반영되도록 두 프레임을 그린 뒤 멈춥니다.
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (!destroyed) rive.pause()
-          options.onReady?.()
-        }))
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (!destroyed) rive.pause()
+            options.onReady?.()
+          }),
+        )
       } else {
         options.onReady?.()
       }

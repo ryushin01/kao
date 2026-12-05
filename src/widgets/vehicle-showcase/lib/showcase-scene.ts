@@ -138,7 +138,7 @@ export function createShowcaseScene({ canvas, vehicle, playing }: ShowcaseOption
     if (miniature && playing) {
       rollWheels(miniature, Math.min(speed / 3.6, 6) * delta * 0.35)
       if (miniature.leanPivot) {
-        const goal = (Math.min(lean, 50) * Math.PI) / 180 * 0.35
+        const goal = ((Math.min(lean, 50) * Math.PI) / 180) * 0.35
         miniature.leanPivot.rotation.x += (goal - miniature.leanPivot.rotation.x) * Math.min(1, delta * 2)
       }
     }

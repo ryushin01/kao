@@ -60,7 +60,7 @@ export function createLamborghiniAventador(paintHex: string): Miniature {
   root.add(extrudeProfile(engineCover, 1.3, m.paint, 0.03))
   for (let i = 0; i < 6; i += 1) {
     const x = -1.0 - i * 0.16
-    const y = 1.05 - i * 0.02 - (i * 0.16 * 0.12)
+    const y = 1.05 - i * 0.02 - i * 0.16 * 0.12
     root.add(box([0.06, 0.02, 1.0], [x, y + 0.015, 0], m.trim, [0, 0, 0.12]))
   }
 
@@ -102,7 +102,14 @@ export function createLamborghiniAventador(paintHex: string): Miniature {
     return [Math.cos(angle) * 0.13, 0.42 + Math.sin(angle) * 0.13] as const
   })
   root.add(frontPlate(exhaust, 0.08, m.chrome, -2.46))
-  root.add(frontPlate(exhaust.map(([z, y]) => [z * 0.7, 0.42 + (y - 0.42) * 0.7]), 0.08, m.trim, -2.475))
+  root.add(
+    frontPlate(
+      exhaust.map(([z, y]) => [z * 0.7, 0.42 + (y - 0.42) * 0.7]),
+      0.08,
+      m.trim,
+      -2.475,
+    ),
+  )
 
   const wheels: Miniature['wheels'] = []
   for (const [axle, track, width] of [

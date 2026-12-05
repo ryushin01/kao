@@ -121,7 +121,12 @@ function onBlur() {
     <figcaption :id="`${id}-summary`" class="chart__caption">{{ summary }}</figcaption>
     <div class="chart__table-wrap" role="region" tabindex="0" :aria-labelledby="`${id}-table`">
       <table class="chart__table">
-        <caption :id="`${id}-table`">{{ label }} 기록 표</caption>
+        <caption :id="`${id}-table`">
+          {{
+            label
+          }}
+          기록 표
+        </caption>
         <thead>
           <tr>
             <th scope="col">시각</th>
@@ -131,7 +136,9 @@ function onBlur() {
         </thead>
         <tbody>
           <tr v-for="sample in samples" :key="sample.at">
-            <th scope="row"><time :datetime="toIsoString(sample.at)" class="tabular">{{ formatClock(sample.at) }}</time></th>
+            <th scope="row">
+              <time :datetime="toIsoString(sample.at)" class="tabular">{{ formatClock(sample.at) }}</time>
+            </th>
             <td class="tabular">{{ formatNumber(sample.value, precision) }}</td>
             <td>{{ statusText(sample.value) }}</td>
           </tr>

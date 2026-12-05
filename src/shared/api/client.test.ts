@@ -2,8 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fetchHistory, login, logout, sendRemoteAction } from './client'
 
 const fetchMock = vi.fn<typeof fetch>()
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock)
@@ -33,9 +32,7 @@ describe('API 요청($fetch)', () => {
 
   it('원격 조치는 서버가 503이어도 다시 보내지 않습니다(확인한 뒤 한 번만)', async () => {
     fetchMock.mockResolvedValue(new Response('', { status: 503 }))
-    await expect(sendRemoteAction('kao-0001', { issueId: 'issue-1', action: 'cooling-mode' })).rejects.toThrow(
-      '요청이 실패했습니다. (503)',
-    )
+    await expect(sendRemoteAction('kao-0001', { issueId: 'issue-1', action: 'cooling-mode' })).rejects.toThrow('요청이 실패했습니다. (503)')
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock.mock.calls[0]![0]).toBe('/api/vehicles/kao-0001/actions')
   })

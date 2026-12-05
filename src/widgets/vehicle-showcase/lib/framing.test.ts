@@ -19,7 +19,8 @@ const corners = (center: Vector3, size: Vector3) =>
   [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => new Vector3(x, y, z).multiply(size).multiplyScalar(0.5).add(center))))
 
 /** 턴테이블 가장자리를 한 바퀴 돌며 고른 점 */
-const rim = (radius: number) => Array.from({ length: 48 }, (_, i) => new Vector3(Math.cos((i / 48) * Math.PI * 2) * radius, 0, Math.sin((i / 48) * Math.PI * 2) * radius))
+const rim = (radius: number) =>
+  Array.from({ length: 48 }, (_, i) => new Vector3(Math.cos((i / 48) * Math.PI * 2) * radius, 0, Math.sin((i / 48) * Math.PI * 2) * radius))
 
 const inside = (point: Vector3) => Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1
 

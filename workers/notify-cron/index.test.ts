@@ -73,7 +73,10 @@ describe('위험 알림 크론 워커', () => {
     const fourAm = Date.UTC(2026, 10, 15, 19, 5)
     kv.data.set('no-subscribers', JSON.stringify({ until: fourAm + 30 * 60_000 }))
     for (const body of ['{"sent":0,"issues":1}', 'not json']) {
-      vi.stubGlobal('fetch', vi.fn(async () => new Response(body, { status: 200 })))
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response(body, { status: 200 })),
+      )
       await run({ SITE_URL: 'https://kao.example', CRON_SECRET: 's', GATE: kv }, fourAm)
       expect(kv.data.has('no-subscribers')).toBe(true)
     }

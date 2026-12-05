@@ -44,7 +44,10 @@ export const useHead = vi.fn<(input: { title: string | (() => string) }) => void
 export const navigateTo = vi.fn(async (_to: unknown) => {})
 export const clearNuxtData = vi.fn()
 export const preloadRouteComponents = vi.fn(async (_path: string) => {})
-export const useRequestFetch = () => <T>(url: string) => nuxtTest.requestFetch(url) as Promise<T>
+export const useRequestFetch =
+  () =>
+  <T>(url: string) =>
+    nuxtTest.requestFetch(url) as Promise<T>
 export const useFetch = vi.fn(async (url: string) => ({ data: shallowRef(nuxtTest.fetchData.get(url) ?? null) }))
 export const createError = (input: { statusCode: number; message: string }) => Object.assign(new Error(input.message), input)
 export const useNuxtApp = () => ({

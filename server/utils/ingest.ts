@@ -96,9 +96,7 @@ export async function recordTelemetry(vehicle: VehicleSpec, input: TelemetryInpu
       const [open, checkedAt] = await Promise.all([store.listOpenLiveIssues(vehicle.id), store.liveIssueWatermarks(vehicle.id)])
       let conflicted = false
       for (const change of evaluateLiveIssues({ vehicle: judging, reading: judged, open, checkedAt, actions, now })) {
-        const saved = change.previous
-          ? await store.updateLiveIssue(change.record, change.previous.checkedAt)
-          : await store.insertLiveIssue(change.record)
+        const saved = change.previous ? await store.updateLiveIssue(change.record, change.previous.checkedAt) : await store.insertLiveIssue(change.record)
         if (!saved) conflicted = true
       }
       if (!conflicted) break

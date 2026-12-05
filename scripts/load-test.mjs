@@ -75,7 +75,15 @@ async function burst(name, path) {
   )
   const seconds = (performance.now() - started) / 1000
   times.sort((a, b) => a - b)
-  return { 이름: name, 요청: times.length, 오류: errors, 초당: Math.round(times.length / seconds), p50ms: Math.round(percentile(times, 50)), p95ms: Math.round(percentile(times, 95)), 최대ms: Math.round(times.at(-1) ?? 0) }
+  return {
+    이름: name,
+    요청: times.length,
+    오류: errors,
+    초당: Math.round(times.length / seconds),
+    p50ms: Math.round(percentile(times, 50)),
+    p95ms: Math.round(percentile(times, 95)),
+    최대ms: Math.round(times.at(-1) ?? 0),
+  }
 }
 
 async function streams() {
@@ -109,9 +117,16 @@ async function streams() {
     }),
   )
   gaps.sort((a, b) => a - b)
-  return { 이름: `실시간 스트림 ${STREAMS}개 × ${SECONDS}초`, 연결: opened, 오류: errors, 받은이벤트: frames, 스트림당초당: +(frames / Math.max(1, opened) / SECONDS).toFixed(2), 간격p50ms: Math.round(percentile(gaps, 50)), 간격p95ms: Math.round(percentile(gaps, 95)) }
+  return {
+    이름: `실시간 스트림 ${STREAMS}개 × ${SECONDS}초`,
+    연결: opened,
+    오류: errors,
+    받은이벤트: frames,
+    스트림당초당: +(frames / Math.max(1, opened) / SECONDS).toFixed(2),
+    간격p50ms: Math.round(percentile(gaps, 50)),
+    간격p95ms: Math.round(percentile(gaps, 95)),
+  }
 }
-
 
 console.log(`부하 측정: 동시 ${CONCURRENCY}, 요청 ${REQUESTS}개씩, ${origin}`)
 const results = [

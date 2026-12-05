@@ -49,7 +49,14 @@ describe('route-geo', () => {
     }).map(({ lat, lng }) => [lat, lng] as const)
     const round = createRouteGeo({ path: circle })
     expect(Math.abs(turnRateAt(round, 0.3))).toBeCloseTo(1 / 200, 3)
-    const straight = createRouteGeo({ path: [[37.53, 126.96], [37.56, 126.96], [37.56, 126.9601], [37.53, 126.9601]] })
+    const straight = createRouteGeo({
+      path: [
+        [37.53, 126.96],
+        [37.56, 126.96],
+        [37.56, 126.9601],
+        [37.53, 126.9601],
+      ],
+    })
     expect(turnRateAt(straight, 0.2)).toBeCloseTo(0, 6)
     // 시속 50km로 반지름 30m를 돌면 약 33°
     expect(leanAngle(50, 1 / 30)).toBeCloseTo(33.3, 0)

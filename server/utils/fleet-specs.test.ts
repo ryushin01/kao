@@ -14,14 +14,21 @@ describe('등록 탈것(VEHICLE_SPECS)', () => {
   it('분류마다 대표 모델의 탈것이 한 대씩 있습니다', () => {
     for (const category of VEHICLE_CATEGORIES) {
       const registered = VEHICLE_SPECS.filter((vehicle) => vehicle.kind === category.kind)
-      expect(registered.map((vehicle) => vehicle.modelId), category.label).toEqual([category.representative])
+      expect(
+        registered.map((vehicle) => vehicle.modelId),
+        category.label,
+      ).toEqual([category.representative])
     }
     expect(VEHICLE_SPECS).toHaveLength(VEHICLE_CATEGORIES.length)
   })
 
   it('탈것마다 실제 도로 경로가 따로 있습니다', () => {
     const routeIds = VEHICLE_SPECS.map((vehicle) => vehicle.routeId)
-    for (const routeId of routeIds) expect(ROUTES.some((route) => route.id === routeId), routeId).toBe(true)
+    for (const routeId of routeIds)
+      expect(
+        ROUTES.some((route) => route.id === routeId),
+        routeId,
+      ).toBe(true)
     expect(new Set(routeIds).size).toBe(routeIds.length)
   })
 
@@ -29,7 +36,10 @@ describe('등록 탈것(VEHICLE_SPECS)', () => {
     expect(FLEET_SIZE).toBe(VEHICLE_SPECS.length)
     for (const vehicle of VEHICLE_SPECS) {
       const owners = DEMO_ACCOUNTS.filter((account) => account.role === 'member' && account.vehicleIds.includes(vehicle.id))
-      expect(owners.map((account) => account.name), vehicle.id).toEqual([vehicle.member])
+      expect(
+        owners.map((account) => account.name),
+        vehicle.id,
+      ).toEqual([vehicle.member])
     }
   })
 

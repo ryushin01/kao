@@ -51,9 +51,7 @@ export function layoutLabels(
 ): LabelPlacement[] {
   const placed: Rect[] = []
   const result: LabelPlacement[] = []
-  const vehicles = points
-    .filter((point) => !point.id.startsWith('place:'))
-    .sort((a, b) => Number(b.id === focusId) - Number(a.id === focusId) || b.y - a.y)
+  const vehicles = points.filter((point) => !point.id.startsWith('place:')).sort((a, b) => Number(b.id === focusId) - Number(a.id === focusId) || b.y - a.y)
   for (const point of vehicles) {
     const { width, height } = sizeOf(point.id)
     const home = { left: point.x - width / 2, top: point.y - height }
@@ -74,12 +72,10 @@ export function layoutLabels(
           { left: other.right + gap, top: home.top },
         ])
         // 움직인 거리(px)에 잘리는 비율만큼 벌점(전부 잘리면 1000px)을 더해, 가장 작은 자리를 고릅니다.
-        const cost = (candidate: { left: number; top: number }) =>
-          Math.hypot(candidate.left - home.left, candidate.top - home.top) + hidden(candidate) * 1000
-        const best = candidates.filter(free).reduce<{ left: number; top: number } | null>(
-          (found, candidate) => (found && cost(found) <= cost(candidate) ? found : candidate),
-          null,
-        )
+        const cost = (candidate: { left: number; top: number }) => Math.hypot(candidate.left - home.left, candidate.top - home.top) + hidden(candidate) * 1000
+        const best = candidates
+          .filter(free)
+          .reduce<{ left: number; top: number } | null>((found, candidate) => (found && cost(found) <= cost(candidate) ? found : candidate), null)
         if (best && hidden(best) <= 0.25) spot = best
       }
       placed.push(rectAt(spot))

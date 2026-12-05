@@ -44,8 +44,7 @@ export function createStridaLT(paintHex: string): Miniature {
   const rear = new Vector3(-0.41, radius, 0)
   const apex = new Vector3(0.05, 0.98, 0)
 
-  const along = (from: Vector3, to: Vector3, distance: number) =>
-    from.clone().add(to.clone().sub(from).normalize().multiplyScalar(distance))
+  const along = (from: Vector3, to: Vector3, distance: number) => from.clone().add(to.clone().sub(from).normalize().multiplyScalar(distance))
   const sideways = (point: Vector3, z: number) => new Vector3(point.x, point.y, z)
 
   /** 점들을 매끈하게 잇는 둥근 관 */
@@ -82,7 +81,13 @@ export function createStridaLT(paintHex: string): Miniature {
   const socket = along(front, apex, 0.265)
   add(
     smoothTube(
-      [socket, socket.clone().lerp(rear, 0.35), sideways(socket.clone().lerp(rear, 0.72), rearSide * 0.5), sideways(along(rear, socket, 0.18), rearSide * 0.9), sideways(rear, rearSide)],
+      [
+        socket,
+        socket.clone().lerp(rear, 0.35),
+        sideways(socket.clone().lerp(rear, 0.72), rearSide * 0.5),
+        sideways(along(rear, socket, 0.18), rearSide * 0.9),
+        sideways(rear, rearSide),
+      ],
       0.017,
       frameMaterial,
     ),
@@ -167,15 +172,7 @@ export function createStridaLT(paintHex: string): Miniature {
   add(pulley(rear, 0.044))
   const beltMaterial = new MeshStandardMaterial({ color: '#1b1b1d', roughness: 0.7 })
   for (const sign of [1, -1]) {
-    add(
-      tube(
-        [crank.x, crank.y + sign * 0.09, beltZ],
-        [rear.x, rear.y + sign * 0.046, beltZ],
-        0.005,
-        beltMaterial,
-        8,
-      ),
-    )
+    add(tube([crank.x, crank.y + sign * 0.09, beltZ], [rear.x, rear.y + sign * 0.046, beltZ], 0.005, beltMaterial, 8))
   }
   // 크랭크와 접이식 페달(양쪽 반대 방향)
   for (const side of [1, -1] as const) {

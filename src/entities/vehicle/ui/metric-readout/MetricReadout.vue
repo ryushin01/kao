@@ -30,11 +30,7 @@ const limits = computed(() => {
     <div class="metric__bar" aria-hidden="true">
       <span class="metric__fill" :style="{ width: fill }" />
       <span v-if="metric.warn !== null" class="metric__tick" :style="{ left: `${ratio(metric.warn) * 100}%` }" />
-      <span
-        v-if="metric.crit !== null"
-        class="metric__tick metric__tick--crit"
-        :style="{ left: `${ratio(metric.crit) * 100}%` }"
-      />
+      <span v-if="metric.crit !== null" class="metric__tick metric__tick--crit" :style="{ left: `${ratio(metric.crit) * 100}%` }" />
     </div>
     <p v-if="limits" class="metric__limits">{{ limits }}</p>
   </div>

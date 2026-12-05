@@ -114,13 +114,15 @@ export function statusPieces(thresholds: ChartThreshold[], direction: ChartDirec
     const firstLimit = warning ?? critical
     if (firstLimit === undefined) return []
     pieces.push({ lt: firstLimit, color: theme.text })
-    if (warning !== undefined) pieces.push(critical === undefined ? { gte: warning, color: theme.warning } : { gte: warning, lt: critical, color: theme.warning })
+    if (warning !== undefined)
+      pieces.push(critical === undefined ? { gte: warning, color: theme.warning } : { gte: warning, lt: critical, color: theme.warning })
     if (critical !== undefined) pieces.push({ gte: critical, color: theme.critical })
   } else {
     const firstLimit = warning ?? critical
     if (firstLimit === undefined) return []
     pieces.push({ gt: firstLimit, color: theme.text })
-    if (warning !== undefined) pieces.push(critical === undefined ? { lte: warning, color: theme.warning } : { lte: warning, gt: critical, color: theme.warning })
+    if (warning !== undefined)
+      pieces.push(critical === undefined ? { lte: warning, color: theme.warning } : { lte: warning, gt: critical, color: theme.warning })
     if (critical !== undefined) pieces.push({ lte: critical, color: theme.critical })
   }
   return pieces

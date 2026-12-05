@@ -41,7 +41,13 @@ describe('createDriveProfile', () => {
   })
 
   it('구간별 제한속도를 지킵니다', () => {
-    const profile = createDriveProfile(square([[0, 60], [0.5, 30]]), { ...options, topSpeed: 80 })
+    const profile = createDriveProfile(
+      square([
+        [0, 60],
+        [0.5, 30],
+      ]),
+      { ...options, topSpeed: 80 },
+    )
     const samples = sample(profile)
     expect(near(samples, 500).speed * 3.6).toBeCloseTo(60, 1)
     // 뒤쪽 절반(2000m~)은 30km/h를 넘지 않습니다.

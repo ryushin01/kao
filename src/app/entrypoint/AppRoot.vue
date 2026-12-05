@@ -68,9 +68,7 @@ watch(
   <SiteHeader />
   <!-- 알림 영역은 늘 두고 글자만 바꿉니다(처음부터 있어야 화면 낭독기가 바뀐 내용을 읽음). -->
   <p class="offline-notice" role="status">
-    <template v-if="!online">
-      오프라인입니다. 마지막으로 받은 화면을 보여 드리며, 실시간 위치와 원격 조치는 다시 연결되면 이어집니다.
-    </template>
+    <template v-if="!online"> 오프라인입니다. 마지막으로 받은 화면을 보여 드리며, 실시간 위치와 원격 조치는 다시 연결되면 이어집니다. </template>
     <template v-else-if="mounted && demoFallback">
       지금은 관제 DB에 연결할 수 없어 데모 시뮬레이션으로 보여 드립니다. 데모 계정으로 로그인할 수 있으며, 연결되면 원래 기록으로 돌아갑니다.
     </template>

@@ -45,12 +45,12 @@ const chapters = [
     <section class="hero" aria-labelledby="hero-title">
       <p class="hud-label hero__eyebrow">Kinetic Aero One · 실시간 탈것 관제</p>
       <h1 id="hero-title" class="hero__title">
-        돌이킬 수 없는 지점에<br >
+        돌이킬 수 없는 지점에<br />
         <span class="hero__accent">닿기 전에</span>
       </h1>
       <p class="hero__lead">
-        KAO는 회원의 자동차·모터사이클·자전거가 달리는 동안 상태를 0.5초마다 받아 봅니다. 문제가 사건의 지평선을
-        넘기 전에 찾아내고, 관제 센터에서 원격으로 조치합니다.
+        KAO는 회원의 자동차·모터사이클·자전거가 달리는 동안 상태를 0.5초마다 받아 봅니다. 문제가 사건의 지평선을 넘기 전에 찾아내고, 관제 센터에서 원격으로
+        조치합니다.
       </p>
       <div class="hero__cta">
         <NuxtLink to="/fleet" class="cta cta--primary">관제 센터 열기</NuxtLink>
@@ -88,9 +88,8 @@ const chapters = [
         <p class="hud-label">01 / 04 · Observe</p>
         <h2 id="observe-title" class="chapter__title">관측: 달리는 동안 계속 봅니다</h2>
         <p class="chapter__text">
-          등록된 탈것마다 다른 센서를 읽습니다. 세단은 냉각수와 12V 배터리, 슈퍼카는 엔진오일과 카본 세라믹 브레이크,
-          슈퍼바이크는 기울기 각도, 자전거는 벨트 장력과 트래커 배터리, 전기자동차는 고전압 배터리와 구동 모터, SUV는
-          변속기와 엔진오일 압력, MPV는 하이브리드 배터리와 실내 공기까지 봅니다.
+          등록된 탈것마다 다른 센서를 읽습니다. 세단은 냉각수와 12V 배터리, 슈퍼카는 엔진오일과 카본 세라믹 브레이크, 슈퍼바이크는 기울기 각도, 자전거는 벨트
+          장력과 트래커 배터리, 전기자동차는 고전압 배터리와 구동 모터, SUV는 변속기와 엔진오일 압력, MPV는 하이브리드 배터리와 실내 공기까지 봅니다.
         </p>
         <ul class="chapter__list">
           <li v-for="vehicle in vehicles" :key="vehicle.id">
@@ -106,8 +105,8 @@ const chapters = [
         <p class="hud-label">02 / 04 · Detect</p>
         <h2 id="detect-title" class="chapter__title">감지: 두 개의 경계선</h2>
         <p class="chapter__text">
-          지표마다 경고와 위험 두 기준이 있습니다. 경고선을 넘으면 문제를 열고, 위험선을 넘으면 등급을 올려 관제 센터와
-          화면 낭독기에 바로 알립니다. 상태는 색과 글자, 모양으로 함께 보여 줍니다.
+          지표마다 경고와 위험 두 기준이 있습니다. 경고선을 넘으면 문제를 열고, 위험선을 넘으면 등급을 올려 관제 센터와 화면 낭독기에 바로 알립니다. 상태는 색과
+          글자, 모양으로 함께 보여 줍니다.
         </p>
         <ul class="chapter__badges">
           <li><StatusBadge state="nominal" /> 기준 안</li>
@@ -121,9 +120,7 @@ const chapters = [
       <HudPanel as="div" class="chapter__panel">
         <p class="hud-label">03 / 04 · Intervene</p>
         <h2 id="intervene-title" class="chapter__title">조치: 멀리서, 확인한 다음에</h2>
-        <p class="chapter__text">
-          문제마다 쓸 수 있는 원격 조치를 제안합니다. 명령은 한 번 더 확인한 뒤에만 보내고, 두 번 눌러도 한 번만 갑니다.
-        </p>
+        <p class="chapter__text">문제마다 쓸 수 있는 원격 조치를 제안합니다. 명령은 한 번 더 확인한 뒤에만 보내고, 두 번 눌러도 한 번만 갑니다.</p>
         <dl class="chapter__actions">
           <div v-for="code in actionCodes" :key="code">
             <dt>{{ ACTIONS[code].label }}</dt>
@@ -139,13 +136,13 @@ const chapters = [
           <p class="hud-label">04 / 04 · Miniature</p>
           <h2 id="miniature-title" class="chapter__title">미니어처: 같은 모양으로 따라갑니다</h2>
           <p class="chapter__text">
-            세단·슈퍼카·슈퍼바이크·자전거·전기자동차·SUV·MPV 일곱 분류마다 대표 모델을 실제 모양 그대로 미니어처로
-            만들었습니다. 바퀴는 실제 속도에 맞춰 구르고, 모터사이클은 코너에서 기울기 센서 값만큼 눕습니다.
+            세단·슈퍼카·슈퍼바이크·자전거·전기자동차·SUV·MPV 일곱 분류마다 대표 모델을 실제 모양 그대로 미니어처로 만들었습니다. 바퀴는 실제 속도에 맞춰 구르고,
+            모터사이클은 코너에서 기울기 센서 값만큼 눕습니다.
           </p>
           <fieldset v-if="vehicles.length" class="model-picker">
             <legend class="hud-label">분류 고르기</legend>
             <label v-for="item in VEHICLE_CATEGORIES" :key="item.kind">
-              <input v-model="selectedKind" type="radio" name="home-category" :value="item.kind" >
+              <input v-model="selectedKind" type="radio" name="home-category" :value="item.kind" />
               <span>
                 <strong>{{ item.label }}</strong>
                 <small>{{ MODEL_PROFILES[item.representative].displayName }}</small>
@@ -218,7 +215,9 @@ const chapters = [
 .hero__lead {
   max-width: 36rem;
   font-size: clamp(1rem, 1.6vw, 1.1875rem);
-  text-shadow: 0 0 18px #000, 0 0 4px #000;
+  text-shadow:
+    0 0 18px #000,
+    0 0 4px #000;
 }
 
 .hero__cta {

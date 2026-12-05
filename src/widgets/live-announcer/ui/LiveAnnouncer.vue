@@ -39,14 +39,10 @@ watch(
   () => props.frame,
   (frame) => {
     if (!frame) return
-    const issues = frame.vehicles.flatMap((vehicle) =>
-      vehicle.issues.map((issue) => ({ issue, name: MODEL_PROFILES[vehicle.modelId].shortName })),
-    )
+    const issues = frame.vehicles.flatMap((vehicle) => vehicle.issues.map((issue) => ({ issue, name: MODEL_PROFILES[vehicle.modelId].shortName })))
     const escalated = issues.filter(({ issue }) => issue.status !== 'resolved').map(({ issue }) => `${issue.id}:${issue.severity}`)
     if (knownIssues && knownLog) {
-      const fresh = issues.filter(
-        ({ issue }) => issue.status !== 'resolved' && !knownIssues!.has(`${issue.id}:${issue.severity}`),
-      )
+      const fresh = issues.filter(({ issue }) => issue.status !== 'resolved' && !knownIssues!.has(`${issue.id}:${issue.severity}`))
       const critical = fresh.filter(({ issue }) => issue.severity === 'critical')
       const warning = fresh.filter(({ issue }) => issue.severity === 'warning')
       const newEntries = frame.log.filter((entry) => !knownLog!.has(entry.id))
@@ -54,10 +50,7 @@ watch(
       const urgent = [...critical.map(({ issue, name }) => `위험: ${name} ${issue.title}`), ...failed.map((entry) => `실패: ${entry.message}`)]
       if (urgent.length) announce(urgentMessage, urgent.join('. '))
       const completed = newEntries.filter((entry) => entry.phase === 'completed')
-      const polite = [
-        ...warning.map(({ issue, name }) => `경고: ${name} ${issue.title}`),
-        ...completed.map((entry) => entry.message),
-      ]
+      const polite = [...warning.map(({ issue, name }) => `경고: ${name} ${issue.title}`), ...completed.map((entry) => entry.message)]
       if (polite.length) announce(politeMessage, polite.join('. '))
     }
     knownIssues = new Set(escalated)

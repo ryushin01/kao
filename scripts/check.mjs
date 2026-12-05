@@ -89,7 +89,9 @@ function lighthouseSummary(dir, label) {
     '',
     `| 실행 | ${categories.join(' | ')} |`,
     `| --- | ${categories.map(() => '---:').join(' | ')} |`,
-    ...runs.map((run, index) => `| ${index + 1}${run.isRepresentativeRun ? ' (대표)' : ''} | ${categories.map((key) => score(run.summary[key])).join(' | ')} |`),
+    ...runs.map(
+      (run, index) => `| ${index + 1}${run.isRepresentativeRun ? ' (대표)' : ''} | ${categories.map((key) => score(run.summary[key])).join(' | ')} |`,
+    ),
     '',
   ]
   console.log(`\n${lines.join('\n')}`)

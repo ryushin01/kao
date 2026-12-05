@@ -176,7 +176,8 @@ describe('liveActionLog', () => {
   const label = 'G80 · 냉각수 과열: 냉각 모드'
 
   it('전송 뒤 적용 완료, 실패, 응답 없음, 적용 뒤 회복 안 됨을 기록합니다', () => {
-    const phases = (action: ActionRecord, now: number, issue = openIssue()) => liveActionLog(action, label, now, issue).map((entry) => [entry.phase, entry.message])
+    const phases = (action: ActionRecord, now: number, issue = openIssue()) =>
+      liveActionLog(action, label, now, issue).map((entry) => [entry.phase, entry.message])
     expect(phases(command(), T + 6_000)).toEqual([['sent', `${label} 명령 전송`]])
     expect(phases(command(), T + 5_000 + ACK_TIMEOUT)[1]).toEqual(['failed', `${label} 명령에 2분 동안 차량 응답 없음`])
     expect(phases(command({ ack: { at: T + 7_000, result: 'failed', message: '팬 모터 응답 없음' } }), T + 8_000)[1]).toEqual([

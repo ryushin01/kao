@@ -11,8 +11,8 @@ const SOURCES_URL = 'https://github.com/ryushin01/kao#출처'
     <div class="site-footer__inner">
       <p class="hud-label">KAO · Kinetic Aero One</p>
       <p>
-        이 화면의 회원, 등록번호, 주행 기록은 모두 시뮬레이션으로 만든 가상 데이터입니다.
-        제조사 이름과 모델명은 등록 탈것을 구분하려고 적었으며, 각 상표는 해당 회사의 것입니다.
+        이 화면의 회원, 등록번호, 주행 기록은 모두 시뮬레이션으로 만든 가상 데이터입니다. 제조사 이름과 모델명은 등록 탈것을 구분하려고 적었으며, 각 상표는 해당
+        회사의 것입니다.
       </p>
       <p>
         <a class="site-footer__credits" :href="SOURCES_URL">3D 모델·애니메이션·지도 데이터 출처 (README)</a>

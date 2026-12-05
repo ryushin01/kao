@@ -18,8 +18,7 @@ async function settle(page: Page, wait = 2500) {
   await page.waitForTimeout(wait)
 }
 
-const shoot = (target: Page | Locator, name: string) =>
-  target.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 82 })
+const shoot = (target: Page | Locator, name: string) => target.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 82 })
 
 test.describe('데스크톱', () => {
   test.use({ viewport: { width: 1440, height: 900 } })
@@ -75,11 +74,10 @@ test.describe('탈것 상세', () => {
 
   test('실차 신호의 엔진오일 과열 경고', async ({ page, baseURL }) => {
     // 실차 신호 흉내: 아벤타도르(kao-0002)에 엔진오일 과열을 보냅니다.
-    const demo = spawn(
-      process.execPath,
-      ['scripts/live-demo.mjs', '--url', baseURL!, '--vehicle', 'kao-0002', '--fault', 'oil', '--seconds', '120'],
-      { env: { ...process.env, INGEST_TOKEN: 'e2e-ingest-token' }, stdio: 'ignore' },
-    )
+    const demo = spawn(process.execPath, ['scripts/live-demo.mjs', '--url', baseURL!, '--vehicle', 'kao-0002', '--fault', 'oil', '--seconds', '120'], {
+      env: { ...process.env, INGEST_TOKEN: 'e2e-ingest-token' },
+      stdio: 'ignore',
+    })
     try {
       await loginAs(page, 'operator')
       await page.goto('/fleet/kao-0002')

@@ -13,4 +13,3 @@ export function fleetSummary(frame: FleetFrame) {
     critical: issues.filter((issue) => issue.severity === 'critical').length,
   }
 }
-

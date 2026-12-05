@@ -85,11 +85,7 @@ export function preloadModel(modelId: VehicleModelId, detail: ModelDetail = 'ful
   void load(modelId, detail)
 }
 
-export async function loadModelMiniature(
-  modelId: VehicleModelId,
-  paintHex: string,
-  detail: ModelDetail = 'full',
-): Promise<Miniature | null> {
+export async function loadModelMiniature(modelId: VehicleModelId, paintHex: string, detail: ModelDetail = 'full'): Promise<Miniature | null> {
   const asset = MODEL_ASSETS[modelId]
   const source = await load(modelId, detail)
   if (!asset || !source) return null

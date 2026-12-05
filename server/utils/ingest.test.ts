@@ -156,7 +156,12 @@ describe('실차 수신(메모리 저장소)', () => {
   it('0시 직전에 보낸 명령도 그 명령으로 해결한 문제가 보이는 동안(0시 32분 전부터) 함께 읽습니다', async () => {
     const midnight = dayStartOf(now) + 86_400_000
     await useStore().insertAction({
-      id: 'before-midnight', issueId: 'live-kao-0002-oil-1', vehicleId: 'kao-0002', action: 'cooling-mode', sentAt: midnight - 26 * 60_000, userId: operator.id,
+      id: 'before-midnight',
+      issueId: 'live-kao-0002-oil-1',
+      vehicleId: 'kao-0002',
+      action: 'cooling-mode',
+      sentAt: midnight - 26 * 60_000,
+      userId: operator.id,
     })
     const actions = await todaysActions(midnight + 5 * 60_000, true)
     expect(actions.map((action) => action.id)).toContain('before-midnight')

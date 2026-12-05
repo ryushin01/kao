@@ -21,7 +21,10 @@ const freePort = () =>
 
 async function firstScreen() {
   const port = await freePort()
-  const server = spawn(process.execPath, ['.output/server/index.mjs'], { env: { ...process.env, PORT: String(port), NITRO_PORT: String(port) }, stdio: 'ignore' })
+  const server = spawn(process.execPath, ['.output/server/index.mjs'], {
+    env: { ...process.env, PORT: String(port), NITRO_PORT: String(port) },
+    stdio: 'ignore',
+  })
   try {
     for (let attempt = 0; attempt < 120; attempt += 1) {
       try {
@@ -42,10 +45,12 @@ const html = await firstScreen()
 const linked = [...html.matchAll(/(?:src|href)="(\/_nuxt\/[^"?#]+\.(?:js|css))"/g)].map((match) => join(PUBLIC, match[1]))
 const scripts = readdirSync(NUXT).filter((name) => name.endsWith('.js'))
 const containing = (...needles) =>
-  scripts.filter((name) => {
-    const text = readFileSync(join(NUXT, name), 'utf8')
-    return needles.every((needle) => text.includes(needle))
-  }).map((name) => join(NUXT, name))
+  scripts
+    .filter((name) => {
+      const text = readFileSync(join(NUXT, name), 'utf8')
+      return needles.every((needle) => text.includes(needle))
+    })
+    .map((name) => join(NUXT, name))
 
 const entries = {
   first: [...new Set(linked)],

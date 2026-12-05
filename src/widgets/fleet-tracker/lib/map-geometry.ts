@@ -220,7 +220,9 @@ function buildingShade(x: number, z: number) {
  * 앞면만 그리므로 지붕은 위(+y), 벽은 바깥을 향하게 감습니다(바닥 둘레가 어느 방향으로 감겨 있든).
  */
 export function buildingArrays(buildings: readonly number[][], unit: number, heightScale = 1): MeshArrays {
-  const rings = buildings.map((building) => ({ height: ((building[0] ?? 0) * heightScale) / unit, ring: decode(building, 1) })).filter(({ ring }) => ring.length >= 6)
+  const rings = buildings
+    .map((building) => ({ height: ((building[0] ?? 0) * heightScale) / unit, ring: decode(building, 1) }))
+    .filter(({ ring }) => ring.length >= 6)
   let vertexCount = 0
   let indexCount = 0
   for (const { ring } of rings) {
@@ -261,7 +263,8 @@ export function buildingArrays(buildings: readonly number[][], unit: number, hei
       const a = triangles[t]!
       let b = triangles[t + 1]!
       let c = triangles[t + 2]!
-      const cross = (ring[b * 2]! - ring[a * 2]!) * (ring[c * 2 + 1]! - ring[a * 2 + 1]!) - (ring[c * 2]! - ring[a * 2]!) * (ring[b * 2 + 1]! - ring[a * 2 + 1]!)
+      const cross =
+        (ring[b * 2]! - ring[a * 2]!) * (ring[c * 2 + 1]! - ring[a * 2 + 1]!) - (ring[c * 2]! - ring[a * 2]!) * (ring[b * 2 + 1]! - ring[a * 2 + 1]!)
       if (cross > 0) [b, c] = [c, b]
       index.set([roof + a, roof + b, roof + c], k)
       k += 3
@@ -300,8 +303,19 @@ export function buildMapLayers(data: SeoulMapData, unit: number): SeoulMapLayers
     bounds: data.bounds,
     parks: polygonArrays(data.parks, unit),
     water: polygonArrays(data.water, unit),
-    roads: ROAD_STYLE.map(([kind, width]) => ({ kind, mesh: ribbonArrays((data.roads[kind] ?? []).map((line) => decode(line)), width, unit) })),
-    rails: ribbonArrays((data.rails ?? []).map((line) => decode(line)), RAIL_STYLE.width, unit),
+    roads: ROAD_STYLE.map(([kind, width]) => ({
+      kind,
+      mesh: ribbonArrays(
+        (data.roads[kind] ?? []).map((line) => decode(line)),
+        width,
+        unit,
+      ),
+    })),
+    rails: ribbonArrays(
+      (data.rails ?? []).map((line) => decode(line)),
+      RAIL_STYLE.width,
+      unit,
+    ),
     buildings: buildingArrays(data.buildings ?? [], unit),
   }
 }

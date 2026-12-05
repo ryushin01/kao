@@ -39,8 +39,16 @@ describe('buildChartOption', () => {
     expect(option.visualMap).toMatchObject({ seriesIndex: 0 })
     const data = seriesOf(option, 1).markLine?.data
     expect(data).toEqual([
-      expect.objectContaining({ yAxis: 105, label: expect.objectContaining({ formatter: '경고 105' }), lineStyle: expect.objectContaining({ type: 'dashed', color: FALLBACK_THEME.warning }) }),
-      expect.objectContaining({ yAxis: 115, label: expect.objectContaining({ formatter: '위험 115' }), lineStyle: expect.objectContaining({ type: 'solid', color: FALLBACK_THEME.critical }) }),
+      expect.objectContaining({
+        yAxis: 105,
+        label: expect.objectContaining({ formatter: '경고 105' }),
+        lineStyle: expect.objectContaining({ type: 'dashed', color: FALLBACK_THEME.warning }),
+      }),
+      expect.objectContaining({
+        yAxis: 115,
+        label: expect.objectContaining({ formatter: '위험 115' }),
+        lineStyle: expect.objectContaining({ type: 'solid', color: FALLBACK_THEME.critical }),
+      }),
     ])
   })
 

@@ -15,7 +15,16 @@ const operator: SessionUser = {
   vehicleIds: VEHICLE_SPECS.map((vehicle) => vehicle.id),
 }
 
-const ALL_ACTIONS: ActionCode[] = ['cooling-mode', 'power-limit', 'speed-limit', 'tpms-recalibrate', 'notify-rider', 'traction-boost', 'eco-power', 'dispatch-service']
+const ALL_ACTIONS: ActionCode[] = [
+  'cooling-mode',
+  'power-limit',
+  'speed-limit',
+  'tpms-recalibrate',
+  'notify-rider',
+  'traction-boost',
+  'eco-power',
+  'dispatch-service',
+]
 
 /** 열린 시뮬레이션 문제가 있는 시각을 찾습니다(시뮬레이션은 시간의 순수 함수라 같은 시각엔 같은 문제). */
 async function openIssueAt(start: number) {

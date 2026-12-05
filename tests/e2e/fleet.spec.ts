@@ -58,7 +58,10 @@ test('분류 필터를 고르면 그 분류의 탈것만 보여 줍니다', asyn
   await expect(vehicles.getByRole('article')).toHaveCount(7)
   // 분류 필터에 일곱 분류가 모두 있습니다(분류마다 등록 탈것이 있음).
   await expect(page.getByRole('group', { name: '분류' }).getByRole('radio')).toHaveCount(8)
-  await page.getByRole('group', { name: '분류' }).getByRole('radio', { name: /슈퍼바이크/ }).check({ force: true })
+  await page
+    .getByRole('group', { name: '분류' })
+    .getByRole('radio', { name: /슈퍼바이크/ })
+    .check({ force: true })
   await expect(vehicles.getByRole('article')).toHaveCount(1)
   await expect(vehicles.getByRole('heading', { level: 3 })).toHaveText('Ducati Panigale V4 S')
   await expect(vehicles.getByText('K-0003 · 슈퍼바이크')).toBeVisible()

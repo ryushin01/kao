@@ -1,7 +1,16 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { forgetPrivatePages, initOnlineStatus, isPrivatePagePath, OFFLINE_PAGE_CACHE, OFFLINE_PRIVATE_CACHE, recallLastFrame, rememberLastFrame, useOnline } from './offline'
+import {
+  forgetPrivatePages,
+  initOnlineStatus,
+  isPrivatePagePath,
+  OFFLINE_PAGE_CACHE,
+  OFFLINE_PRIVATE_CACHE,
+  recallLastFrame,
+  rememberLastFrame,
+  useOnline,
+} from './offline'
 
 /**
  * 오프라인 저장: 앱 쪽 함수와 서비스 워커(public/sw.js)의 저장 규칙을 확인합니다. 서비스 워커는 가짜 환경(저장소·네트워크)에서
@@ -302,7 +311,11 @@ describe('오프라인 저장(서비스 워커)', () => {
     expect(await sw.paths(OFFLINE_PAGE_CACHE)).toEqual(['/fleet'])
 
     // 새로 배포해 옛 조각이 없어진 화면처럼, 조각을 받지 못하면 오프라인에서 오류 화면이 되므로 저장하지 않습니다.
-    sw.network.set('/fleet/kao-0001', () => page('Genesis G80 — KAO 관제').text().then((html) => new Response(html.replace('Cd34.js', 'Gone99.js'), { headers: { 'content-type': 'text/html' } })))
+    sw.network.set('/fleet/kao-0001', () =>
+      page('Genesis G80 — KAO 관제')
+        .text()
+        .then((html) => new Response(html.replace('Cd34.js', 'Gone99.js'), { headers: { 'content-type': 'text/html' } })),
+    )
     await sw.request(navigation('/fleet/kao-0001'))
     expect(await sw.paths(OFFLINE_PAGE_CACHE)).toEqual(['/fleet'])
   })
@@ -471,7 +484,10 @@ describe('오프라인 저장(서비스 워커)', () => {
   it('앱이 나중에 알린 자원 가운데 같은 사이트의 조각·지도·모델만 저장한다', async () => {
     sw.network.set('/_nuxt/three.Gh78.js', () => new Response('three'))
     sw.network.set('/models/genesis-g80.lite.glb', () => new Response('모델'))
-    await sw.message({ type: 'save-resources', resources: [`${ORIGIN}/_nuxt/three.Gh78.js`, `${ORIGIN}/models/genesis-g80.lite.glb`, `${ORIGIN}/api/fleet`, 42] })
+    await sw.message({
+      type: 'save-resources',
+      resources: [`${ORIGIN}/_nuxt/three.Gh78.js`, `${ORIGIN}/models/genesis-g80.lite.glb`, `${ORIGIN}/api/fleet`, 42],
+    })
 
     expect(await sw.paths('kao-assets-v1')).toEqual(['/_nuxt/three.Gh78.js'])
     expect(await sw.paths('kao-static-v1')).toEqual(['/models/genesis-g80.lite.glb'])

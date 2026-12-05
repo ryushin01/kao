@@ -77,7 +77,9 @@ describe('computeFrame', () => {
   it('하루 중 문제가 생기고 동시에 2건을 넘지 않습니다', () => {
     let seen = 0
     for (let t = DAY; t < DAY + 6 * 3600_000; t += 60_000) {
-      const active = computeFrame({ now: t, actions: [] }).vehicles.flatMap((v) => v.issues).filter((i) => i.status !== 'resolved')
+      const active = computeFrame({ now: t, actions: [] })
+        .vehicles.flatMap((v) => v.issues)
+        .filter((i) => i.status !== 'resolved')
       expect(active.length).toBeLessThanOrEqual(2)
       seen += active.length
     }
@@ -141,7 +143,11 @@ describe('실차 신호', () => {
 
   it('차량이 속도 제한을 적용하면 제한을 보여 주고, 시뮬레이션 위치·문제 일정은 실차 명령의 영향을 받지 않습니다', () => {
     const applied: ActionRecord = {
-      id: 'c1', issueId, vehicleId: 'kao-0001', action: 'speed-limit', sentAt: now - 5000,
+      id: 'c1',
+      issueId,
+      vehicleId: 'kao-0001',
+      action: 'speed-limit',
+      sentAt: now - 5000,
       ack: { at: now - 3000, result: 'applied', message: null },
     }
     const live = computeFrame({ now, actions: [applied], readings: hot, liveIssues: [record], vehicleIds: ['kao-0001'] }).vehicles[0]!
