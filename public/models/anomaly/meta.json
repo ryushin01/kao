@@ -1,0 +1,11 @@
+{
+  "window": 32,
+  "lookaheadSeconds": 30,
+  "threshold": 0.5,
+  "evaluation": {
+    "normalWindows": 16753,
+    "falseAlarmRate": 0.0042,
+    "preWarnWindows": 35,
+    "preWarnCaughtRate": 0.8857
+  }
+}

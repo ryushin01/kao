@@ -274,3 +274,11 @@ CI 작업: `changes`(문서 `docs/`·`*.md`만 바뀌면 검사를 건너뜀) �
 `pnpm build` 뒤 `pnpm load:test`(`scripts/load-test.mjs`)가 DB 없이 운영 빌드를 빈 포트에 띄우고 데모 계정으로 API와 실시간 스트림에 동시에 요청합니다. CI와 운영 주소에는 쓰지 않습니다(운영 DB에 부하를 주지 않게). 옵션: `--concurrency=20 --requests=400 --streams=50 --seconds=15`.
 
 1.4.2에서 잰 값(Apple Silicon, 다른 작업으로 부하가 큰 상태, 동시 20·요청 400·스트림 50개 15초): 오류 0. `/api/showroom` 초당 1,919(p95 28ms), `/api/auth/session` 2,546(p95 37ms), `/api/fleet` 3,143(p95 12ms), 지표 이력 60분 1,630(p95 28ms). 스트림 50개 모두 연결, 스트림마다 초당 2.07개 이벤트(0.5초 간격, p95 517ms).
+
+## AI 이상 징후 모델
+
+탈것 화면의 'AI 이상 징후 예측'은 TensorFlow.js 분류 모델(`public/models/anomaly/`)을 씁니다.
+
+- 다시 만들기: `pnpm train:anomaly`(약 2분). Vite로 시뮬레이션(`server/utils/sim/engine.ts`)을 불러와 지난 3주의 정상 창과 경고 30초 전 창을 뽑아 학습하고, `model.json`·`weights.bin`·`meta.json`(창 크기·예측 시간·기준 확률·평가 결과)을 씁니다. 고정 난수라 같은 코드면 같은 결과가 나옵니다.
+- 전처리는 화면과 학습이 같은 코드(`src/pages/vehicle/lib/anomaly-window.ts`)를 씁니다. 바꾸면 모델을 다시 학습해 함께 커밋합니다.
+- 화면은 `tfjs-core`·`tfjs-layers`·`tfjs-backend-cpu`만 패널이 화면 가까이 올 때 받습니다(번들 예산 'AI 이상 징후 예측').
