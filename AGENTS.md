@@ -10,7 +10,7 @@
 
 ## 2. 기술 스택과 구조
 
-- Nuxt 4, Vue 3, TypeScript 6, Three.js(미니어처·GLSL 셰이더·3D 지도), Nitro(h3) API와 SSE, Neon(`@neondatabase/serverless`), Web Push(`web-push`, 서비스 워커), Cloudflare Workers 크론.
+- Nuxt 4, Vue 3, TypeScript 6, Three.js(미니어처·GLSL 셰이더·3D 지도), TensorFlow.js(탈것 화면 이상 징후 예측, 모델은 `pnpm train:anomaly`로 학습해 `public/models/anomaly`에 커밋), Nitro(h3) API와 SSE, Neon(`@neondatabase/serverless`), Web Push(`web-push`, 서비스 워커), Cloudflare Workers 크론.
 - `app/`은 Nuxt 라우트·진입점만 두고 `src/`를 다시 내보내기만 합니다. 서버는 `server/`(시뮬레이션·실차 연동 `server/utils/sim/`, 저장소 `server/utils/store/`, 스키마 `server/db/schema.sql`), 크론은 `workers/notify-cron`입니다.
 - Feature-Sliced Design v2.1. 층 순서(위가 아래를 가져옴): `src/app` → `src/pages` → `src/widgets` → `src/features` → `src/entities` → `src/shared`.
   - 슬라이스는 공개 API(`index.ts`)로만 가져옵니다. 별칭은 `@app`, `@pages`, `@widgets`, `@features`, `@entities`, `@shared`입니다.

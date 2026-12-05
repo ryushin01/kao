@@ -1,6 +1,6 @@
 // size-limit이 잴 파일 묶음을 운영 빌드(.output)에서 찾아 .cache/size-entries.json에 적습니다(pnpm check size가 먼저 부름).
 // - 첫 화면: 운영 빌드 서버를 띄워 소개 화면(/) HTML이 받는 스크립트·modulepreload·CSS
-// - 3D 지도(three.js)·ECharts·Rive: 빌드 조각 이름에 해시만 있어 내용으로 찾습니다
+// - 3D 지도(three.js)·ECharts·Rive·TensorFlow.js: 빌드 조각 이름에 해시만 있어 내용으로 찾습니다
 import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
@@ -57,6 +57,8 @@ const entries = {
   three: containing('WebGLRenderer'),
   echarts: containing('ECharts'),
   rive: containing('RiveFile'),
+  // TensorFlow.js(core·layers·cpu 백엔드)는 여러 조각으로 나뉘어 'tfjs' 표식이 있는 조각을 모두 잽니다.
+  tfjs: containing('tfjs'),
 }
 for (const [name, files] of Object.entries(entries)) if (files.length === 0) throw new Error(`${name} 묶음의 파일을 찾지 못했습니다.`)
 mkdirSync('.cache', { recursive: true })

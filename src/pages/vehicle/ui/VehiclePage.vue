@@ -9,6 +9,7 @@ import { formatNumber, formatPercent } from '@shared/lib'
 import { HudPanel, StatusBadge } from '@shared/ui'
 import { useSession, useSessionExpiry } from '@entities/session'
 import { CATEGORY_LABELS, MODEL_PROFILES, MetricReadout, useLiveFleet } from '@entities/vehicle'
+import AnomalyWatch from './AnomalyWatch.vue'
 import { RemoteActionPanel } from '@features/remote-action'
 import { ActionLog } from '@widgets/action-log'
 import { FleetTracker } from '@widgets/fleet-tracker'
@@ -104,6 +105,8 @@ const onSent = (response: RemoteActionResponse) => applyAction(response)
         </li>
       </ul>
     </section>
+
+    <AnomalyWatch :metrics="vehicle.metrics" />
 
     <MetricHistory :vehicle-id="vehicle.id" :metrics="vehicle.metrics" :live="vehicle.source === 'live'" />
 
