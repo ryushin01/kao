@@ -2,13 +2,13 @@
 
 Cloudflare Worker `kao-ryushin01` 하나에 화면(Nuxt SSR)과 `/api`를 함께 올립니다. 2026-12-06 Vercel 팀이 무료 사용량을 넘겨 일시 중지되어(2027-01-05까지 402) Workers 무료 요금제로 옮겼습니다. 공개 데모는 DB 없이 메모리 저장소로 돌고, Neon(Postgres)은 `DATABASE_URL`을 넣을 때만 씁니다.
 
-| 항목             | 값                                                                                                                                                                                                              |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 운영 주소        | https://kao-ryushin01.ryushin01.workers.dev                                                                                                                                                                     |
-| 빌드             | `pnpm build:cf` = `NITRO_PRESET=cloudflare_module nuxt build`(Nitro가 `.output/server/wrangler.json`과 정적 자산 `.output/public`, 보안 헤더 `_headers`를 만듦). 다른 빌드(`pnpm build`, E2E)는 Node 서버       |
-| 배포             | `pnpm deploy:cf` = 빌드 뒤 `npx wrangler@4.161.0 deploy --config .output/server/wrangler.json`. 이 Mac에서 `wrangler login`(OAuth)으로 합니다. CI 워크플로는 없습니다(저장소 시크릿 토큰에 Workers 권한이 없음) |
-| 병합과 배포      | 병합해도 자동 배포되지 않습니다. 병합 커밋을 받아 `pnpm deploy:cf`를 직접 실행합니다                                                                                                                            |
-| 관제 스트림(SSE) | 50초마다 닫고 브라우저(EventSource)가 1초 뒤 다시 연결합니다. 스트림은 gzip(약 0.6 KB/초)이고, 1분 넘게 숨긴 탭은 스트림을 닫습니다([개발 가이드](development.md#실시간-스트림))                                |
+| 항목             | 값                                                                                                                                                                                                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 운영 주소        | https://kao-ryushin01.ryushin01.workers.dev                                                                                                                                                                                                                                                     |
+| 빌드             | `pnpm build:cf` = `NITRO_PRESET=cloudflare_module nuxt build`(Nitro가 `.output/server/wrangler.json`과 정적 자산 `.output/public`, 보안 헤더 `_headers`를 만듦). 다른 빌드(`pnpm build`, E2E)는 Node 서버                                                                                       |
+| 배포             | `pnpm deploy:cf` = 빌드 뒤 `npx wrangler@4.161.0 deploy --config .output/server/wrangler.json`. `main` 병합 때 `.github/workflows/deploy.yml`이 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`로 돌림(없으면 건너뜀). 이 Mac에서는 `wrangler login`(OAuth)으로 |
+| 병합과 배포      | 병합하면 Deploy 워크플로가 배포합니다(`gh run list -w deploy.yml`). 다시 올리려면 Deploy를 수동 실행하거나 `pnpm deploy:cf`                                                                                                                                                                     |
+| 관제 스트림(SSE) | 50초마다 닫고 브라우저(EventSource)가 1초 뒤 다시 연결합니다. 스트림은 gzip(약 0.6 KB/초)이고, 1분 넘게 숨긴 탭은 스트림을 닫습니다([개발 가이드](development.md#실시간-스트림))                                                                                                                |
 
 ## Workers 무료 요금제 한도
 
@@ -52,7 +52,7 @@ Vercel 팀의 일시 중지가 풀리면(2027-01-05) 서버 코드는 그대로�
 | `CRON_SECRET`                           | 운영          | `/api/cron/notify` 인증. Cloudflare 워커 비밀·GitHub 저장소 비밀에도 같은 값(바꿀 때 세 곳을 함께)                                                             |
 | `INGEST_TOKEN`                          | 선택          | 실차 수신 API의 공용 토큰(모든 탈것, 데모 장치·시험용). 실제 장치는 `pnpm device add`로 만든 장치 토큰(`devices` 테이블)을 씁니다([실차 연결](integration.md)) |
 
-공개 데모 Worker에는 아래 비밀값을 하나도 넣지 않았습니다(`SESSION_SECRET`이 없으면 기본 개발용 키로 서명하고 데모 계정만 열림). 넣으려면 `npx wrangler@4.161.0 secret put <이름> --config .output/server/wrangler.json`(표준 입력)으로 넣습니다. 다시 배포할 때 `wrangler.json`의 `vars`는 코드(`nuxt.config.ts`)가 정하는 값으로 덮이지만 비밀은 남습니다.
+공개 데모 Worker에는 `CRON_SECRET`(2026-12-06, 크론 인증용) 말고는 아래 비밀값을 넣지 않았습니다(`SESSION_SECRET`이 없으면 기본 개발용 키로 서명하고 데모 계정만 열림). 넣으려면 `npx wrangler@4.161.0 secret put <이름> --config .output/server/wrangler.json`(표준 입력)으로 넣습니다. 다시 배포할 때 `wrangler.json`의 `vars`는 코드(`nuxt.config.ts`)가 정하는 값으로 덮이지만 비밀은 남습니다.
 
 ## 위험 알림(웹 푸시)
 

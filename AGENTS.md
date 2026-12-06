@@ -86,7 +86,7 @@ pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 
 
 ## 7. 배포·릴리스
 
-- 2026-12-06 Vercel 팀 일시 중지로 Cloudflare Workers(무료)의 Worker `kao-ryushin01` 하나에 화면(Nuxt SSR)과 `/api`를 올립니다. 배포는 이 Mac에서 `pnpm deploy:cf`(`NITRO_PRESET=cloudflare_module nuxt build` 뒤 `wrangler deploy`)로 하고, CI 워크플로는 없습니다(저장소 시크릿 토큰에 Workers 권한이 없음).
+- 2026-12-06 Vercel 팀 일시 중지로 Cloudflare Workers(무료)의 Worker `kao-ryushin01` 하나에 화면(Nuxt SSR)과 `/api`를 올립니다. `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`(`NITRO_PRESET=cloudflare_module nuxt build` 뒤 `wrangler deploy`)로 올립니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(wrangler OAuth).
 - Workers 무료 한도(요청당 CPU 10ms)가 있어 `/`는 빌드 때 미리 그립니다. 공개 데모는 `DATABASE_URL`·비밀값 없이 메모리 저장소로 돌고, 세션은 서명한 데모 세션 쿠키입니다([배포](docs/deploy.md)). 운영 DB를 쓸 때의 스키마 적용은 `pnpm db:migrate`입니다.
 - 5분 위험 알림은 Cloudflare Workers 크론(`workers/notify-cron`)이 부르고, `.github/workflows/notify.yml`은 손으로 한 번 부를 때만 씁니다.
 - 릴리스: 병합 뒤 `vX.Y.Z` 태그와 같은 이름의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 `CHANGELOG.md`의 해당 절)를 만듭니다.
