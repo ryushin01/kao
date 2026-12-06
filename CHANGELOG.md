@@ -1,5 +1,7 @@
 # 버전 기록
 
+## 1.5.3 — 2026-12-06
+
 ## 1.5.2 — 2026-12-06
 
 - 배포 자동화: `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`로 Worker `kao-ryushin01`에 올림. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜀. 이 Mac에서 올리는 방법도 그대로 둠
