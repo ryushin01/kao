@@ -133,7 +133,7 @@ onBeforeUnmount(stopPlayer)
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--color-crimson-text);
+  background: #8b0000;
   transform-origin: left center;
   transition: transform 200ms linear;
   animation: route-loader-pulse 1.2s ease-in-out infinite alternate;
