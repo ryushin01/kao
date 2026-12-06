@@ -1,5 +1,10 @@
 # 버전 기록
 
+## 1.5.2 — 2026-12-06
+
+- 배포 자동화: `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`로 Worker `kao-ryushin01`에 올림. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜀. 이 Mac에서 올리는 방법도 그대로 둠
+- 5분 알림 크론을 새 주소로 다시 배포하고, 공개 데모 Worker에 크론 인증용 `CRON_SECRET`(GitHub·크론 워커와 같은 값)을 넣음. 이제 크론 호출이 401 대신 200으로 답함(`VAPID_*`가 없어 푸시는 보내지 않음). 배포·보안·운영 문서를 맞춤
+
 ## 1.5.1 — 2026-12-06
 
 Vercel 팀이 무료 사용량(Fluid Active CPU)을 넘겨 일시 중지되어(2027-01-05까지 모든 주소가 402), 운영을 Cloudflare Workers(무료 요금제)로 옮겼습니다. 화면 기능은 그대로입니다.
