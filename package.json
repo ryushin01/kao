@@ -1,6 +1,6 @@
 {
   "name": "kao",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "private": true,
   "type": "module",
   "description": "KAO(Kinetic Aero One) — 회원 탈것의 주행을 실시간으로 지켜보고 문제를 원격으로 조치하는 서비스",
@@ -40,7 +40,7 @@
     "train:anomaly": "node scripts/train-anomaly.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/kode-mono": "5.3.0",
+    "@fontsource/rajdhani": "5.3.0",
     "@neondatabase/serverless": "^1.2.0",
     "@rive-app/canvas": "2.55.1",
     "@tensorflow/tfjs-backend-cpu": "^4.22.0",

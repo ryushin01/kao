@@ -11,7 +11,7 @@
 | 바탕     | `--color-surface`, `--color-surface-raised`                  | `#070505`, `#0e0909`                                                                    |
 | 선       | `--color-line`, `--color-line-strong`                        | 흰색 14%, 30%                                                                           |
 | 상태     | `--color-nominal`, `--color-warning`, `--color-critical`     | `#9fe0b8`, `#f5b544`, `#ff5c4d`(정상·경고·위험은 색만이 아니라 글자로도 알림)           |
-| 글꼴     | `--font-sans`, `--font-title`, `--font-mono`                 | 본문 Kode Mono Variable·KaoSans, 제목 Orbit, 모노는 시스템 모노                         |
+| 글꼴     | `--font-sans`, `--font-title`, `--font-mono`                 | 본문 Rajdhani·KaoSans, 제목 Orbit, 모노는 시스템 모노                                   |
 | 간격     | `--space-1` ~ `--space-24`                                   | 0.25rem ~ 6rem                                                                          |
 | 레이아웃 | `--gutter`, `--content-max`, `--header-height`               | `clamp(1rem, 4vw, 3rem)`, `88rem`, `4rem`                                               |
 | 모션     | `--ease-out`                                                 | `cubic-bezier(0.16, 1, 0.3, 1)`                                                         |

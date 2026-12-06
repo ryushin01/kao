@@ -172,14 +172,14 @@ test.describe('저장소 안의 파일', () => {
     expect((await response.body()).byteLength).toBeGreaterThan(100_000)
   })
 
-  test('글꼴(Kode Mono·KaoSans·Orbit)을 사이트 안에서 받아 씁니다', async ({ page }) => {
+  test('글꼴(Rajdhani·KaoSans·Orbit)을 사이트 안에서 받아 씁니다', async ({ page }) => {
     const network = watchNetwork(page)
     await page.goto('/')
     const families = await page.evaluate(async () => {
       await document.fonts.ready
       return [...new Set([...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replaceAll('"', '')))]
     })
-    expect(families).toEqual(expect.arrayContaining(['Kode Mono Variable', 'KaoSans', 'Orbit']))
+    expect(families).toEqual(expect.arrayContaining(['Rajdhani', 'KaoSans', 'Orbit']))
     network.expectClean()
   })
 

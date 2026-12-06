@@ -177,7 +177,7 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/kode-mono':
+      '@fontsource/rajdhani':
         specifier: 5.3.0
         version: 5.3.0
       '@neondatabase/serverless':
@@ -851,8 +851,8 @@ packages:
   '@feature-sliced/steiger-plugin@0.8.2':
     resolution: {integrity: sha512-Gmc6b2GhjAT+Y+cQfHaCT+R1PnSuoOFcS6qsYtCnY8WjVH1FyT18FWJnhUjMyw4jN1Oqg0jSj5xeDDLs2InWoA==}
 
-  '@fontsource-variable/kode-mono@5.3.0':
-    resolution: {integrity: sha512-U5nNDAkv9c5jgMnom649alsS3CxlSsPM5SKSfpnWuUNDV65keYVCIZWnxf9/mFJZg6SWussoHQ6D4t//l9grQw==}
+  '@fontsource/rajdhani@5.3.0':
+    resolution: {integrity: sha512-oBJgSIibWJvVBKseme1JczqPLoDHN97LHti4uh0LjfcJqQoVmnQQlRKIpEjTJV559rmVQ6qbVZZwKwk2wkBTtw==}
 
   '@formatjs/ecma402-abstract@2.3.6':
     resolution: {integrity: sha512-HJnTFeRM2kVFVr5gr5kH1XP6K0JcJtE7Lzvtr3FS/so5f1kpsqqqxy5JF+FRaO6H2qmcMfAUIox7AJteieRtVw==}
@@ -7099,7 +7099,7 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@fontsource-variable/kode-mono@5.3.0': {}
+  '@fontsource/rajdhani@5.3.0': {}
 
   '@formatjs/ecma402-abstract@2.3.6':
     dependencies:

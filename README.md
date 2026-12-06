@@ -1,13 +1,13 @@
 # KAO — Kinetic Aero One
 
 [![CI](https://github.com/ryushin01/kao/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/kao/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.4-8B0000)
+![version](https://img.shields.io/badge/version-1.5.5-8B0000)
 
 회원의 자동차·모터사이클·자전거가 달리는 동안 상태를 실시간으로 지켜보고, 문제가 생기면 원격으로 조치하는 관제 서비스입니다. 등록된 탈것은 실제 모양을 본뜬 3D 미니어처로 서울 도심 지도의 실제 도로 위를 달립니다.
 
 **[데모 바로 보기](https://kao-ryushin01.ryushin01.workers.dev/)** · 로그인 화면에서 데모 계정 버튼(관제 요원, 회원 01~07)을 누르면 됩니다. 비밀번호는 모두 `kao-demo-2026`입니다.
 
-> **프로젝트 상태:** 1.5.4. 런칭을 가정해 보안·실시간 안정성·성능·웹 앱·오프라인을 다듬은 포트폴리오 프로젝트입니다. 실제 차량 대신 서버의 주행 시뮬레이션이 데이터를 만들고, 실제 차량은 [실차 연결 API](docs/integration.md)로 붙일 수 있습니다(데모 장치 스크립트로 시험). 회원·등록번호·주행 기록은 모두 가상 데이터입니다.
+> **프로젝트 상태:** 1.5.5. 런칭을 가정해 보안·실시간 안정성·성능·웹 앱·오프라인을 다듬은 포트폴리오 프로젝트입니다. 실제 차량 대신 서버의 주행 시뮬레이션이 데이터를 만들고, 실제 차량은 [실차 연결 API](docs/integration.md)로 붙일 수 있습니다(데모 장치 스크립트로 시험). 회원·등록번호·주행 기록은 모두 가상 데이터입니다.
 
 ## 목차
 
@@ -109,11 +109,11 @@ tests/e2e/  Playwright E2E
 
 ## 웹 폰트
 
-| 글꼴                                       | 쓰는 곳               | 굵기         | 저작자      | 라이선스                                   | 원본                                                                                                                          |
-| ------------------------------------------ | --------------------- | ------------ | ----------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Kode Mono                                  | 영문·숫자 (제목·본문) | 400~700 가변 | Isa Ozler   | SIL OFL 1.1                                | [Google Fonts](https://fonts.google.com/specimen/Kode+Mono) · [Fontsource](https://fontsource.org/fonts/kode-mono)            |
-| 스포카 한 산스 네오 (줄인 판 이름 KaoSans) | 한글 본문             | 400·500·700  | Spoqa       | SIL OFL 1.1 (예약 이름 Spoqa Han Sans Neo) | [GitHub spoqa/spoqa-han-sans](https://github.com/spoqa/spoqa-han-sans)                                                        |
-| 오빗 (Orbit)                               | 한글 제목 (h1·h2)     | 400          | 조수운·JAMO | SIL OFL 1.1                                | [Google Fonts](https://fonts.google.com/specimen/Orbit) · [google/fonts](https://github.com/google/fonts/tree/main/ofl/orbit) |
+| 글꼴                                       | 쓰는 곳               | 굵기                   | 저작자              | 라이선스                                   | 원본                                                                                                                          |
+| ------------------------------------------ | --------------------- | ---------------------- | ------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Rajdhani                                   | 영문·숫자 (제목·본문) | 400·500·600·700 (라틴) | Indian Type Foundry | SIL OFL 1.1                                | [Google Fonts](https://fonts.google.com/specimen/Rajdhani) · [Fontsource](https://fontsource.org/fonts/rajdhani)              |
+| 스포카 한 산스 네오 (줄인 판 이름 KaoSans) | 한글 본문             | 400·500·700            | Spoqa               | SIL OFL 1.1 (예약 이름 Spoqa Han Sans Neo) | [GitHub spoqa/spoqa-han-sans](https://github.com/spoqa/spoqa-han-sans)                                                        |
+| 오빗 (Orbit)                               | 한글 제목 (h1·h2)     | 400                    | 조수운·JAMO         | SIL OFL 1.1                                | [Google Fonts](https://fonts.google.com/specimen/Orbit) · [google/fonts](https://github.com/google/fonts/tree/main/ofl/orbit) |
 
 모두 같은 사이트에서 제공합니다(외부 글꼴 CDN 없음). 한글 두 글꼴은 화면에 쓰는 글자만 담은 파일을 먼저 받고, 나머지 글자 조각(`public/fonts`)은 페이지를 다 받은 뒤 붙입니다(`pnpm fonts`로 만듦, 원본과 라이선스 전문은 `scripts/fonts/`. 이름 바꾸기에 Python `fontTools`가 필요: `pip install fonttools brotli`). 스포카 한 산스 네오는 OFL 예약 이름이 있어 줄인 파일의 이름을 KaoSans로 바꿨습니다. 오빗에는 h1·h2 제목에 쓰는 글자만 미리 담고(`scripts/fonts/titles.mjs`), 자주 쓰는 한글 2,780자만 들어 있어 그 밖의 드문 글자는 KaoSans로 보입니다.
 
