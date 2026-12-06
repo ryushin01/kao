@@ -24,8 +24,8 @@ export interface Rgb {
   b: number
 }
 
-/** KAO 테마 색(src/app/styles/tokens.css): 글자용 진홍 #ff5c4d, 깊은 진홍 #3a0000 */
-export const KAO_PRIMARY: Rgb = { r: 0xff, g: 0x5c, b: 0x4d }
+/** 로딩 계기판 색: 가속 표시 등 주색 #8b0000(다크 레드), 보조색 깊은 진홍 #3a0000 */
+export const KAO_PRIMARY: Rgb = { r: 0x8b, g: 0x00, b: 0x00 }
 export const KAO_SECONDARY: Rgb = { r: 0x3a, g: 0x00, b: 0x00 }
 
 export type DrivingMode = 'Default' | 'Eco' | 'Sport' | 'Autonomous'
