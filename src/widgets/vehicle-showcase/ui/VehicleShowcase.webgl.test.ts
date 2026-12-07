@@ -8,9 +8,9 @@ const near = vi.hoisted(() => {
   return state
 })
 const webgl = vi.hoisted(() => ({ check: vi.fn(() => false) }))
-vi.mock('@shared/lib', async (original) => ({
-  ...(await original<typeof import('@shared/lib')>()),
-  isWebGLAvailable: webgl.check,
+vi.mock('@shared/lib/canvas/webgl', () => ({ isWebGLAvailable: webgl.check }))
+vi.mock('@shared/lib/scheduling', async (original) => ({
+  ...(await original<typeof import('@shared/lib/scheduling')>()),
   whenNearViewport: (_element: Element, callback: () => void) => {
     near.callback = callback
     return () => {}

@@ -1,40 +1,30 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
 import type { FleetFrame } from '@shared/api'
 import { HEALTH_LABELS } from '@shared/api'
 import { findRoute } from '@shared/config'
-import { formatNumber, formatPercent, isWebGLAvailable, useMotion, whenNearViewport } from '@shared/lib'
+import { formatNumber, formatPercent, useLazyScene, useMotion } from '@shared/lib'
 import { HudButton, HudPanel, StatusBadge } from '@shared/ui'
 import { MODEL_PROFILES } from '@entities/vehicle'
 import { MAP_PLACES } from '../config/places'
 import { describeLocation } from '../lib/describe-location'
 import { layoutLabels } from '../lib/label-layout'
-import type { TrackerScene } from '../lib/tracker-scene'
 
-const props = withDefaults(defineProps<{ frame: FleetFrame; initialFollow?: string; title?: string }>(), {
-  initialFollow: 'all',
-  title: '미니어처 관제 지도',
-})
+const { frame, initialFollow = 'all', title = '미니어처 관제 지도' } = defineProps<{ frame: FleetFrame; initialFollow?: string; title?: string }>()
 
 const id = useId()
-const canvas = ref<HTMLCanvasElement | null>(null)
+const canvas = useTemplateRef('canvas')
 const labels = ref<Record<string, HTMLElement | null>>({})
-const supported = ref(true)
-/** 3D 지도 조각을 받지 못함(배포 뒤 열려 있던 화면은 이전 배포의 조각이 없어 못 받음) */
-const stale = ref(false)
-/** 지도를 그리는지: WebGL을 쓸 수 있고 조각을 받았을 때 */
-const drawable = computed(() => supported.value && !stale.value)
-const follow = ref<string>(props.initialFollow)
-const scene = shallowRef<TrackerScene | null>(null)
+const follow = ref<string>(initialFollow)
 const { paused } = useMotion()
 
-const vehicles = computed(() => props.frame.vehicles)
+const vehicles = computed(() => frame.vehicles)
 const gpsCount = computed(() => vehicles.value.filter((vehicle) => vehicle.gps !== null).length)
 const description = computed(
   () =>
     `서울 도심 관제 지도. 광화문·남산·한강·여의도의 실제 도로와 높은 건물 사이를 ${vehicles.value.length}대의 미니어처가 각자의 경로로 달리고 있습니다. ` +
     (gpsCount.value > 0 ? `실차 GPS로 위치를 받는 ${gpsCount.value}대는 실제 위치에, 나머지는 ` : '') +
-    `움직임이 보이도록 실제보다 ${props.frame.timeScale}배 빠르게 움직이며, 실제 위치와 상태는 지도 아래 표에 있습니다.`,
+    `움직임이 보이도록 실제보다 ${frame.timeScale}배 빠르게 움직이며, 실제 위치와 상태는 지도 아래 표에 있습니다.`,
 )
 /** 실차 GPS가 경로 밖이면 바퀴 수·진행률은 시뮬레이션 값이라 표에 내지 않고, 실제 위치를 지명 기준으로 알립니다. */
 const offRoute = (vehicle: FleetFrame['vehicles'][number]) => vehicle.gps !== null && !vehicle.gps.onRoute
@@ -49,7 +39,7 @@ const labelKeys = new WeakMap<Element, string>()
 let sizeObserver: ResizeObserver | null = null
 
 const setLabel = (key: string) => (el: unknown) => {
-  const element = el as HTMLElement | null
+  const element = el instanceof HTMLElement ? el : null
   const previous = labels.value[key]
   if (previous === element) return
   if (previous) sizeObserver?.unobserve(previous)
@@ -58,9 +48,9 @@ const setLabel = (key: string) => (el: unknown) => {
   if (!element) return
   sizeObserver ??= new ResizeObserver((entries) => {
     for (const entry of entries) {
-      const target = entry.target as HTMLElement
-      const id = labelKeys.get(target)
-      if (id) labelSizes.set(id, { width: target.offsetWidth, height: target.offsetHeight })
+      const target = entry.target
+      const key = labelKeys.get(target)
+      if (key && target instanceof HTMLElement) labelSizes.set(key, { width: target.offsetWidth, height: target.offsetHeight })
     }
   })
   labelKeys.set(element, key)
@@ -77,68 +67,46 @@ const labelSize = (key: string) => {
   return size
 }
 
-let unmounted = false
-let stopWatching = () => {}
-
-// three.js 장면은 브라우저에서, 지도가 화면 가까이 왔을 때 만듭니다(탈것 상세처럼 아래쪽에 있을 때 첫 로딩을 가볍게).
-async function start() {
-  let createTrackerScene: typeof import('../lib/tracker-scene').createTrackerScene
-  try {
-    ;({ createTrackerScene } = await import('../lib/tracker-scene'))
-  } catch {
-    // Vercel 무료 요금제는 이전 배포의 조각을 남기지 않아, 배포 전에 연 화면은 새로 고쳐야 지도를 받습니다.
-    stale.value = true
-    return
-  }
-  if (unmounted || !canvas.value) return
-  scene.value = createTrackerScene({
-    canvas: canvas.value,
-    frame: props.frame,
-    playing: !paused.value,
-    onProject(points, view) {
-      // 탈것 이름표는 미니어처 위에 두고 서로 겹치면 위나 옆으로 비켜 세워 선으로 잇고, 지명은 이름표와 겹치면 숨깁니다.
-      for (const placement of layoutLabels(points, labelSize, follow.value === 'all' ? null : follow.value, view)) {
-        const label = labels.value[placement.id]
-        if (!label) continue
-        label.style.transform = `translate(${placement.left.toFixed(1)}px, ${placement.top.toFixed(1)}px)`
-        label.style.opacity = placement.shown ? '1' : '0'
-        if (placement.id.startsWith('place:')) continue
-        const { dx, dy } = placement.leader
-        label.style.setProperty('--leader-length', `${Math.hypot(dx, dy).toFixed(1)}px`)
-        label.style.setProperty('--leader-angle', `${((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1)}deg`)
-      }
-    },
-    onPick(vehicleId) {
-      follow.value = vehicleId
-    },
-  })
-  if (follow.value !== 'all') scene.value.setFollow(follow.value)
-}
+const { scene, drawable, stale } = useLazyScene(
+  canvas,
+  () => import('../lib/tracker-scene'),
+  ({ createTrackerScene }, element) => {
+    const created = createTrackerScene({
+      canvas: element,
+      frame,
+      playing: !paused.value,
+      onProject(points, view) {
+        // 탈것 이름표는 미니어처 위에 두고 서로 겹치면 위나 옆으로 비켜 세워 선으로 잇고, 지명은 이름표와 겹치면 숨깁니다.
+        for (const placement of layoutLabels(points, labelSize, follow.value === 'all' ? null : follow.value, view)) {
+          const label = labels.value[placement.id]
+          if (!label) continue
+          label.style.transform = `translate(${placement.left.toFixed(1)}px, ${placement.top.toFixed(1)}px)`
+          label.style.opacity = placement.shown ? '1' : '0'
+          if (placement.id.startsWith('place:')) continue
+          const { dx, dy } = placement.leader
+          label.style.setProperty('--leader-length', `${Math.hypot(dx, dy).toFixed(1)}px`)
+          label.style.setProperty('--leader-angle', `${((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1)}deg`)
+        }
+      },
+      onPick(vehicleId) {
+        follow.value = vehicleId
+      },
+    })
+    if (follow.value !== 'all') created.setFollow(follow.value)
+    return created
+  },
+)
 
 const reload = () => window.location.reload()
 
-onMounted(() => {
-  if (!canvas.value || !isWebGLAvailable()) {
-    supported.value = false
-    return
-  }
-  stopWatching = whenNearViewport(canvas.value, () => void start())
-})
-
 watch(
-  () => props.frame,
-  (frame) => scene.value?.setFrame(frame),
+  () => frame,
+  (next) => scene.value?.setFrame(next),
 )
 watch(follow, (value) => scene.value?.setFollow(value === 'all' ? null : value))
 watch(paused, (value) => scene.value?.setPlaying(!value))
 
-onBeforeUnmount(() => {
-  unmounted = true
-  sizeObserver?.disconnect()
-  stopWatching()
-  scene.value?.dispose()
-  scene.value = null
-})
+onBeforeUnmount(() => sizeObserver?.disconnect())
 </script>
 
 <template>

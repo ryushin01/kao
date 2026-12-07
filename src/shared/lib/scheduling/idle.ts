@@ -14,9 +14,10 @@ export function whenIdleAfterFirstUse(task: () => void, fallback = FIRST_USE_FAL
   let timer: ReturnType<typeof setTimeout> | undefined
   let idle: number | undefined
   let started = false
+  const listeners = new AbortController()
   const stopListening = () => {
     clearTimeout(timer)
-    for (const type of INTERACTION_EVENTS) window.removeEventListener(type, run)
+    listeners.abort()
   }
   function run() {
     if (started) return
@@ -27,13 +28,12 @@ export function whenIdleAfterFirstUse(task: () => void, fallback = FIRST_USE_FAL
   }
   const schedule = () => {
     timer = setTimeout(run, fallback)
-    for (const type of INTERACTION_EVENTS) window.addEventListener(type, run, { once: true, passive: true })
+    for (const type of INTERACTION_EVENTS) window.addEventListener(type, run, { once: true, passive: true, signal: listeners.signal })
   }
   if (document.readyState === 'complete') schedule()
-  else window.addEventListener('load', schedule, { once: true })
+  else window.addEventListener('load', schedule, { once: true, signal: listeners.signal })
   return () => {
     stopListening()
-    window.removeEventListener('load', schedule)
     if (idle !== undefined && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idle)
   }
 }

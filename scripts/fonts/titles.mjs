@@ -14,7 +14,7 @@ const strings = (code) => [...code.matchAll(/'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.
 
 /**
  * <script>에서 이 이름들에 넣는 값의 문자열을 모읍니다. 값이 여러 줄에 걸쳐 있어도 끝까지 읽습니다.
- * 변수 선언(const heading = computed(() => …))과 객체 속성(withDefaults의 기본값 title: '…')을 봅니다.
+ * 변수 선언(const heading = computed(() => …)), 객체 속성(withDefaults의 기본값 title: '…'), props 구조 분해의 기본값을 봅니다.
  */
 function assignedStrings(script, names) {
   const out = []
@@ -26,6 +26,8 @@ function assignedStrings(script, names) {
   const visit = (node) => {
     if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && names.has(node.name.text) && node.initializer) collect(node.initializer)
     else if (ts.isPropertyAssignment(node) && names.has(node.name.getText(source))) collect(node.initializer)
+    // props 구조 분해의 기본값(const { title = '…' } = defineProps())
+    else if (ts.isBindingElement(node) && ts.isIdentifier(node.name) && names.has(node.name.text) && node.initializer) collect(node.initializer)
     ts.forEachChild(node, visit)
   }
   visit(source)

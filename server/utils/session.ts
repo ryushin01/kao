@@ -16,7 +16,10 @@ const FALLBACK_PREFIX = 'fallback~'
 function secret() {
   const value = process.env.SESSION_SECRET
   if (value) return value
-  if (process.env.VERCEL_ENV === 'production') throw new Error('SESSION_SECRET이 설정되지 않았습니다.')
+  // 실제 데이터를 다루는 운영(Vercel 운영 환경, DB를 붙인 Cloudflare Worker)에서는 누구나 아는 개발용 키로 서명하지 않습니다.
+  if (process.env.VERCEL_ENV === 'production' || (process.env.CLOUDFLARE === '1' && process.env.DATABASE_URL)) {
+    throw new Error('SESSION_SECRET이 설정되지 않았습니다.')
+  }
   return 'kao-local-development-secret'
 }
 
@@ -69,23 +72,24 @@ function fallbackSessionUser(token: string, now: number): SessionUser | null {
 }
 
 /**
- * 로그인 세션을 엽니다. 운영 DB가 끊겨 데모 시뮬레이션으로 대신하는 중이면(storeDegraded) 저장소 대신 서명한 데모 세션을 줍니다.
- * DB에 세션을 넣다가 끊긴 경우도 같습니다(메모리에 넣은 세션은 다른 인스턴스가 모름).
- */
-/**
  * DB 없이 도는 Cloudflare Workers 공개 데모인지. 요청마다 다른 Worker 인스턴스가 받아 메모리 저장소가 서로 달라,
  * 저장소에 넣은 세션을 다른 인스턴스가 모릅니다. 그래서 DB가 끊겼을 때와 같은 서명한 데모 세션을 씁니다.
  */
 const statelessDemo = () => process.env.CLOUDFLARE === '1' && !process.env.DATABASE_URL
 
+/**
+ * 로그인 세션을 엽니다. 운영 DB가 끊겨 데모 시뮬레이션으로 대신하는 중이면(storeDegraded) 저장소 대신 서명한 데모 세션을 줍니다.
+ * DB에 세션을 넣다가 끊긴 경우도 같습니다(메모리에 넣은 세션은 다른 인스턴스가 모름).
+ */
 export async function startSession(event: H3Event, userId: string, now = Date.now()) {
+  let fallback = storeDegraded() || statelessDemo()
   let token = ''
-  const degraded = storeDegraded() || statelessDemo()
-  if (!degraded) {
+  if (!fallback) {
     token = randomBytes(32).toString('base64url')
     await useStore().createSession({ id: sessionId(token), userId, createdAt: now, expiresAt: now + MAX_AGE * 1000 })
+    // 넣는 사이 DB가 끊겨 대체 저장소(메모리)에 들어갔으면 다른 인스턴스가 모르는 세션이라 데모 세션으로 바꿉니다.
+    fallback = storeDegraded()
   }
-  const fallback = degraded
   if (fallback) token = fallbackSessionToken(userId, now + FALLBACK_MAX_AGE * 1000)
   setCookie(event, COOKIE, encodeSessionCookie(token), {
     httpOnly: true,

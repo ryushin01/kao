@@ -4,7 +4,7 @@ import type { HistoryResponse } from '@shared/api'
 import { metricFixture } from '@shared/testing'
 import MetricHistory from './MetricHistory.vue'
 
-const fetchHistory = vi.hoisted(() => vi.fn<(vehicleId: string, metric: string, minutes: number) => Promise<HistoryResponse>>())
+const fetchHistory = vi.hoisted(() => vi.fn<(vehicleId: string, metric: string, minutes: number, signal?: AbortSignal) => Promise<HistoryResponse>>())
 vi.mock('@shared/api', async (original) => ({ ...(await original<typeof import('@shared/api')>()), fetchHistory }))
 
 const to = Date.UTC(2026, 10, 14, 4, 30, 0)
@@ -24,7 +24,7 @@ describe('MetricHistory', () => {
     fetchHistory.mockResolvedValue(history(3))
     const wrapper = mount(MetricHistory, { props: { vehicleId: 'kao-0001', metrics: [metricFixture] } })
     await flushPromises()
-    expect(fetchHistory).toHaveBeenCalledWith('kao-0001', 'coolant', 10)
+    expect(fetchHistory).toHaveBeenCalledWith('kao-0001', 'coolant', 10, expect.any(AbortSignal))
     expect(wrapper.text()).toContain('그래프 4점 가운데 3점이 실차 측정값이고, 나머지는 시뮬레이션입니다.')
     wrapper.unmount()
   })

@@ -2,7 +2,7 @@ import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import type { Ref } from 'vue'
 import { FLEET_STREAM_URL, FLEET_URL } from '@shared/api'
 import type { FleetFrame, RemoteActionResponse } from '@shared/api'
-import { recallLastFrame, rememberLastFrame } from '@shared/lib'
+import { recallLastFrame, rememberLastFrame, useEventListener } from '@shared/lib'
 
 export type StreamStatus = 'connecting' | 'live' | 'reconnecting'
 
@@ -164,12 +164,15 @@ export function useLiveFleet(initial: Ref<FleetFrame | null | undefined>, { onUn
     void recover()
   }
 
+  useEventListener(() => document, 'visibilitychange', onVisibility)
+  if (rememberAs) {
+    useEventListener(() => window, 'offline', remember)
+    useEventListener(() => window, 'pagehide', remember)
+  }
+
   onMounted(() => {
-    document.addEventListener('visibilitychange', onVisibility)
     connect()
     if (!rememberAs) return
-    window.addEventListener('offline', remember)
-    window.addEventListener('pagehide', remember)
     const userId = rememberAs()
     if (userId) {
       void recallLastFrame<FleetFrame>(userId)
@@ -182,13 +185,10 @@ export function useLiveFleet(initial: Ref<FleetFrame | null | undefined>, { onUn
 
   onBeforeUnmount(() => {
     stopped = true
-    document.removeEventListener('visibilitychange', onVisibility)
     clearTimeout(retryTimer)
     clearTimeout(hiddenTimer)
     close()
     if (!rememberAs) return
-    window.removeEventListener('offline', remember)
-    window.removeEventListener('pagehide', remember)
     // 다른 화면으로 옮길 때 마지막 상태를 남깁니다(로그아웃이면 로그인한 사람이 없어 남기지 않음).
     remember()
   })

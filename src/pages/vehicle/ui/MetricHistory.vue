@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import { fetchHistory } from '@shared/api'
 import type { HistoryResponse, MetricReading } from '@shared/api'
-import { formatNumber } from '@shared/lib'
+import { formatNumber, useEventListener } from '@shared/lib'
 import { HudPanel, LineChart } from '@shared/ui'
 import type { ChartThreshold } from '@shared/ui'
 
@@ -41,32 +41,45 @@ const sourceNote = computed(() => {
   return `그래프 ${current.samples.length}점 가운데 ${current.liveSamples}점이 실차 측정값이고, 나머지는 시뮬레이션입니다.`
 })
 
-let latest = 0
+/** 지금 그림이 어느 지표·기간의 것인지 */
+let shownKey = ''
+let inflight: AbortController | null = null
 
 async function load() {
-  // 고른 지표·기간이 바뀌면 먼저 보낸 요청의 응답은 버립니다.
-  const request = ++latest
+  // 고른 지표·기간이 바뀌거나 다시 받으면 먼저 보낸 요청은 취소합니다(늦게 온 옛 응답이 새 그림을 덮지 않게).
+  inflight?.abort()
+  const request = new AbortController()
+  inflight = request
   const key = `${metricKey.value}:${minutes.value}`
   loading.value = true
   try {
-    const result = await fetchHistory(props.vehicleId, metricKey.value, minutes.value)
-    if (request !== latest) return
+    const result = await fetchHistory(props.vehicleId, metricKey.value, minutes.value, request.signal)
+    // 취소한 요청이 그래도 끝까지 왔으면(테스트의 가짜 요청 등) 버립니다.
+    if (request.signal.aborted) return
     history.value = result
+    shownKey = key
     error.value = ''
   } catch (cause) {
-    if (request !== latest) return
+    if (request.signal.aborted) return
     // 다른 지표의 그림이 남아 오해하지 않도록, 고른 것이 바뀐 뒤 실패하면 그림을 지웁니다.
-    if (history.value && `${history.value.metric.key}:${(history.value.to - history.value.from) / 60_000}` !== key) history.value = null
+    if (shownKey !== key) history.value = null
     error.value = cause instanceof Error ? cause.message : '기록을 불러오지 못했습니다.'
   } finally {
-    if (request === latest) loading.value = false
+    if (inflight === request) {
+      inflight = null
+      loading.value = false
+    }
   }
 }
 
-/** 화면이 보이지 않는 동안에는 다시 받지 않고, 다시 보이면 바로 받습니다. */
-const onVisibility = () => {
-  if (document.visibilityState === 'visible') void load()
-}
+// 화면이 보이지 않는 동안에는 다시 받지 않고, 다시 보이면 바로 받습니다.
+useEventListener(
+  () => document,
+  'visibilitychange',
+  () => {
+    if (document.visibilityState === 'visible') void load()
+  },
+)
 
 onMounted(() => {
   void load()
@@ -74,11 +87,10 @@ onMounted(() => {
   timer = setInterval(() => {
     if (document.visibilityState !== 'hidden') void load()
   }, 10_000)
-  document.addEventListener('visibilitychange', onVisibility)
 })
 onBeforeUnmount(() => {
   clearInterval(timer)
-  document.removeEventListener('visibilitychange', onVisibility)
+  inflight?.abort()
 })
 watch([metricKey, minutes], load)
 </script>

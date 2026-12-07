@@ -1,14 +1,17 @@
 <script setup lang="ts">
-withDefaults(
-  defineProps<{
-    variant?: 'primary' | 'ghost'
-    size?: 'md' | 'sm'
-    type?: 'button' | 'submit' | 'reset'
-    disabled?: boolean
-    pressed?: boolean | undefined
-  }>(),
-  { variant: 'ghost', size: 'md', type: 'button', disabled: false, pressed: undefined },
-)
+const {
+  variant = 'ghost',
+  size = 'md',
+  type = 'button',
+  disabled = false,
+  pressed = undefined,
+} = defineProps<{
+  variant?: 'primary' | 'ghost'
+  size?: 'md' | 'sm'
+  type?: 'button' | 'submit' | 'reset'
+  disabled?: boolean
+  pressed?: boolean | undefined
+}>()
 </script>
 
 <template>

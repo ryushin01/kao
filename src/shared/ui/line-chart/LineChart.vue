@@ -12,18 +12,23 @@ import type { ChartDirection, ChartSample, ChartTheme, ChartThreshold } from './
  * - 같은 값을 아래 표로도 보여 줍니다(관제 지도의 표 대체와 같은 방식). ECharts aria도 켭니다.
  * ECharts는 이 그래프를 마운트한 뒤에야 받습니다(서버 렌더링·첫 화면에 넣지 않음).
  */
-const props = withDefaults(
-  defineProps<{
-    samples: ChartSample[]
-    label: string
-    unit: string
-    precision?: number
-    thresholds?: ChartThreshold[]
-    direction?: ChartDirection
-    loading?: boolean
-  }>(),
-  { precision: 0, thresholds: () => [], direction: 'high', loading: false },
-)
+const {
+  samples,
+  label,
+  unit,
+  precision = 0,
+  thresholds = [],
+  direction = 'high',
+  loading = false,
+} = defineProps<{
+  samples: ChartSample[]
+  label: string
+  unit: string
+  precision?: number
+  thresholds?: ChartThreshold[]
+  direction?: ChartDirection
+  loading?: boolean
+}>()
 
 const LineChartCanvas = defineAsyncComponent(() => import('./LineChartCanvas.vue'))
 
@@ -56,27 +61,27 @@ onMounted(() => {
   mounted.value = true
 })
 
-const lastIndex = computed(() => props.samples.length - 1)
-const last = computed(() => props.samples[lastIndex.value])
-const format = (value: number) => `${formatNumber(value, props.precision)}${props.unit}`
-const statusText = (value: number) => STATUS_LABEL[statusOf(value, props.thresholds, props.direction)]
+const lastIndex = computed(() => samples.length - 1)
+const last = computed(() => samples[lastIndex.value])
+const format = (value: number) => `${formatNumber(value, precision)}${unit}`
+const statusText = (value: number) => STATUS_LABEL[statusOf(value, thresholds, direction)]
 
 const summary = computed(() => {
-  if (!props.samples.length || !last.value) return `${props.label} 기록이 아직 없습니다.`
-  const values = props.samples.map((sample) => sample.value)
-  const first = props.samples[0]
-  const limits = props.thresholds.length ? ` 기준선: ${props.thresholds.map((item) => `${item.label}${props.unit}`).join(', ')}.` : ''
-  return `${props.label} 그래프. ${first ? formatClock(first.at) : ''}부터 ${formatClock(last.value.at)}까지, 최저 ${format(Math.min(...values))}, 최고 ${format(Math.max(...values))}, 마지막 ${format(last.value.value)}.${limits}`
+  if (!samples.length || !last.value) return `${label} 기록이 아직 없습니다.`
+  const values = samples.map((sample) => sample.value)
+  const first = samples[0]
+  const limits = thresholds.length ? ` 기준선: ${thresholds.map((item) => `${item.label}${unit}`).join(', ')}.` : ''
+  return `${label} 그래프. ${first ? formatClock(first.at) : ''}부터 ${formatClock(last.value.at)}까지, 최저 ${format(Math.min(...values))}, 최고 ${format(Math.max(...values))}, 마지막 ${format(last.value.value)}.${limits}`
 })
 
 const option = computed(() =>
   buildChartOption({
-    samples: props.samples,
-    label: props.label,
-    unit: props.unit,
-    precision: props.precision,
-    thresholds: props.thresholds,
-    direction: props.direction,
+    samples,
+    label,
+    unit,
+    precision,
+    thresholds,
+    direction,
     summary: summary.value,
     theme: theme.value,
     animate: !paused.value,
@@ -84,7 +89,7 @@ const option = computed(() =>
 )
 
 function onKey(event: KeyboardEvent) {
-  if (!props.samples.length) return
+  if (!samples.length) return
   const step = { ArrowLeft: -1, ArrowRight: 1, PageDown: -10, PageUp: 10 }[event.key]
   let next: number | null = active.value ?? lastIndex.value
   if (step) next += step
@@ -94,7 +99,7 @@ function onKey(event: KeyboardEvent) {
   else return
   event.preventDefault()
   active.value = next === null ? null : Math.min(lastIndex.value, Math.max(0, next))
-  const sample = active.value === null ? null : props.samples[active.value]
+  const sample = active.value === null ? null : samples[active.value]
   keyboardText.value = sample ? `${formatClock(sample.at)} ${format(sample.value)} ${statusText(sample.value)}` : ''
 }
 

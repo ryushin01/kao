@@ -93,6 +93,40 @@ async function* walk(dir) {
   }
 }
 
+/** 코드에서 화면에 나올 수 있는 글자(문자열·템플릿·JSX 글자). 파서가 없으면 원문 전체 */
+function codeText(file, text) {
+  if (!AST) return [text]
+  const out = []
+  const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, kind)
+  const visit = (node) => {
+    if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node))
+      out.push(node.text)
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return out
+}
+
+/**
+ * Vue 단일 파일 컴포넌트에서 화면에 나올 수 있는 글자. <script>는 코드처럼 문자열만, <style>은 주석을 뺀 원문,
+ * 나머지(<template>)는 HTML 주석을 뺀 원문을 셉니다. 설명 주석의 글자가 화면 글꼴을 키우지 않게 합니다.
+ */
+function vueText(file, text) {
+  const out = []
+  const rest = text
+    .replace(/<script\b[^>]*>([\s\S]*?)<\/script>/g, (_, code) => {
+      out.push(...codeText(`${file}.ts`, code))
+      return ''
+    })
+    .replace(/<style\b[^>]*>([\s\S]*?)<\/style>/g, (_, css) => {
+      out.push(css.replace(/\/\*[\s\S]*?\*\//g, ''))
+      return ''
+    })
+  out.push(rest.replace(/<!--[\s\S]*?-->/g, ''))
+  return out
+}
+
 /** 화면에 나올 수 있는 글자: 코드의 문자열·템플릿·JSX 글자와 JSON 등 자료 파일의 글자(주석은 뺌) */
 async function screenText() {
   const parts = [config.extra ?? '']
@@ -101,18 +135,9 @@ async function screenText() {
       if (/\.(test|spec|stories)\.[jt]sx?$/.test(file)) continue
       if (/\.[cm]?[jt]sx?$/.test(file)) {
         const text = await readFile(file, 'utf8')
-        if (!AST) {
-          parts.push(text)
-          continue
-        }
-        const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
-        const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, kind)
-        const visit = (node) => {
-          if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node) || ts.isJsxText(node))
-            parts.push(node.text)
-          ts.forEachChild(node, visit)
-        }
-        visit(source)
+        parts.push(...codeText(file, text))
+      } else if (file.endsWith('.vue') && AST) {
+        parts.push(...vueText(file, await readFile(file, 'utf8')))
       } else if (file.endsWith('.json')) {
         // 이스케이프된 글자(\ud7a3 등)도 풀어서 세도록 문자열 값을 모음
         const text = await readFile(file, 'utf8')

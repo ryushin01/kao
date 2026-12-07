@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from 'vitest'
 import VehicleShowcase from './VehicleShowcase.vue'
 
 // WebGL을 쓸 수 있고 화면 가까이 온 것으로 두고, 3D 장면 조각은 받지 못한 것(배포 뒤 열려 있던 화면)으로 둡니다.
-vi.mock('@shared/lib', async (original) => ({
-  ...(await original<typeof import('@shared/lib')>()),
-  isWebGLAvailable: () => true,
+vi.mock('@shared/lib/canvas/webgl', () => ({ isWebGLAvailable: () => true }))
+vi.mock('@shared/lib/scheduling', async (original) => ({
+  ...(await original<typeof import('@shared/lib/scheduling')>()),
   whenNearViewport: (_element: Element, callback: () => void) => {
     callback()
     return () => {}
