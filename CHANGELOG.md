@@ -1,5 +1,9 @@
 # 버전 기록
 
+## 1.5.10 — 2026-12-08
+
+- 수정: 로딩 화면 계기판과 ACCELERATOR 버튼이 다크 레드가 아니라 주황색으로 보이던 문제. 주행 모드를 `Sport`로 넣으면 Rive 파일이 자체 주황 팔레트로 바꿔 `primaryColor` 지정(1.5.6)을 덮어쓰고 있었음. `Default`로 바꿔 `#8b0000`이 보임(`driving-ui.test.ts`에 모드 검사 추가)
+
 ## 1.5.9 — 2026-12-08
 
 - 보안: 화면·API·정적 파일 응답에 `Strict-Transport-Security: max-age=31536000; includeSubDomains`를 더함. 한 번 HTTPS로 온 브라우저는 1년 동안 HTTP로 접속하지 않음(`tests/e2e/security.spec.ts`)

@@ -15,7 +15,12 @@ describe('drivingUiFrame', () => {
   })
 
   it('끝나면 속도를 끝까지 올리고 페달을 뗍니다', () => {
-    expect(drivingUiFrame(0.4, true)).toMatchObject({ speedValue: MAX_SPEED, arcValue: 78, pressBoolean: false, drivingMode: 'Sport' })
+    expect(drivingUiFrame(0.4, true)).toMatchObject({ speedValue: MAX_SPEED, arcValue: 78, pressBoolean: false })
+  })
+
+  it('어느 진행률에서도 주행 모드는 Default입니다(Sport 등은 파일이 주황 팔레트로 바꿔 다크 레드 지정을 덮어씀)', () => {
+    for (const progress of [0, 0.3, 0.7, 1]) expect(drivingUiFrame(progress).drivingMode).toBe('Default')
+    expect(drivingUiFrame(1, true).drivingMode).toBe('Default')
   })
 
   it('범위를 벗어난 진행률은 0~1로 자릅니다', () => {
