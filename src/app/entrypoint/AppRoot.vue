@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { NuxtPage } from '#components'
 import { useRoute } from '#imports'
 import {
@@ -18,7 +18,7 @@ import { SiteFooter } from '@widgets/site-footer'
 import { SiteHeader } from '@widgets/site-header'
 
 const route = useRoute()
-const main = ref<HTMLElement | null>(null)
+const main = useTemplateRef('main')
 const online = useOnline()
 const session = useSession()
 // DB 대체 안내는 마운트한 뒤에 보입니다. 소개 화면은 이 글자보다 뒤에 그리는 화면 데이터로 알게 되어, 서버가 그린 글자와 다르지 않게 합니다.

@@ -5,14 +5,11 @@ import type { ActionLogEntry } from '@shared/api'
 import { formatClock, toIsoString } from '@shared/lib'
 import { HudPanel } from '@shared/ui'
 
-const props = withDefaults(defineProps<{ entries: ActionLogEntry[]; limit?: number; title?: string }>(), {
-  limit: 8,
-  title: '원격 조치 기록',
-})
+const { entries, limit = 8, title = '원격 조치 기록' } = defineProps<{ entries: ActionLogEntry[]; limit?: number; title?: string }>()
 const PHASE_LABELS: Record<ActionLogEntry['phase'], string> = { sent: '전송', completed: '완료', failed: '실패' }
 
 const id = useId()
-const visible = computed(() => props.entries.slice(0, props.limit))
+const visible = computed(() => entries.slice(0, limit))
 </script>
 
 <template>

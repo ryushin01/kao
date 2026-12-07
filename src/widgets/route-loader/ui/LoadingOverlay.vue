@@ -1,24 +1,26 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { readyDrivingUi } from '../lib/preload'
 import type { DrivingUiAssets } from '../lib/preload'
 import type { DrivingUiPlayer } from '../lib/rive-player'
 import type { RouteLoadingPhase } from '../model/route-loading'
 
-const props = withDefaults(
-  defineProps<{
-    phase: RouteLoadingPhase
-    progress: number
-    /** 동작 줄이기: 멈춘 한 장면만 보여 줍니다. */
-    still?: boolean
-    /** 미리 받아 둔 Rive 런타임과 파일. 아직이면 null이고 CSS 로딩 표시로 대신합니다. */
-    getAssets?: () => DrivingUiAssets | null
-  }>(),
-  { still: false, getAssets: readyDrivingUi },
-)
+const {
+  phase,
+  progress,
+  still = false,
+  getAssets = readyDrivingUi,
+} = defineProps<{
+  phase: RouteLoadingPhase
+  progress: number
+  /** 동작 줄이기: 멈춘 한 장면만 보여 줍니다. */
+  still?: boolean
+  /** 미리 받아 둔 Rive 런타임과 파일. 아직이면 null이고 CSS 로딩 표시로 대신합니다. */
+  getAssets?: () => DrivingUiAssets | null
+}>()
 
-const visible = computed(() => props.phase === 'loading' || props.phase === 'finishing')
-const canvas = ref<HTMLCanvasElement | null>(null)
+const visible = computed(() => phase === 'loading' || phase === 'finishing')
+const canvas = useTemplateRef('canvas')
 const riveReady = ref(false)
 let player: DrivingUiPlayer | undefined
 
@@ -29,19 +31,19 @@ function stopPlayer() {
 }
 
 async function startPlayer() {
-  const assets = props.getAssets()
+  const assets = getAssets()
   if (!assets) return
   await nextTick()
   if (!canvas.value || !visible.value || player) return
   try {
     player = assets.createPlayer(canvas.value, {
-      still: props.still,
+      still,
       onReady: () => {
         if (player) riveReady.value = true
       },
     })
-    player.setProgress(props.progress)
-    if (props.phase === 'finishing') player.finish()
+    player.setProgress(progress)
+    if (phase === 'finishing') player.finish()
   } catch {
     // 그리지 못하면(WebGL·캔버스 문제 등) CSS 로딩 표시로 둡니다.
     stopPlayer()
@@ -50,13 +52,13 @@ async function startPlayer() {
 
 watch(visible, (shown) => (shown ? void startPlayer() : stopPlayer()), { immediate: true })
 watch(
-  () => props.progress,
-  (progress) => player?.setProgress(progress),
+  () => progress,
+  (next) => player?.setProgress(next),
 )
 watch(
-  () => props.phase,
-  (phase) => {
-    if (phase === 'finishing') player?.finish()
+  () => phase,
+  (next) => {
+    if (next === 'finishing') player?.finish()
   },
 )
 onBeforeUnmount(stopPlayer)

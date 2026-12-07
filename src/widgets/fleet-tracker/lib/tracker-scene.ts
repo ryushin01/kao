@@ -581,10 +581,12 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     )[0]
     let node: Object3D | null = hit?.object ?? null
     while (node && !node.userData.vehicleId) node = node.parent
-    if (node) onPick(node.userData.vehicleId as string)
+    const picked: unknown = node?.userData.vehicleId
+    if (typeof picked === 'string') onPick(picked)
   }
-  canvas.addEventListener('pointerdown', onPointerDown)
-  canvas.addEventListener('pointerup', onPointerUp)
+  const pointerEvents = new AbortController()
+  canvas.addEventListener('pointerdown', onPointerDown, { signal: pointerEvents.signal })
+  canvas.addEventListener('pointerup', onPointerUp, { signal: pointerEvents.signal })
 
   /**
    * 무거운 준비(반사 환경 계산, 직접 만든 미니어처)를 작업 여러 개로 나눠 하고, 장면의 셰이더를 막지 않게 미리 컴파일한 뒤
@@ -619,8 +621,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     },
     dispose() {
       disposed = true
-      canvas.removeEventListener('pointerdown', onPointerDown)
-      canvas.removeEventListener('pointerup', onPointerUp)
+      pointerEvents.abort()
       controls.dispose()
       disposeEnvironment()
       if (seoul) disposeObject(seoul)

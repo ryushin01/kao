@@ -1,1 +1,1 @@
-export { homePathFor, useDemoFallback, useSession, useSessionExpiry } from './model/session'
+export { homePathFor, useDemoFallback, useForgetSession, useSession, useSessionExpiry } from './model/session'

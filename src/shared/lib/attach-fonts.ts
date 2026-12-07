@@ -10,6 +10,7 @@ export function attachFonts(href: string): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined
   let idle: number | undefined
   let link: HTMLLinkElement | undefined
+  const listeners = new AbortController()
   const attach = () => {
     link = document.createElement('link')
     link.rel = 'stylesheet'
@@ -28,10 +29,10 @@ export function attachFonts(href: string): () => void {
     }, DELAY_MS)
   }
   if (document.readyState === 'complete') schedule()
-  else window.addEventListener('load', schedule, { once: true })
+  else window.addEventListener('load', schedule, { once: true, signal: listeners.signal })
   return () => {
     clearTimeout(timer)
-    window.removeEventListener('load', schedule)
+    listeners.abort()
     if (idle !== undefined) window.cancelIdleCallback(idle)
     link?.remove()
   }

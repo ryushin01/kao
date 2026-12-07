@@ -47,9 +47,9 @@ export function logout(): Promise<{ ok: true }> {
   return request(() => $fetch.raw<{ ok: true }>('/api/auth/logout', { ...OPTIONS, method: 'POST' }))
 }
 
-export function fetchHistory(vehicleId: string, metric: string, minutes: number): Promise<HistoryResponse> {
+export function fetchHistory(vehicleId: string, metric: string, minutes: number, signal?: AbortSignal): Promise<HistoryResponse> {
   const query = new URLSearchParams({ metric, minutes: String(minutes) })
-  return request(() => $fetch.raw<HistoryResponse>(`/api/vehicles/${encodeURIComponent(vehicleId)}/history?${query}`, OPTIONS))
+  return request(() => $fetch.raw<HistoryResponse>(`/api/vehicles/${encodeURIComponent(vehicleId)}/history?${query}`, { ...OPTIONS, signal }))
 }
 
 export function savePushSubscription(subscription: PushSubscriptionJSON): Promise<{ ok: true }> {

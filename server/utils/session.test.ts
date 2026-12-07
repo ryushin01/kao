@@ -17,6 +17,20 @@ describe('세션 쿠키', () => {
     expect(sessionId('token-abc')).toMatch(/^[0-9a-f]{64}$/)
     expect(sessionId('token-abc')).not.toContain('token')
   })
+
+  it('실제 DB를 쓰는 Cloudflare 배포에 SESSION_SECRET이 없으면 서명하지 않고 멈춥니다', () => {
+    vi.stubEnv('SESSION_SECRET', '')
+    vi.stubEnv('CLOUDFLARE', '1')
+    vi.stubEnv('DATABASE_URL', 'postgres://example.invalid/kao')
+    try {
+      expect(() => encodeSessionCookie('token-abc')).toThrow('SESSION_SECRET')
+      // DB 없는 공개 데모는 데모 계정만 열리므로 개발용 키로 서명합니다.
+      vi.stubEnv('DATABASE_URL', '')
+      expect(decodeSessionCookie(encodeSessionCookie('token-abc'))).toBe('token-abc')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
 })
 
 describe('비밀번호', () => {

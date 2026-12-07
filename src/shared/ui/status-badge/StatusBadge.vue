@@ -3,13 +3,13 @@ import { HEALTH_LABELS } from '../../api'
 import type { HealthState } from '../../api'
 
 /** 상태를 색과 글자로 함께 보여 줍니다(색만으로 구분하지 않음). */
-const props = withDefaults(defineProps<{ state: HealthState; label?: string }>(), { label: undefined })
+const { state, label = undefined } = defineProps<{ state: HealthState; label?: string }>()
 </script>
 
 <template>
-  <span :class="['status-badge', `status-badge--${props.state}`]">
+  <span :class="['status-badge', `status-badge--${state}`]">
     <span class="status-badge__dot" aria-hidden="true" />
-    {{ props.label ?? HEALTH_LABELS[props.state] }}
+    {{ label ?? HEALTH_LABELS[state] }}
   </span>
 </template>
 

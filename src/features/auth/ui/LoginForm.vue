@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, FLEET_SIZE } from '@shared/api'
 import type { LoginRequest, SessionUser } from '@shared/api'
 import { HudButton } from '@shared/ui'
@@ -11,7 +11,8 @@ const emit = defineEmits<{ success: [user: SessionUser] }>()
 const id = useId()
 const login = ref('')
 const password = ref('')
-const loginInput = ref<HTMLInputElement | null>(null)
+const loginInput = useTemplateRef('loginInput')
+const passwordInput = useTemplateRef('passwordInput')
 const missing = ref<{ login: boolean; password: boolean }>({ login: false, password: false })
 const { mutate, isPending, error } = useLogin({ send: props.send, onSuccess: (user) => emit('success', user) })
 
@@ -23,7 +24,8 @@ async function submit() {
   if (missing.value.login || missing.value.password) {
     await nextTick()
     // 첫 오류 칸으로 초점을 옮깁니다.
-    ;(document.getElementById(missing.value.login ? `${id}-login` : `${id}-password`) as HTMLInputElement | null)?.focus()
+    const field = missing.value.login ? loginInput : passwordInput
+    field.value?.focus()
     return
   }
   await mutate({ login: login.value.trim(), password: password.value })
@@ -61,6 +63,7 @@ function useDemo(account: string) {
         <label :for="`${id}-password`">비밀번호</label>
         <input
           :id="`${id}-password`"
+          ref="passwordInput"
           v-model="password"
           type="password"
           name="password"

@@ -1,4 +1,4 @@
-import { createFrameLoop } from '@shared/lib'
+import { createFrameLoop, observeCanvas } from '@shared/lib'
 
 /**
  * 화면 전체에 프래그먼트 셰이더 하나만 그리는 작은 WebGL 무대입니다.
@@ -137,28 +137,7 @@ export function createShaderCanvas({ canvas, fragmentShader, maxPixelRatio = 1, 
     invalidate()
   }
 
-  // 크기는 그대로인데 기기 배율만 바뀌는 경우(배율이 다른 모니터로 창 이동)도 따라갑니다.
-  let ratioQuery: MediaQueryList | null = null
-  const watchPixelRatio = () => {
-    ratioQuery?.removeEventListener('change', onRatioChange)
-    ratioQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
-    ratioQuery.addEventListener('change', onRatioChange)
-  }
-  function onRatioChange() {
-    resize()
-    watchPixelRatio()
-  }
-  watchPixelRatio()
-
-  const resizeObserver = new ResizeObserver(resize)
-  if (canvas.parentElement) resizeObserver.observe(canvas.parentElement)
-  resize()
-
-  const intersection = new IntersectionObserver(([entry]) => frames.setInView(entry?.isIntersecting ?? true))
-  intersection.observe(canvas)
-
-  const onVisibility = () => frames.setPageVisible(document.visibilityState !== 'hidden')
-  document.addEventListener('visibilitychange', onVisibility)
+  const stopObserving = observeCanvas({ canvas, frames, resize })
 
   // 브라우저가 컨텍스트를 거둬 가면 그리기를 멈춥니다(반복은 돌아도 그리지 않음). preventDefault()를 불러야 브라우저가 되돌려 줍니다.
   const onLost = (event: Event) => {
@@ -177,8 +156,9 @@ export function createShaderCanvas({ canvas, fragmentShader, maxPixelRatio = 1, 
     resize()
     frames.resume()
   }
-  canvas.addEventListener('webglcontextlost', onLost)
-  canvas.addEventListener('webglcontextrestored', onRestored)
+  const contextEvents = new AbortController()
+  canvas.addEventListener('webglcontextlost', onLost, { signal: contextEvents.signal })
+  canvas.addEventListener('webglcontextrestored', onRestored, { signal: contextEvents.signal })
 
   frames.resume()
 
@@ -190,12 +170,8 @@ export function createShaderCanvas({ canvas, fragmentShader, maxPixelRatio = 1, 
     invalidate,
     dispose() {
       frames.dispose()
-      resizeObserver.disconnect()
-      intersection.disconnect()
-      ratioQuery?.removeEventListener('change', onRatioChange)
-      document.removeEventListener('visibilitychange', onVisibility)
-      canvas.removeEventListener('webglcontextlost', onLost)
-      canvas.removeEventListener('webglcontextrestored', onRestored)
+      stopObserving()
+      contextEvents.abort()
       if (!lost && resources) {
         gl.deleteBuffer(resources.buffer)
         gl.deleteProgram(resources.program)

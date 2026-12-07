@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { NuxtLink } from '#components'
 import { preloadRouteComponents, useFetch, useHead } from '#imports'
 import { FLEET_URL } from '@shared/api'
-import type { FleetFrame, RemoteActionResponse, VehicleKind } from '@shared/api'
+import type { FleetFrame, VehicleKind } from '@shared/api'
 import { formatClock, toIsoString } from '@shared/lib'
 import { HudPanel } from '@shared/ui'
 import { useSession, useSessionExpiry } from '@entities/session'
@@ -49,8 +49,6 @@ const queue = computed(() =>
     .sort((a, b) => (a.issue.severity === b.issue.severity ? a.issue.detectedAt - b.issue.detectedAt : a.issue.severity === 'critical' ? -1 : 1)),
 )
 const statusText = computed(() => ({ connecting: '연결 중', live: '실시간 수신 중', reconnecting: '다시 연결하는 중' })[status.value])
-
-const onSent = (response: RemoteActionResponse) => applyAction(response)
 </script>
 
 <template>
@@ -118,7 +116,7 @@ const onSent = (response: RemoteActionResponse) => applyAction(response)
                 <NuxtLink :to="`/fleet/${vehicle.id}`">{{ MODEL_PROFILES[vehicle.modelId].displayName }}</NuxtLink>
                 · {{ vehicle.plate }}
               </p>
-              <RemoteActionPanel :vehicle-id="vehicle.id" :vehicle-name="MODEL_PROFILES[vehicle.modelId].displayName" :issue="issue" @success="onSent" />
+              <RemoteActionPanel :vehicle-id="vehicle.id" :vehicle-name="MODEL_PROFILES[vehicle.modelId].displayName" :issue="issue" @success="applyAction" />
             </li>
           </ul>
           <p v-else class="fleet__empty">

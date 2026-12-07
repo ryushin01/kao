@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef } from 'vue'
 import { ACTIONS, ISSUE_STATUS_LABELS } from '@shared/api'
 import type { ActionCode, Issue, RemoteActionRequest, RemoteActionResponse } from '@shared/api'
 import { formatClock, toIsoString } from '@shared/lib'
@@ -17,8 +17,8 @@ const props = defineProps<{
 const emit = defineEmits<{ success: [response: RemoteActionResponse] }>()
 
 const id = useId()
-const dialog = ref<HTMLDialogElement | null>(null)
-const heading = ref<HTMLElement | null>(null)
+const dialog = useTemplateRef('dialog')
+const heading = useTemplateRef('heading')
 const chosen = ref<ActionCode | null>(null)
 const notice = ref('')
 

@@ -38,4 +38,14 @@ describe('제목 글꼴(오빗)에 담을 글자', () => {
     ].join('\n')
     expect(collectTitles(vue).join('')).toContain('원격 조치 기록')
   })
+
+  it('props 구조 분해의 기본 제목을 모은다', () => {
+    const vue = [
+      '<script setup lang="ts">',
+      "const { frame, title = '미니어처 관제 지도' } = defineProps<{ frame: number; title?: string }>()",
+      '</script>',
+      '<template><h2>{{ title }}</h2></template>',
+    ].join('\n')
+    expect(collectTitles(vue).join('')).toContain('미니어처 관제 지도')
+  })
 })

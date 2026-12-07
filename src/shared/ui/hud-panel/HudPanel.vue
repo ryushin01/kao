@@ -1,5 +1,5 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ as?: string; labelledby?: string }>(), { as: 'section', labelledby: undefined })
+const { as = 'section', labelledby = undefined } = defineProps<{ as?: string; labelledby?: string }>()
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useMotion, whenIdleAfterFirstUse } from '@shared/lib'
 import { createShaderCanvas } from '../lib/shader-canvas'
 import type { ShaderCanvas } from '../lib/shader-canvas'
@@ -12,7 +12,7 @@ import { fragmentShader } from '../lib/shaders'
  * 긴 task), 첫 화면 뒤 화면을 쓰기 시작하거나 15초가 지나 한가할 때 시작하고 그 전에는 CSS로 그린 배경을 보입니다.
  * context를 따로 만들어 확인하지 않고(isWebGLAvailable) 셰이더용 context를 바로 만들어, 실패하면 CSS 배경으로 둡니다.
  */
-const canvas = ref<HTMLCanvasElement | null>(null)
+const canvas = useTemplateRef('canvas')
 const supported = ref(true)
 const started = ref(false)
 let cancelStart = () => {}
@@ -20,6 +20,7 @@ const { paused } = useMotion()
 let stage: ShaderCanvas | null = null
 let target = 0
 let current = 0
+const listeners = new AbortController()
 
 const readScroll = () => {
   const max = document.documentElement.scrollHeight - window.innerHeight
@@ -62,7 +63,7 @@ function start() {
   started.value = true
   stage.setPlaying(!paused.value)
   readScroll()
-  window.addEventListener('scroll', readScroll, { passive: true })
+  window.addEventListener('scroll', readScroll, { passive: true, signal: listeners.signal })
 }
 
 onMounted(() => {
@@ -73,7 +74,7 @@ watch(paused, (value) => stage?.setPlaying(!value))
 
 onBeforeUnmount(() => {
   cancelStart()
-  window.removeEventListener('scroll', readScroll)
+  listeners.abort()
   stage?.dispose()
   stage = null
 })

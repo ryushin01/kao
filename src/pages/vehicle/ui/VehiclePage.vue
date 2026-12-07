@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { NuxtLink } from '#components'
 import { createError, useFetch, useHead, useRoute } from '#imports'
 import { FLEET_URL } from '@shared/api'
-import type { FleetFrame, RemoteActionResponse } from '@shared/api'
+import type { FleetFrame } from '@shared/api'
 import { findRoute } from '@shared/config'
 import { formatNumber, formatPercent } from '@shared/lib'
 import { HudPanel, StatusBadge } from '@shared/ui'
@@ -39,8 +39,6 @@ const issues = computed(() =>
 const log = computed(() => frame.value!.log.filter((entry) => entry.vehicleId === vehicleId.value))
 
 useHead({ title: () => `${title.value} — KAO 관제` })
-
-const onSent = (response: RemoteActionResponse) => applyAction(response)
 </script>
 
 <template>
@@ -90,7 +88,7 @@ const onSent = (response: RemoteActionResponse) => applyAction(response)
         <h2 id="issues-title" class="vehicle__section-title">문제와 원격 조치</h2>
         <ul v-if="issues.length">
           <li v-for="issue in issues" :key="issue.id">
-            <RemoteActionPanel :vehicle-id="vehicle.id" :vehicle-name="title" :issue="issue" :readonly="!isOperator" @success="onSent" />
+            <RemoteActionPanel :vehicle-id="vehicle.id" :vehicle-name="title" :issue="issue" :readonly="!isOperator" @success="applyAction" />
           </li>
         </ul>
         <p v-else class="vehicle__empty">감지된 문제가 없습니다. 모든 지표가 기준 안에 있습니다.</p>

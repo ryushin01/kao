@@ -46,11 +46,22 @@ export function homePathFor(user: SessionUser) {
  */
 export function useSessionExpiry() {
   const route = useRoute()
+  const forgetSession = useForgetSession()
+  return () => {
+    forgetSession()
+    void navigateTo({ path: '/login', query: { redirect: route.fullPath } })
+  }
+}
+
+/**
+ * 로그아웃·세션 만료 때 이 기기에서 이전 사람의 것을 비우는 함수를 돌려줍니다. 다음 사람이 이전 계정의 관제 데이터를 보지 않도록
+ * 로그인한 사람, 받아 둔 데이터, 이 기기에 저장한 관제 화면(오프라인용)을 지웁니다. 저장본 지우기는 기다리지 않습니다. setup 안에서 부릅니다.
+ */
+export function useForgetSession() {
   const { setUser } = useSession()
   return () => {
     setUser(null)
     clearNuxtData()
     void forgetPrivatePages().catch(() => {})
-    void navigateTo({ path: '/login', query: { redirect: route.fullPath } })
   }
 }
