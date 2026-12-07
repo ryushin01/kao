@@ -1,14 +1,17 @@
+// [파일 설명] 모델별 화면 이름과 공개 제원입니다. 탈것 카드·상세 화면·소개 화면이 씁니다.
 import type { VehicleModelId } from '@shared/api'
 
+/** 모델 하나의 화면용 정보 */
 export interface ModelProfile {
   /** 화면에 쓰는 짧은 이름 */
   shortName: string
   /** 제조사를 붙인 이름 */
   displayName: string
+  /** 제원 표의 줄들 */
   specs: Array<{ label: string; value: string }>
 }
 
-/** 각 모델의 공개 제원(제조사 발표 기준 대략값) */
+/** 각 모델의 공개 제원(제조사 발표 기준 대략값). Record<VehicleModelId, …>라 모델을 더하면 여기도 빠뜨릴 수 없습니다. */
 export const MODEL_PROFILES: Record<VehicleModelId, ModelProfile> = {
   'genesis-g80': {
     shortName: 'G80',

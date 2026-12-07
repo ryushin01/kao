@@ -1,3 +1,4 @@
+// [파일 설명] 웹 푸시 보내기: 위험 등급 문제를 볼 수 있는 사람의 구독에 알림을 보냅니다. VAPID 키(서버가 자기임을 증명하는 서명 키)가 있어야 보냅니다.
 import { criticalIssues } from './sim/engine'
 import { frameInput } from './fleet'
 import { useStore } from './store'

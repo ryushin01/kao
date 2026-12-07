@@ -1,3 +1,6 @@
+/* [파일 설명] 앱 전체의 기본 규칙: 상자 크기 계산, 글자, 초점 표시, 화면 낭독기 전용 글자, 동작 줄이기. */
+
+/* 테두리·여백을 너비 안에 넣어 계산합니다(레이아웃 계산이 쉬워짐). */
 *,
 *::before,
 *::after {
@@ -9,8 +12,12 @@ html {
   color: var(--color-text);
   font-family: var(--font-sans);
   line-height: 1.6;
+
+  /* 모바일 브라우저가 가로 화면에서 글자를 멋대로 키우지 않게 합니다. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+
+  /* #앵커로 이동할 때 고정 머리글에 제목이 가려지지 않게 위쪽 여백을 둡니다. */
   scroll-padding-top: calc(var(--header-height) + var(--space-4));
 }
 
@@ -18,11 +25,15 @@ body {
   margin: 0;
   min-height: 100vh;
   background: var(--color-void);
+
+  /* 3D·배경 장식이 가로 스크롤을 만들지 않게 합니다. */
   overflow-x: hidden;
 }
 
 img,
 svg,
+
+/* 인라인 요소 아래 생기는 틈을 없앱니다. */
 canvas {
   display: block;
   max-width: 100%;
@@ -48,6 +59,8 @@ h2,
 h3 {
   line-height: 1.15;
   letter-spacing: -0.02em;
+
+  /* keep-all: 한글 낱말 중간에서 줄을 바꾸지 않습니다. */
   word-break: keep-all;
 }
 
@@ -62,10 +75,12 @@ a {
 button,
 input,
 select {
+  /* 입력 요소는 기본으로 글꼴을 물려받지 않아 직접 물려받게 합니다. */
   font: inherit;
   color: inherit;
 }
 
+/* 초점 표시: 키보드로 움직일 때만(:focus-visible) 진홍 외곽선. 지우지 않습니다(WCAG 2.4.7). */
 :focus-visible {
   outline: 2px solid var(--color-crimson-text);
   outline-offset: 3px;
@@ -76,6 +91,7 @@ select {
   color: #fff;
 }
 
+/* 화면에는 보이지 않고 화면 낭독기만 읽는 글자. display:none과 달리 접근성 트리에 남습니다. */
 .visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -97,10 +113,12 @@ select {
   color: var(--color-text-muted);
 }
 
+/* 숫자 폭을 같게 해 값이 바뀌어도 글자가 흔들리지 않게 합니다. */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
+/* 운영체제의 '동작 줄이기'를 켜면 모든 애니메이션·전환을 사실상 즉시 끝냅니다(WCAG 2.3.3). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,3 +1,5 @@
+// [파일 설명] STRiDA LT 접이식 자전거 모형. 실제 3D 모델 파일이 없어 이 모형을 늘 씁니다.
+// 관(TubeGeometry)·회전체(LatheGeometry)·캡슐 같은 three.js 기본 도형을 실제 비율로 조립합니다. 숫자는 실제 치수(m)입니다.
 import {
   CapsuleGeometry,
   CatmullRomCurve3,

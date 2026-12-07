@@ -1,3 +1,5 @@
+// [파일 설명] Neon(서버리스 Postgres) 저장소. @neondatabase/serverless는 HTTP로 SQL을 보내 Workers처럼 TCP 연결이 어려운 곳에서도 씁니다.
+// SQL은 태그 템플릿(sql`… ${값}`)으로 써서 값이 자동으로 매개변수가 됩니다(SQL 주입 방지). 표 구조는 server/db/schema.sql
 import { neon } from '@neondatabase/serverless'
 import type { ActionCode, Severity, UserRole } from '../../../src/shared/api/contract'
 import { RETENTION } from '../retention'

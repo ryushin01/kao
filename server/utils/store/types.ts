@@ -1,3 +1,4 @@
+// [파일 설명] 저장소 인터페이스(Store)와 기록의 모양. 메모리·Postgres·대체 저장소가 모두 이 모양을 지킵니다(TypeScript가 빠진 메서드를 알려 줌).
 import type { UserRole } from '../../../src/shared/api/contract'
 import type { ActionRecord, CommandAck, LiveIssueRecord, LiveReading } from '../sim/types'
 

@@ -1,12 +1,12 @@
-/**
- * 로딩 화면의 Rive 파일(public/rive/driving-ui.riv, Noushin.Pourmirza의 Futuristic Driving UI Concept, CC BY 4.0)과
- * 맞춘 이름과 값입니다. 파일 안의 이름은 런타임으로 읽어 확인했습니다(README 출처 표).
- * - 아트보드 'Artboard', 상태 머신 'Startup-SM'(입력: dashboardReady·isAccelerating 불리언, Click 트리거).
- *   dashboardReady만 켭니다(시동 화면 건너뛰기).
- * - 데이터 바인딩 뷰 모델 'DashboardVM': speedValue·speedControl·arcValue·navArrowControl(숫자), gear(문자열),
- *   drivingMode(열거: Default·Eco·Sport·Autonomous), weatherTrigger(불리언), primaryColor·secondaryColor(색),
- *   propertyOfAcceleratingVM('AcceleratingVM': pressBoolean 불리언, confirmed 트리거)
- */
+// [파일 설명] 로딩 화면의 Rive 파일(public/rive/driving-ui.riv, Noushin.Pourmirza의 Futuristic Driving UI Concept, CC BY 4.0)과
+// 맞춘 이름과 값입니다. 파일 안의 이름은 런타임으로 읽어 확인했습니다(README 출처 표).
+// Rive 기초 낱말: 아트보드(그림판 하나), 상태 머신(입력에 따라 애니메이션을 고르는 규칙), 뷰 모델(코드에서 값을 넣는 데이터 바인딩 묶음)
+// - 아트보드 'Artboard', 상태 머신 'Startup-SM'(입력: dashboardReady·isAccelerating 불리언, Click 트리거).
+// dashboardReady만 켭니다(시동 화면 건너뛰기).
+// - 데이터 바인딩 뷰 모델 'DashboardVM': speedValue·speedControl·arcValue·navArrowControl(숫자), gear(문자열),
+// drivingMode(열거: Default·Eco·Sport·Autonomous), weatherTrigger(불리언), primaryColor·secondaryColor(색),
+// propertyOfAcceleratingVM('AcceleratingVM': pressBoolean 불리언, confirmed 트리거)
+// Rive 런타임 없이 값만 계산하는 순수 모듈이라 단위 테스트가 쉽습니다.
 export const DRIVING_UI_SRC = '/rive/driving-ui.riv'
 export const DRIVING_UI_ARTBOARD = 'Artboard'
 export const DRIVING_UI_STATE_MACHINE = 'Startup-SM'
@@ -18,6 +18,7 @@ export const MAX_SPEED = 240
 const ARC_IDLE = 20
 const ARC_FULL = 78
 
+/** 0~255 색 성분 */
 export interface Rgb {
   r: number
   g: number
@@ -30,6 +31,7 @@ export const KAO_SECONDARY: Rgb = { r: 0x3a, g: 0x00, b: 0x00 }
 
 export type DrivingMode = 'Default' | 'Eco' | 'Sport' | 'Autonomous'
 
+/** 계기판에 넣을 값 한 벌 */
 export interface DrivingUiFrame {
   speedValue: number
   speedControl: number
@@ -42,6 +44,7 @@ export interface DrivingUiFrame {
   pressBoolean: boolean
 }
 
+// 0~1로 자릅니다. NaN·무한대는 0으로 봅니다.
 const clamp01 = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0)
 
 /**
@@ -56,6 +59,7 @@ export function drivingUiFrame(progress: number, finished = false): DrivingUiFra
     speedControl: speed,
     arcValue: ARC_IDLE + ratio * (ARC_FULL - ARC_IDLE),
     navArrowControl: Math.round(ratio * 100),
+    // 멈춰 있을 때만 중립(N), 움직이면 주행(D)
     gear: ratio === 0 && !finished ? 'N' : 'D',
     drivingMode: 'Sport',
     weatherTrigger: false,

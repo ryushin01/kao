@@ -1,3 +1,4 @@
+// [파일 설명] 실차 측정값 처리: 받은 GPS를 경로 위 위치로 맞추고, 측정값을 저장하고, 기준을 넘으면 실측 문제를 열고 닫습니다.
 import { createError } from 'h3'
 import { findRoute } from '../../src/shared/config/routes'
 import { createRouteGeo } from '../../src/shared/lib/route-geo'

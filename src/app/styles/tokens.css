@@ -1,4 +1,10 @@
+/*
+  [파일 설명] 디자인 토큰: 색·글꼴·간격·곡선을 CSS 사용자 정의 속성(변수)으로 한곳에 둡니다.
+  컴포넌트는 값을 직접 적지 않고 var(--이름)으로 가져다 써서, 여기만 고치면 화면 전체가 함께 바뀝니다.
+  자세한 설명과 대비 값은 docs/DESIGN_SYSTEM.md에 있습니다.
+*/
 :root {
+  /* 브라우저 기본 요소(스크롤바, 입력칸)를 어두운 모양으로 그리게 합니다. */
   color-scheme: dark;
 
   /* 브랜드: 공허(#000000)와 진홍(#8B0000) */
@@ -8,21 +14,35 @@
   /* 검은 바탕 위 글자용 진홍(대비 6.9:1). #8B0000은 글자에 쓰면 대비가 2:1이라 면·선·그래픽에만 씁니다. */
   --color-crimson-text: #ff5c4d;
   --color-crimson-deep: #3a0000;
+
+  /* 표면(패널 배경)과 한 단 올린 표면 */
   --color-surface: #070505;
   --color-surface-raised: #0e0909;
+
+  /* 본문 글자와 흐린 글자(둘 다 검은 바탕 대비 4.5:1 이상, WCAG AA) */
   --color-text: #f2efea;
   --color-text-muted: #a9a29c;
+
+  /* 선: 흰색을 투명하게 섞어 어느 표면 위에서도 같은 느낌 */
   --color-line: rgb(255 255 255 / 14%);
   --color-line-strong: rgb(255 255 255 / 30%);
+
+  /* 상태 색: 정상·경고·위험(색만으로 구분하지 않고 글자·모양을 함께 씀) */
   --color-nominal: #9fe0b8;
   --color-warning: #f5b544;
   --color-critical: #ff5c4d;
+
+  /* 본문 글꼴: 영문·숫자는 Rajdhani, 한글은 KaoSans, 없으면 운영체제 글꼴 */
   --font-sans: 'Rajdhani', 'KaoSans', -apple-system, blinkmacsystemfont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
 
   /* 제목(h1·h2): 원과 직선으로 짠 오빗. 오빗에 없는 드문 글자는 KaoSans로 보입니다. */
   --font-title:
     'Rajdhani', 'Orbit', 'KaoSans', -apple-system, blinkmacsystemfont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+
+  /* 숫자·라벨용 고정폭 글꼴(운영체제 글꼴만 써서 따로 받지 않음) */
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', menlo, consolas, monospace;
+
+  /* 간격 단계(4px 배수) */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -32,8 +52,12 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --space-24: 6rem;
+
+  /* 화면 가장자리 여백: 좁은 화면 1rem ~ 넓은 화면 3rem 사이에서 화면 폭의 4% */
   --gutter: clamp(1rem, 4vw, 3rem);
   --content-max: 88rem;
   --header-height: 4rem;
+
+  /* 빠르게 시작해 천천히 멈추는 곡선(화면 전환·색 바뀜에 공통) */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }

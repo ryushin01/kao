@@ -1,3 +1,5 @@
+// [파일 설명] 차량에 보내는 원격 조치 명령의 모양을 만듭니다(수신 API 응답, 웹훅 본문이 함께 씀).
+// server/utils 아래 함수는 Nuxt 자동 가져오기를 끄고(imports.autoImport: false) 상대 경로로 직접 가져와 씁니다.
 import { ACTIONS } from '../../src/shared/api/contract'
 import type { VehicleSpec } from './fleet-specs'
 import { capValue } from './sim/engine'

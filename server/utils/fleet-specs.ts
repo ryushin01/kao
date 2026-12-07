@@ -1,3 +1,5 @@
+// [파일 설명] 등록 탈것 일곱 대의 설정(모델·도장·경로·지표 기준·문제 일정·실차 지표 이름). 시뮬레이션 엔진이 이 표로 상태를 계산합니다.
+// 회원·등록번호는 가상 데이터입니다. 탈것을 더하면 화면의 데모 계정(contract.ts)과 분류(categories.ts)도 맞춰야 하며, fleet-specs.test.ts가 확인합니다.
 import type { ActionCode, VehicleKind, VehicleModelId } from '../../src/shared/api/contract'
 import type { Handling } from './sim/drive'
 

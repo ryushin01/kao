@@ -1,3 +1,4 @@
+// [파일 설명] POST /api/push/subscriptions — 브라우저의 웹 푸시 구독을 저장합니다. 브라우저 푸시 서비스 주소만 받아 임의 주소로 요청을 보내게 만들 수 없습니다(SSRF 방지).
 import { createError, defineEventHandler, readBody } from 'h3'
 import { isPushEndpoint } from '../../utils/push'
 import { assertSameOrigin, requireUser } from '../../utils/session'

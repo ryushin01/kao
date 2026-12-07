@@ -1,3 +1,6 @@
+// [파일 설명] 관제 시뮬레이션 엔진. 같은 시각이면 어느 서버 인스턴스에서 계산해도 같은 상태가 나오는 '시간의 순수 함수'입니다.
+// 서버리스(Cloudflare Workers)는 요청마다 다른 인스턴스가 받을 수 있어, 메모리에 상태를 들고 있으면 인스턴스마다 다른 화면이 됩니다.
+// 그래서 상태는 시각과 저장된 기록(조치·실차 측정값)만으로 계산합니다. 자세한 설명은 아래 모듈 설명과 docs/adr/001-nuxt-serverless-simulation.md에 있습니다.
 import { ACTIONS } from '../../../src/shared/api/contract'
 import type { ActionCode, ActionLogEntry, FleetFrame, HealthState, Issue, MetricReading, VehicleSnapshot } from '../../../src/shared/api/contract'
 import { findRoute } from '../../../src/shared/config/routes'

@@ -1,3 +1,4 @@
+// [파일 설명] 데모 계정을 저장소 사용자 모양으로 만듭니다(contract.ts의 DEMO_ACCOUNTS가 원본).
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../../../src/shared/api/contract'
 import { hashPassword } from '../password'
 import type { UserRecord } from './types'

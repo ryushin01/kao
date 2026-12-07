@@ -1,8 +1,10 @@
 /*
- * 영문·숫자: Rajdhani(라틴 400·500·600·700). 한글 본문: KaoSans(스포카 한 산스 네오를 줄인 판, OFL 예약 이름 때문에 이름을 바꿈).
- * 한글 제목(h1·h2): 오빗. 화면에 쓰는 글자만 담은 파일(pnpm fonts로 만듦)을 먼저 받고,
- * 나머지 글자 조각(public/fonts/*-rest.css)은 AppRoot가 첫 화면 뒤 화면을 쓰기 시작하면(또는 15초 뒤) 붙입니다.
- */
+  [파일 설명] 전역 스타일 진입점(nuxt.config.ts의 css에 등록). 글꼴 → 토큰 → 기본 규칙 순서로 불러옵니다.
+  영문·숫자: Rajdhani(라틴 400·500·600·700, 사이트 안 파일). 한글 본문: KaoSans(스포카 한 산스 네오를 줄인 판, OFL 예약 이름 때문에 이름을 바꿈).
+  한글 제목(h1·h2): 오빗. 화면에 쓰는 글자만 담은 파일(pnpm fonts로 만듦)을 먼저 받고,
+  나머지 글자 조각(public/fonts/*-rest.css)은 AppRoot가 첫 화면 뒤 화면을 쓰기 시작하면(또는 15초 뒤) 붙입니다.
+  CDN이 아니라 저장소 파일로 두어 오프라인에서도 글꼴이 보입니다.
+*/
 @import '@fontsource/rajdhani/latin-400.css';
 @import '@fontsource/rajdhani/latin-500.css';
 @import '@fontsource/rajdhani/latin-600.css';
