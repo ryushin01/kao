@@ -22,6 +22,7 @@ async function riveLoaded(page: Page) {
   await page.waitForFunction(
     () => {
       const names = performance.getEntriesByType('resource').map((entry) => entry.name)
+      // WASM 파일 이름에는 빌드마다 바뀌는 해시가 붙으므로 정규식으로 찾습니다.
       return names.some((name) => name.endsWith('/rive/driving-ui.riv')) && names.some((name) => /\/_nuxt\/rive\.[\w-]+\.wasm$/.test(name))
     },
     null,
