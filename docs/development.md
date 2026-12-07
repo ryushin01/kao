@@ -87,7 +87,7 @@ Nuxt 4의 `app/` 폴더는 라우트와 진입점만 둡니다. 화면 코드는
 2. 실제 3D 모델: `scripts/build-models.mjs`의 `MODELS`에 넣고 `pnpm build:models <id>`(원본 GLB와 지도용 `.lite.glb`), `MODEL_ASSETS`에 `url`·`liteUrl`
 3. 경로: `scripts/build-seoul-map.mjs`의 `ROUTE_PLANS`에 넣고 `pnpm build:map`(탈것마다 다른 경로)
 4. 탈것: `server/utils/fleet-specs.ts`의 `VEHICLE_SPECS`(경로, 도장, 순항 속도, 가감속, 지표와 문제)
-5. 회원: `DEMO_MEMBERS`(`contract.ts`). 운영 DB에는 배포할 때 `scripts/migrate.mjs`가 넣습니다
+5. 회원: `DEMO_MEMBERS`(`contract.ts`). 운영 DB에는 `pnpm db:migrate`(`scripts/migrate.mjs`)가 넣습니다
 
 ## 서울 지도
 
@@ -225,6 +225,14 @@ Lighthouse(모바일 조건, GPU, 3회 중앙값)로 잰 결과입니다. 0.7.0 
 | `pnpm live:demo`                                 | 실차 장치 흉내. 측정값·GPS를 보내고 받은 명령에 응답(`--vehicle`, `--fault`, `--detour`, [실차 연결](integration.md#데모-장치))                                                                                         |
 | `pnpm device`                                    | 실차 장치 토큰 만들기·목록·폐기(`add --vehicle <id> [--webhook <https 주소>]`, `list`, `revoke <id>`, 운영 DB)                                                                                                          |
 | `pnpm icons`                                     | 파비콘(`public/favicon.svg`)으로 `favicon.ico`(16·32·48)·iPhone 홈 화면 아이콘(180)·웹 앱·알림 아이콘(192·512·마스크·흰 배지)을, README 첫 화면 사진으로 공유 미리보기(1200×630)를 만들기. 파비콘을 바꾸면 꼭 다시 실행 |
+
+## 주석과 화면 글꼴
+
+- 실행 코드(`src`·`app`·`server`)에는 신입 개발자가 읽을 수 있게 파일 머리말(`[파일 설명]`)과 줄별 설명을 답니다. 하는 일보다 **왜 그렇게 하는지**(성능·접근성·보안·서버리스)를 적습니다(1.5.8).
+- 한글 화면 글꼴(`pnpm fonts`)은 화면에 나올 수 있는 글자만 담습니다. `.ts`는 문자열·템플릿 글자만, `.vue`는 `<script>`의 문자열과 HTML 주석을 뺀 `<template>`, 주석을 뺀 `<style>`만 셉니다(1.5.7, `scripts/build-fonts.mjs`의 `vueText`). 그래서 주석은 글꼴 크기에 영향이 없습니다.
+- 문자열 안에는 설명을 넣지 않습니다. 특히 GLSL 셰이더 문자열(`/* glsl */`)의 주석 글자는 화면 글자로 세어집니다.
+- 제목 글꼴(오빗)은 h1·h2와 그 제목의 기본값(`withDefaults`의 `title`, props 구조 분해의 `title = '…'`)에서 글자를 모읍니다(`scripts/fonts/titles.mjs`).
+- Vue는 운영 빌드에서 SFC 원문으로 scoped CSS 해시(`data-v-…`)를 만들어, `.vue` 주석만 바꿔도 청크 파일 이름이 바뀝니다. 내용이 같은지는 그 해시를 빼고 비교합니다.
 
 ## 테스트
 

@@ -26,6 +26,9 @@ test.describe('데스크톱', () => {
   test('소개와 로그인', async ({ page }) => {
     await page.goto('/')
     await waitForHydration(page)
+    // 블랙홀 셰이더는 첫 사용(포인터 이동 등) 뒤 한가할 때 시작하므로, 포인터를 움직여 시작시키고 대체 배경이 걷힐 때까지 기다립니다.
+    await page.mouse.move(720, 450)
+    await expect(page.locator('.event-horizon__fallback')).toHaveCount(0, { timeout: 30_000 })
     await settle(page, 4000)
     await shoot(page, 'home')
 
@@ -53,14 +56,14 @@ test.describe('데스크톱', () => {
     await page.goto('/fleet/kao-0001')
     await waitForHydration(page)
     const history = page.locator('section.history')
-    await expect(history.getByRole('group', { name: /이력 그래프/ })).toBeVisible({ timeout: 15_000 })
+    await expect(history.getByRole('slider', { name: /이력 그래프/ })).toBeVisible({ timeout: 15_000 })
     await history.scrollIntoViewIfNeeded()
     // 기본 10분 대신 최근 60분을 보여 줍니다.
     await history.getByRole('radio', { name: '최근 60분' }).check()
     await expect(history.getByRole('radio', { name: '최근 60분' })).toBeChecked()
     await settle(page, 2500)
     // 그래프 오른쪽 부분에 포인터를 올려 툴팁을 띄웁니다.
-    const graph = history.getByRole('group', { name: /이력 그래프/ })
+    const graph = history.getByRole('slider', { name: /이력 그래프/ })
     const box = await graph.boundingBox()
     if (box) await page.mouse.move(box.x + box.width * 0.78, box.y + box.height * 0.45)
     await page.waitForTimeout(800)

@@ -10,7 +10,7 @@ Nuxt 4(Vue 3) SSR 화면과 Nitro API를 Cloudflare Worker(`kao-ryushin01`) 하�
 | `src/`                 | Feature-Sliced Design v2.1: `app` → `pages` → `widgets` → `features` → `entities` → `shared` |
 | `server/api/`          | Nitro API(로그인, 관제 프레임·스트림, 지표 이력, 원격 조치, 푸시 구독, 크론, 실차 수신)      |
 | `server/utils/`        | 세션·로그인 제한, 시뮬레이션(`sim/`), 저장소(`store/`), 푸시, 실차 수신                      |
-| `server/db/schema.sql` | Neon 스키마(빌드 때 `scripts/migrate.mjs`가 적용)                                            |
+| `server/db/schema.sql` | Neon 스키마(DB를 쓸 때 `pnpm db:migrate`로 `scripts/migrate.mjs`가 적용)                     |
 | `workers/notify-cron`  | Cloudflare Workers 크론(5분마다 `/api/cron/notify` 호출)                                     |
 | `public/`              | 서울 지도(`maps/seoul.json`), 3D 모델, 글꼴, 서비스 워커(`sw.js`), 웹 앱 매니페스트          |
 
@@ -28,6 +28,13 @@ Nuxt 4(Vue 3) SSR 화면과 Nitro API를 Cloudflare Worker(`kao-ryushin01`) 하�
 - 시뮬레이션은 같은 시각이면 어느 인스턴스든 같은 결과를 냅니다(`server/utils/sim/engine.ts`). 사람과 차량이 바꾼 것만 DB에 저장합니다.
 - 저장소는 `DATABASE_URL`이 있으면 Neon(`postgres.ts`), 없으면 메모리(`memory.ts`)입니다. Neon이 끊기면 데모 시뮬레이션·데모 로그인으로 대신하고 안내합니다(`resilient.ts`).
 - 프레임은 0.5초마다 만들고 조치·실측 값은 인스턴스 메모리에 1.5초 기억합니다. SSE는 50초마다 닫고 브라우저(EventSource)가 1초 뒤 다시 연결합니다.
+
+### 화면 쪽 공용 도구
+
+- 3D 장면은 `useLazyScene`(`@shared/lib`)이 캔버스가 화면 가까이 올 때 WebGL을 확인하고 장면 조각을 동적 import로 받아 만듭니다(관제 지도·턴테이블).
+- 3D 무대와 블랙홀 배경은 같은 그리기 반복(`createFrameLoop`)과 캔버스 감시(`observeCanvas`: 기기 배율·크기·화면 안팎·탭 숨김)를 씁니다(`src/shared/lib/canvas`).
+- 한 번만 보내야 하는 요청(로그인·원격 조치)은 `useLockedRequest`, 문서·창 이벤트는 `useEventListener`, 로그아웃·세션 만료 때의 정리는 `useForgetSession`(`@entities/session`)이 맡습니다.
+- 흐름별 순서는 [시퀀스 다이어그램](sequence-diagrams.md)에 있습니다.
 
 ## 권한
 

@@ -26,6 +26,7 @@ Nitro 서버 API(`server/api/`)입니다. 상태를 바꾸는 요청은 같은 �
 | :------------------------------- | :----- | :--------------------------------------------------------------------------------- |
 | `POST /api/push/subscriptions`   | 로그인 | 본문 `{ endpoint, keys: { p256dh, auth } }`. 브라우저 푸시 서비스 주소만 받음. 400 |
 | `DELETE /api/push/subscriptions` | 로그인 | 본문 `{ endpoint }`                                                                |
+| `POST /api/push/test`            | 로그인 | 내 구독으로 시험 알림을 보냄. `{ sent }`(보낸 구독 수, 서버에 VAPID 키가 없으면 0) |
 
 ## 크론
 
@@ -41,4 +42,4 @@ Nitro 서버 API(`server/api/`)입니다. 상태를 바꾸는 요청은 같은 �
 | `GET /api/ingest/commands`          | 장치 토큰 또는 `INGEST_TOKEN` | 쿼리 `vehicleId`. 응답 시간(2분)이 남은 명령을 돌려줌                                                                |
 | `POST /api/ingest/commands/:id/ack` | 장치 토큰 또는 `INGEST_TOKEN` | 본문 `{ vehicleId, result, message? }`(`result`는 `applied` 또는 `failed`). 404(없는 명령), 409(이미 응답·시간 지남) |
 
-배포된 사이트에서 확인하는 예시는 `docs/deploy.md`의 "배포된 사이트 확인"에 있습니다.
+요청 순서는 [시퀀스 다이어그램](sequence-diagrams.md)에 그렸습니다. 배포된 사이트에서 확인하는 예시는 `docs/deploy.md`의 "배포된 사이트 확인"에 있습니다.
