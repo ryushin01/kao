@@ -8,6 +8,7 @@ test('화면·API·정적 파일 응답에 보안 헤더가 있고 X-Powered-By�
     expect(headers['x-content-type-options'], path).toBe('nosniff')
     expect(headers['referrer-policy'], path).toBe('strict-origin-when-cross-origin')
     expect(headers['permissions-policy'], path).toContain('camera=()')
+    expect(headers['strict-transport-security'], path).toBe('max-age=31536000; includeSubDomains')
     expect(headers['x-powered-by'], path).toBeUndefined()
   }
 })

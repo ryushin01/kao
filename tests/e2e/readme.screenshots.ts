@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process'
 import { devices, expect, test, type Locator, type Page } from '@playwright/test'
 import { loginAs, waitForHydration } from './fixtures'
+import { readmeTargets as t } from './readme-targets'
 
 /**
  * README 화면 촬영 (pnpm screenshots, 먼저 pnpm build). 결과: docs/images/*.jpg
@@ -28,22 +29,22 @@ test.describe('데스크톱', () => {
     await waitForHydration(page)
     // 블랙홀 셰이더는 첫 사용(포인터 이동 등) 뒤 한가할 때 시작하므로, 포인터를 움직여 시작시키고 대체 배경이 걷힐 때까지 기다립니다.
     await page.mouse.move(720, 450)
-    await expect(page.locator('.event-horizon__fallback')).toHaveCount(0, { timeout: 30_000 })
+    await expect(t.shaderFallback(page)).toHaveCount(0, { timeout: 30_000 })
     await settle(page, 4000)
     await shoot(page, 'home')
 
-    const miniature = page.locator('section[aria-labelledby="miniature-title"]')
+    const miniature = t.miniature(page)
     await miniature.scrollIntoViewIfNeeded()
     // MPV(토요타 알파드)를 골라 그 모델이 표시된 뒤 찍습니다.
-    await miniature.getByRole('radio', { name: /^MPV/ }).check()
-    await expect(miniature.locator('.spec')).toContainText('MPV')
+    await t.miniatureMpv(miniature).check()
+    await expect(t.miniatureSpec(miniature)).toContainText('MPV')
     await settle(page, 4000)
     await shoot(miniature, 'miniature')
 
     await page.goto('/login')
     await waitForHydration(page)
     await settle(page, 1000)
-    await shoot(page.locator('main .hud-panel').first(), 'login')
+    await shoot(t.loginPanel(page), 'login')
   })
 
   test('관제 지도와 지표 이력', async ({ page }) => {
@@ -51,19 +52,19 @@ test.describe('데스크톱', () => {
     await page.goto('/fleet')
     await waitForHydration(page)
     await settle(page, 6000)
-    await shoot(page.locator('section.tracker').first(), 'fleet')
+    await shoot(t.fleetTracker(page), 'fleet')
 
     await page.goto('/fleet/kao-0001')
     await waitForHydration(page)
-    const history = page.locator('section.history')
-    await expect(history.getByRole('slider', { name: /이력 그래프/ })).toBeVisible({ timeout: 15_000 })
+    const history = t.history(page)
+    await expect(t.historyGraph(history)).toBeVisible({ timeout: 15_000 })
     await history.scrollIntoViewIfNeeded()
     // 기본 10분 대신 최근 60분을 보여 줍니다.
-    await history.getByRole('radio', { name: '최근 60분' }).check()
-    await expect(history.getByRole('radio', { name: '최근 60분' })).toBeChecked()
+    await t.historyHour(history).check()
+    await expect(t.historyHour(history)).toBeChecked()
     await settle(page, 2500)
     // 그래프 오른쪽 부분에 포인터를 올려 툴팁을 띄웁니다.
-    const graph = history.getByRole('slider', { name: /이력 그래프/ })
+    const graph = t.historyGraph(history)
     const box = await graph.boundingBox()
     if (box) await page.mouse.move(box.x + box.width * 0.78, box.y + box.height * 0.45)
     await page.waitForTimeout(800)
@@ -85,8 +86,8 @@ test.describe('탈것 상세', () => {
       await loginAs(page, 'operator')
       await page.goto('/fleet/kao-0002')
       await waitForHydration(page)
-      await expect(page.locator('section.vehicle__issues')).toContainText(/엔진오일/, { timeout: 90_000 })
-      await page.getByRole('button', { name: '처음 시점' }).first().click()
+      await expect(t.vehicleIssues(page)).toContainText(/엔진오일/, { timeout: 90_000 })
+      await t.resetView(page).click()
       await settle(page, 1500)
       await shoot(page, 'vehicle')
     } finally {
