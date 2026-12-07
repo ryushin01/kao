@@ -77,6 +77,8 @@ export default defineNuxtConfig({
         'referrer-policy': 'strict-origin-when-cross-origin',
         'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
         'cross-origin-opener-policy': 'same-origin',
+        // 한 번 HTTPS로 온 브라우저는 1년 동안 HTTP로 접속하지 않습니다(중간자가 HTTP로 끼어드는 것을 막음).
+        'strict-transport-security': 'max-age=31536000; includeSubDomains',
       },
     },
     // 소개 화면은 세션과 상관없는 공개 화면이라 빌드 때 그려 둡니다. 서버 렌더링은 요청당 CPU 10ms(Workers 무료 한도)를 넘기 쉽습니다.

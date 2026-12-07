@@ -18,9 +18,15 @@ const loadingHook = (page: Page, name: 'page:loading:start' | 'page:loading:end'
 async function riveLoaded(page: Page) {
   await page.mouse.move(10, 10)
   await page.mouse.move(40, 40)
-  await page.waitForFunction(() => performance.getEntriesByType('resource').some((entry) => entry.name.endsWith('/rive/driving-ui.riv')), null, {
-    timeout: 30_000,
-  })
+  // .riv 파일과 런타임 WASM을 둘 다 받은 뒤에 읽기가 시작되므로 둘 다 기다립니다(.riv만 보면 WASM을 읽는 중에 다음 단계로 넘어갔음).
+  await page.waitForFunction(
+    () => {
+      const names = performance.getEntriesByType('resource').map((entry) => entry.name)
+      return names.some((name) => name.endsWith('/rive/driving-ui.riv')) && names.some((name) => /\/_nuxt\/rive\.[\w-]+\.wasm$/.test(name))
+    },
+    null,
+    { timeout: 30_000 },
+  )
   await mainThreadSettled(page)
 }
 
@@ -117,7 +123,9 @@ test.describe('화면 이동 로딩 화면', () => {
       await loadingHook(page, 'page:loading:start')
 
       const status = page.getByRole('status').filter({ hasText: '화면을 불러오는 중' })
-      await expect(status).toBeVisible()
+      // GPU 없는 CI에서는 받은 Rive 파일을 CPU로 읽느라 메인 스레드가 몇 초 멈출 수 있어(그동안 300ms 타이머가 돌지 못함),
+      // 기본 5초 대신 계기판과 같은 15초를 기다립니다. 300ms 기준 자체는 단위 테스트와 아래 "300ms 안" 검사가 봅니다.
+      await expect(status).toBeVisible({ timeout: 15_000 })
       const canvas = page.locator('.route-loader__canvas')
       await expect(canvas).toHaveAttribute('aria-hidden', 'true')
       await expect(canvas).toHaveClass(/route-loader__canvas--ready/, { timeout: 15_000 })
