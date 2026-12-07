@@ -8,6 +8,7 @@ test('화면·API·정적 파일 응답에 보안 헤더가 있고 X-Powered-By�
     expect(headers['x-content-type-options'], path).toBe('nosniff')
     expect(headers['referrer-policy'], path).toBe('strict-origin-when-cross-origin')
     expect(headers['permissions-policy'], path).toContain('camera=()')
+    // HSTS: 한 번 HTTPS로 온 브라우저가 1년 동안 HTTP로 접속하지 않게 하는 헤더(하위 도메인 포함)
     expect(headers['strict-transport-security'], path).toBe('max-age=31536000; includeSubDomains')
     expect(headers['x-powered-by'], path).toBeUndefined()
   }
