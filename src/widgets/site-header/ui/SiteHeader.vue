@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// [파일 설명] 머리글(sticky): 로고, 주요 메뉴, 한국 시각 시계, 애니메이션 정지 버튼, 로그인했으면 위험 알림 버튼·이름·로그아웃.
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { NuxtLink } from '#components'
 import { navigateTo } from '#imports'
@@ -11,19 +12,24 @@ import MotionToggle from './MotionToggle.vue'
 
 const session = useSession()
 const user = session.user
+// 웹 푸시 구독 상태와 켜고 끄기(공개 키는 세션 응답에 실려 옴)
 const push = usePush(() => session.pushPublicKey.value)
 const forgetSession = useForgetSession()
+// 시계. 서버가 그린 시각과 브라우저 시각이 달라 하이드레이션이 어긋나지 않도록, 마운트 뒤에 채웁니다(그 전에는 --:--:--).
 const now = ref<number | null>(null)
 let timer: ReturnType<typeof setInterval> | undefined
 
+// 로그인했으면 역할에 맞는 작업 화면 링크(관제 센터 또는 내 탈것)
 const workspace = computed(() => (user.value ? { to: homePathFor(user.value), label: user.value.role === 'operator' ? '관제 센터' : '내 탈것' } : null))
 
+// 1초마다 시계를 갱신합니다.
 onMounted(() => {
   now.value = Date.now()
   timer = setInterval(() => (now.value = Date.now()), 1000)
 })
 onBeforeUnmount(() => clearInterval(timer))
 
+// 로그아웃이 끝나면 이 기기의 이전 사람 데이터를 지우고 소개 화면으로 갑니다.
 async function onLoggedOut() {
   forgetSession()
   await navigateTo('/')
@@ -34,10 +40,12 @@ async function onLoggedOut() {
   <header class="site-header">
     <div class="site-header__inner">
       <NuxtLink to="/" class="site-header__brand">
+        <!-- 로고는 옆 글자 'KAO'가 이름을 말하므로 장식 이미지(alt="")로 둡니다. -->
         <img class="site-header__mark" src="/favicon.svg" alt="" width="28" height="28" />
         <span class="site-header__name">KAO</span>
         <span class="site-header__full">Kinetic Aero One</span>
       </NuxtLink>
+      <!-- 주요 메뉴(nav에 이름을 붙여 화면 낭독기의 영역 목록에 보임) -->
       <nav class="site-header__nav" aria-label="주요 메뉴">
         <ul>
           <li><NuxtLink to="/">소개</NuxtLink></li>
@@ -55,7 +63,9 @@ async function onLoggedOut() {
         <MotionToggle />
         <template v-if="user">
           <PushToggle :push="push" />
+          <!-- '로그인: '은 화면 낭독기에만 읽어 줍니다. -->
           <p class="site-header__user"><span class="visually-hidden">로그인: </span>{{ user.name }}</p>
+          <!-- 로그아웃 전에 이 브라우저의 알림 구독을 지웁니다(로그아웃 뒤에는 서버가 누군지 몰라 못 지움). -->
           <LogoutButton :before-logout="push.clear" @done="onLoggedOut" />
         </template>
       </div>
@@ -70,6 +80,8 @@ async function onLoggedOut() {
   z-index: 20;
   border-bottom: 1px solid var(--color-line);
   background: rgb(0 0 0 / 78%);
+
+  /* 뒤 내용이 흐리게 비치는 유리 효과 */
   backdrop-filter: blur(10px);
 }
 

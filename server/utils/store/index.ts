@@ -1,3 +1,5 @@
+// [파일 설명] 저장소 고르기: 환경 변수(DATABASE_URL)에 따라 Neon(Postgres) 또는 메모리 저장소를 쓰고, DB가 끊기면 대체 저장소로 넘깁니다.
+// 저장소는 인터페이스(types.ts의 Store) 하나로 다루므로 API 코드는 어느 저장소인지 몰라도 됩니다.
 import { createMemoryStore } from './memory'
 import { createPostgresStore } from './postgres'
 import { createResilientStore } from './resilient'

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// [파일 설명] 3D 관제 지도 위젯: 카메라 시점 고르기(전체·탈것별), 3D 지도와 HTML 이름표, 출처, 같은 내용의 주행 위치 표.
+// 3D 지도는 화면 가까이 올 때 받습니다(useLazyScene). 지도를 볼 수 없는 사람을 위해 같은 정보를 표(대체 콘텐츠)로 늘 함께 보여 줍니다.
 import { computed, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
 import type { FleetFrame } from '@shared/api'
 import { HEALTH_LABELS } from '@shared/api'
@@ -10,34 +12,47 @@ import { MAP_PLACES } from '../config/places'
 import { describeLocation } from '../lib/describe-location'
 import { layoutLabels } from '../lib/label-layout'
 
+// initialFollow: 처음 따라갈 탈것('all'이면 전체 보기), title: 패널 제목
 const { frame, initialFollow = 'all', title = '미니어처 관제 지도' } = defineProps<{ frame: FleetFrame; initialFollow?: string; title?: string }>()
 
 const id = useId()
 const canvas = useTemplateRef('canvas')
+// 이름표 요소들(탈것 id 또는 place:지명 id → 요소). 3D 장면이 프레임마다 위치를 옮깁니다.
 const labels = ref<Record<string, HTMLElement | null>>({})
+// 카메라 시점(라디오 버튼과 v-model로 이어짐)
 const follow = ref<string>(initialFollow)
 const { paused } = useMotion()
 
 const vehicles = computed(() => frame.vehicles)
 const gpsCount = computed(() => vehicles.value.filter((vehicle) => vehicle.gps !== null).length)
+// 캔버스의 대체 글자: 지도에 무엇이 있는지와 실제 위치는 아래 표에 있음을 알립니다.
 const description = computed(
   () =>
     `서울 도심 관제 지도. 광화문·남산·한강·여의도의 실제 도로와 높은 건물 사이를 ${vehicles.value.length}대의 미니어처가 각자의 경로로 달리고 있습니다. ` +
     (gpsCount.value > 0 ? `실차 GPS로 위치를 받는 ${gpsCount.value}대는 실제 위치에, 나머지는 ` : '') +
     `움직임이 보이도록 실제보다 ${frame.timeScale}배 빠르게 움직이며, 실제 위치와 상태는 지도 아래 표에 있습니다.`,
 )
-/** 실차 GPS가 경로 밖이면 바퀴 수·진행률은 시뮬레이션 값이라 표에 내지 않고, 실제 위치를 지명 기준으로 알립니다. */
+/**
+ * 실차 GPS가 경로 밖이면 바퀴 수·진행률은 시뮬레이션 값이라 표에 내지 않고, 실제 위치를 지명 기준으로 알립니다.
+ * FleetFrame['vehicles'][number]: 배열 원소 하나의 타입
+ */
 const offRoute = (vehicle: FleetFrame['vehicles'][number]) => vehicle.gps !== null && !vehicle.gps.onRoute
+// 표의 '위치 기준' 칸 글자
 const positionLabel = (vehicle: FleetFrame['vehicles'][number]) => {
   if (vehicle.positionSource === 'gps') return 'GPS'
   return vehicle.gps ? `GPS 경로 밖: ${describeLocation(vehicle.gps.lat, vehicle.gps.lng)}` : '시뮬레이션'
 }
 
-/** 이름표 크기(px). 글자(속도·상태)가 바뀌어 크기가 달라질 때만 ResizeObserver로 다시 잽니다. */
+/**
+ * 이름표 크기(px). 글자(속도·상태)가 바뀌어 크기가 달라질 때만 ResizeObserver로 다시 잽니다.
+ * 프레임마다 offsetWidth를 읽으면 브라우저가 레이아웃을 다시 계산해(강제 동기 레이아웃) 느려지므로 기억해 둡니다.
+ */
 const labelSizes = new Map<string, { width: number; height: number }>()
+// WeakMap: 요소가 사라지면 항목도 저절로 지워지는 Map(메모리 누수 방지)
 const labelKeys = new WeakMap<Element, string>()
 let sizeObserver: ResizeObserver | null = null
 
+// 함수 ref: :ref에 함수를 주면 Vue가 요소가 붙을 때 요소를, 떨어질 때 null을 넘겨 부릅니다. 이름표마다 크기 관찰을 걸고 뗍니다.
 const setLabel = (key: string) => (el: unknown) => {
   const element = el instanceof HTMLElement ? el : null
   const previous = labels.value[key]
@@ -46,6 +61,7 @@ const setLabel = (key: string) => (el: unknown) => {
   labels.value[key] = element
   labelSizes.delete(key)
   if (!element) return
+  // 관찰자는 처음 필요할 때 하나만 만들어 모든 이름표가 함께 씁니다.
   sizeObserver ??= new ResizeObserver((entries) => {
     for (const entry of entries) {
       const target = entry.target
@@ -57,6 +73,7 @@ const setLabel = (key: string) => (el: unknown) => {
   sizeObserver.observe(element)
 }
 
+// 기억한 크기가 없으면 한 번만 재서 기억합니다.
 const labelSize = (key: string) => {
   let size = labelSizes.get(key)
   if (!size) {
@@ -67,6 +84,7 @@ const labelSize = (key: string) => {
   return size
 }
 
+// 화면 가까이 오면 지도 장면 코드를 받아 만들고, 이름표 위치 계산과 탈것 고르기를 연결합니다.
 const { scene, drawable, stale } = useLazyScene(
   canvas,
   () => import('../lib/tracker-scene'),
@@ -77,6 +95,7 @@ const { scene, drawable, stale } = useLazyScene(
       playing: !paused.value,
       onProject(points, view) {
         // 탈것 이름표는 미니어처 위에 두고 서로 겹치면 위나 옆으로 비켜 세워 선으로 잇고, 지명은 이름표와 겹치면 숨깁니다.
+        // Vue의 반응형을 거치지 않고 style을 직접 바꿔 매 프레임 다시 그리기(렌더) 없이 움직입니다.
         for (const placement of layoutLabels(points, labelSize, follow.value === 'all' ? null : follow.value, view)) {
           const label = labels.value[placement.id]
           if (!label) continue
@@ -84,6 +103,7 @@ const { scene, drawable, stale } = useLazyScene(
           label.style.opacity = placement.shown ? '1' : '0'
           if (placement.id.startsWith('place:')) continue
           const { dx, dy } = placement.leader
+          // 연결선의 길이·각도를 CSS 변수로 넘깁니다(::after가 그림).
           label.style.setProperty('--leader-length', `${Math.hypot(dx, dy).toFixed(1)}px`)
           label.style.setProperty('--leader-angle', `${((Math.atan2(dy, dx) * 180) / Math.PI).toFixed(1)}deg`)
         }
@@ -92,6 +112,7 @@ const { scene, drawable, stale } = useLazyScene(
         follow.value = vehicleId
       },
     })
+    // 처음부터 따라갈 탈것이 있으면 그 시점으로 시작합니다.
     if (follow.value !== 'all') created.setFollow(follow.value)
     return created
   },
@@ -99,6 +120,7 @@ const { scene, drawable, stale } = useLazyScene(
 
 const reload = () => window.location.reload()
 
+// 새 프레임이 오면 장면에 넣습니다(0.5초마다).
 watch(
   () => frame,
   (next) => scene.value?.setFrame(next),
@@ -106,6 +128,7 @@ watch(
 watch(follow, (value) => scene.value?.setFollow(value === 'all' ? null : value))
 watch(paused, (value) => scene.value?.setPlaying(!value))
 
+// 이름표 크기 관찰을 멈춥니다(장면 정리는 useLazyScene이 함).
 onBeforeUnmount(() => sizeObserver?.disconnect())
 </script>
 
@@ -116,6 +139,7 @@ onBeforeUnmount(() => sizeObserver?.disconnect())
         <p class="hud-label">Live Tracking · 지도 {{ frame.timeScale }}배속</p>
         <h2 :id="`${id}-title`" class="tracker__title">{{ title }}</h2>
       </div>
+      <!-- 카메라 시점은 라디오 버튼 묶음이라 키보드로도 고를 수 있습니다. -->
       <fieldset class="tracker__follow">
         <legend class="hud-label">카메라 시점</legend>
         <label>
@@ -130,12 +154,14 @@ onBeforeUnmount(() => sizeObserver?.disconnect())
     </div>
 
     <div class="tracker__stage">
+      <!-- 3D 지도(그림 하나로 읽힘) -->
       <canvas v-if="drawable" ref="canvas" class="tracker__canvas" role="img" :aria-label="description" />
       <p v-else-if="stale" class="tracker__fallback">
         새 버전이 배포되어 3D 지도를 불러오지 못했습니다. 새로 고치면 다시 보입니다. 위치는 아래 표에서 확인할 수 있습니다.
         <HudButton size="sm" class="tracker__reload" @click="reload">새로 고침</HudButton>
       </p>
       <p v-else class="tracker__fallback">이 브라우저에서는 3D 지도를 그릴 수 없습니다(WebGL 미지원). 아래 표에서 위치를 확인해 주세요.</p>
+      <!-- 이름표는 꾸밈이라 화면 낭독기에서 숨깁니다(같은 정보가 표에 있음). -->
       <div v-if="drawable" class="tracker__labels" aria-hidden="true">
         <span v-for="place in MAP_PLACES" :key="place.id" :ref="setLabel(`place:${place.id}`)" class="tracker__place">{{ place.name }}</span>
         <div
@@ -154,10 +180,12 @@ onBeforeUnmount(() => sizeObserver?.disconnect())
       <div class="tracker__footer">
         <!-- 지도 데이터 출처는 OpenStreetMap 재단 지침대로 지도 위에 둡니다(다른 자료의 출처는 README). -->
         <p v-if="drawable" class="tracker__attribution">지도 데이터 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a></p>
+        <!-- 조작 안내는 마우스·터치용이라 숨기고, 키보드 사용자는 위의 시점 버튼과 표를 씁니다. -->
         <p class="tracker__hint hud-label" aria-hidden="true">끌어서 회전 · 휠로 확대 · 탈것을 누르면 따라가기</p>
       </div>
     </div>
 
+    <!-- 주행 위치 표: 3D 지도의 대체 콘텐츠. 스크롤되는 영역이라 키보드 초점과 이름을 줍니다. -->
     <div class="tracker__table-wrap" role="region" :aria-labelledby="`${id}-caption`" tabindex="0">
       <table class="tracker__table">
         <caption :id="`${id}-caption`" class="hud-label">

@@ -1,3 +1,4 @@
+// [파일 설명] 메모리 저장소: DB 없이 Map·배열에 기록을 둡니다. 로컬 개발·테스트·공개 데모(Cloudflare Worker)와, 운영 DB가 끊겼을 때의 대체 저장소로 씁니다.
 import { RETENTION } from '../retention'
 import { ACK_TIMEOUT, isLiveIssueId, isPendingCommand } from '../sim/live'
 import type { ActionRecord, LiveIssueRecord, LiveReading } from '../sim/types'

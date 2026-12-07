@@ -1,3 +1,5 @@
+// [파일 설명] 로그인 세션: 서명한 쿠키를 만들고 읽어 로그인한 사람을 알아냅니다. HMAC(비밀 키로 만든 서명) 덕분에 쿠키를 고치면 바로 알아챕니다.
+// 쿠키 설정: httpOnly(자바스크립트가 읽지 못함), secure(https에서만), sameSite=lax(다른 사이트의 POST에는 쿠키를 붙이지 않음)
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { H3Event } from 'h3'
 import { createError, deleteCookie, getCookie, getRequestHeader, getRequestIP, getRequestURL, setCookie } from 'h3'

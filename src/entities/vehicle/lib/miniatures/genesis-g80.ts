@@ -1,3 +1,5 @@
+// [파일 설명] Genesis G80 직접 만든 모형. 실제 3D 모델(GLB)을 받기 전·받지 못했을 때 보입니다.
+// 숫자는 모두 실제 치수(m)입니다. 옆모습 점(x, y)은 +x가 앞, +y가 위이고, 상자 위치의 셋째 값은 좌우(z)입니다.
 import { Group } from 'three'
 import { box, carWheel, createMaterials, extrudeProfile, frontPlate, sillWithArches } from './parts'
 import type { Miniature, Point2 } from './parts'
@@ -11,9 +13,11 @@ export function createGenesisG80(paintHex: string): Miniature {
   const m = createMaterials(paintHex)
   const root = new Group()
   const wheelRadius = 0.345
+  // 바퀴 자리 원호: 앞·뒤 바퀴 중심(x)과 판낼 반지름
   const front = { x: 1.62, y: wheelRadius, radius: 0.4 }
   const rear = { x: -1.39, y: wheelRadius, radius: 0.4 }
 
+  // 몸체 옆모습: 앞 범퍼 아래에서 시작해 보닛·지붕·트렁크를 지나 뒤 범퍼까지. 마지막에 바닥선과 바퀴 자리를 잇습니다.
   const body: Point2[] = [
     [2.42, 0.2],
     [2.5, 0.34],
@@ -87,6 +91,7 @@ export function createGenesisG80(paintHex: string): Miniature {
   root.add(box([0.04, 0.1, 1.5], [2.47, 0.27, 0], m.trim))
   root.add(box([0.06, 0.12, 1.4], [-2.48, 0.3, 0], m.trim))
 
+  // 앞뒤 축 × 좌우 = 바퀴 네 개. 20개 살 휠
   const wheels: Miniature['wheels'] = []
   for (const axle of [front, rear]) {
     for (const side of [1, -1] as const) {

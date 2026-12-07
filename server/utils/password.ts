@@ -1,3 +1,5 @@
+// [파일 설명] 비밀번호 해시(scrypt). scrypt는 일부러 느리고 메모리를 많이 쓰는 해시라, 해시가 새어도 비밀번호를 하나씩 맞혀 보기 어렵습니다.
+// salt(무작위 값)를 섞어 같은 비밀번호도 계정마다 다른 해시가 됩니다. 비교는 timingSafeEqual(걸린 시간으로 정답을 짐작할 수 없게)
 import { randomBytes, scrypt, scryptSync, timingSafeEqual } from 'node:crypto'
 
 const KEY_LENGTH = 32

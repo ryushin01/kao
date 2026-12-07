@@ -1,3 +1,4 @@
+// [파일 설명] GET /api/vehicles/:id/history?metric=coolant&minutes=10 — 지표 이력(그래프에 쓸 120점).
 import { createError, defineEventHandler, getQuery, getRouterParam, setResponseHeader } from 'h3'
 import type { HistoryResponse } from '../../../../src/shared/api/contract'
 import { todaysActions } from '../../../utils/fleet'
@@ -6,13 +7,15 @@ import { computeHistory, dayStartOf } from '../../../utils/sim/engine'
 import { LIVE_READING_MAX_AGE } from '../../../utils/sim/live'
 import { requireUser } from '../../../utils/session'
 
+// 고를 수 있는 기간(분)과 돌려줄 점의 수
 const RANGES = new Set([10, 30, 60])
 const POINTS = 120
 
-/** 지표 이력. 실차 측정값이 있던 시각은 그 값을, 없던 시각은 시뮬레이션을 다시 계산해 씁니다. */
+/** 지표 이력. 실차 측정값이 있던 시각은 그 값을, 없던 시각은 시뮬레이션을 다시 계산해 씁니다(시뮬레이션은 시간의 순수 함수라 과거도 다시 계산할 수 있음). */
 export default defineEventHandler(async (event): Promise<HistoryResponse> => {
   const user = await requireUser(event)
   const vehicleId = getRouterParam(event, 'id') ?? ''
+  // 볼 수 없는 탈것은 있는지조차 알리지 않도록 404로 답합니다.
   if (!user.vehicleIds.includes(vehicleId)) throw createError({ statusCode: 404, message: '볼 수 없는 탈것입니다.' })
   const query = getQuery(event)
   const minutes = Number(query.minutes ?? 10)

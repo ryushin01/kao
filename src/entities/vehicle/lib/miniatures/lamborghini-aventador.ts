@@ -1,3 +1,5 @@
+// [파일 설명] Lamborghini Aventador 직접 만든 모형. 실제 3D 모델(GLB)을 받기 전·받지 못했을 때 보입니다.
+// 숫자는 모두 실제 치수(m)입니다. 옆모습 점(x, y)은 +x가 앞, +y가 위입니다.
 import { Group } from 'three'
 import { box, carWheel, createMaterials, extrudeProfile, frontPlate, sillWithArches } from './parts'
 import type { Miniature, Point2 } from './parts'

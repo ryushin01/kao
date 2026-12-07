@@ -1,3 +1,5 @@
+// [파일 설명] 관제 프레임 만들기와 원격 조치 보내기. 저장소(DB)에서 기록을 읽어 시뮬레이션 엔진(sim/engine.ts)에 넘깁니다.
+// 0.5초마다 여러 연결이 프레임을 만들므로, 읽은 기록을 1.5초 동안 인스턴스 메모리에 기억해 DB 요청을 줄입니다.
 import { randomUUID } from 'node:crypto'
 import type { ActionCode, RemoteActionResponse, SessionUser } from '../../src/shared/api/contract'
 import { VEHICLE_SPECS } from './fleet-specs'

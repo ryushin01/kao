@@ -1,5 +1,7 @@
+// [파일 설명] 탈것 분류(세단·슈퍼카 등)의 이름·설명·대표 모델입니다. 소개 화면의 분류 버튼과 관제 센터의 분류 필터가 씁니다.
 import type { VehicleKind, VehicleModelId } from '@shared/api'
 
+/** 분류 하나 */
 export interface VehicleCategory {
   kind: VehicleKind
   label: string
@@ -11,7 +13,7 @@ export interface VehicleCategory {
   representative: VehicleModelId
 }
 
-/** 탈것 분류. 같은 분류에 탈것이 늘어나도 이 목록과 순서를 그대로 씁니다. */
+/** 탈것 분류. 같은 분류에 탈것이 늘어나도 이 목록과 순서를 그대로 씁니다. readonly 배열이라 실수로 push할 수 없습니다. */
 export const VEHICLE_CATEGORIES: readonly VehicleCategory[] = [
   { kind: 'sedan', label: '세단', description: '도심과 고속도로를 오가는 일상용 승용차', representative: 'genesis-g80' },
   { kind: 'supercar', label: '슈퍼카', description: '고출력 엔진과 카본 세라믹 브레이크를 쓰는 고성능 차', representative: 'lamborghini-aventador' },
@@ -22,4 +24,6 @@ export const VEHICLE_CATEGORIES: readonly VehicleCategory[] = [
   { kind: 'mpv', label: 'MPV', description: '넓은 실내에 여럿이 타는 다인승 차', representative: 'toyota-alphard' },
 ]
 
+// 분류 → 한국어 이름 표. Object.fromEntries는 [키, 값] 쌍 배열을 객체로 바꿉니다.
+// 그 결과 타입이 일반 객체로 넓어져, 모든 분류가 들어 있음을 as로 알려 줍니다(목록이 모든 분류를 담는 것은 categories.test.ts가 확인).
 export const CATEGORY_LABELS = Object.fromEntries(VEHICLE_CATEGORIES.map((category) => [category.kind, category.label])) as Record<VehicleKind, string>

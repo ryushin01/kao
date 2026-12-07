@@ -1,3 +1,4 @@
+// [파일 설명] 실차 수신 API(/api/ingest/*)의 인증: Authorization: Bearer 토큰이 공용 토큰인지, 어느 탈것에 묶인 장치 토큰인지 가립니다.
 import { timingSafeEqual } from 'node:crypto'
 import { createError, getRequestHeader } from 'h3'
 import type { H3Event } from 'h3'

@@ -1,10 +1,14 @@
+// [파일 설명] Rive 계기판을 언제·어떻게 미리 받을지 정합니다. Rive 런타임은 이 파일에서 동적 import로만 가져와 첫 화면에 넣지 않습니다.
 import { FIRST_USE_FALLBACK_MS, whenIdleAfterFirstUse } from '@shared/lib'
 import type { DrivingUiPlayer, DrivingUiPlayerOptions } from './rive-player'
 
 /** 첫 화면을 다 받은 뒤 사용자가 아무것도 하지 않아도 이만큼 지나면 받습니다. */
 export const PRELOAD_FALLBACK_MS = FIRST_USE_FALLBACK_MS
 
-/** 데이터 절약 모드면 큰 로딩 화면 파일(4MB)과 런타임을 받지 않습니다. */
+/**
+ * 데이터 절약 모드면 큰 로딩 화면 파일(4MB)과 런타임을 받지 않습니다.
+ * navigator.connection은 일부 브라우저에만 있어 타입이 없으므로 unknown으로 받아 차례로 좁혀 읽습니다.
+ */
 export function prefersSavingData(nav: object = navigator): boolean {
   const connection: unknown = 'connection' in nav ? nav.connection : undefined
   return typeof connection === 'object' && connection !== null && 'saveData' in connection && connection.saveData === true
@@ -24,6 +28,7 @@ export interface DrivingUiAssets {
   createPlayer(canvas: HTMLCanvasElement, options: DrivingUiPlayerOptions): DrivingUiPlayer
 }
 
+// 받는 중(Promise)과 받은 결과
 let loading: Promise<DrivingUiAssets> | undefined
 let loaded: DrivingUiAssets | undefined
 

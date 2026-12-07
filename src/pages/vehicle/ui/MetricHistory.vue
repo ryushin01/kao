@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// [파일 설명] 지표 이력 패널: 지표·기간(10·30·60분)을 고르면 서버에서 기록을 받아 선 그래프와 기록 표로 보여 줍니다.
+// 10초마다 새로 받고, 탭이 숨겨진 동안에는 받지 않습니다.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import { fetchHistory } from '@shared/api'
 import type { HistoryResponse, MetricReading } from '@shared/api'
@@ -6,20 +8,28 @@ import { formatNumber, useEventListener } from '@shared/lib'
 import { HudPanel, LineChart } from '@shared/ui'
 import type { ChartThreshold } from '@shared/ui'
 
-/** live: 지금 실차 신호가 들어오는 탈것 */
+// live: 지금 실차 신호가 들어오는 탈것
 const props = defineProps<{ vehicleId: string; metrics: MetricReading[]; live?: boolean }>()
 
 const id = useId()
+// 고를 수 있는 기간(분). as const라 타입이 10 | 30 | 60이 됩니다.
 const RANGES = [10, 30, 60] as const
+// 경고 기준이 있는 지표(처음 고를 지표 후보)
 const watched = computed(() => props.metrics.filter((metric) => metric.warn !== null))
+// 처음에는 기준이 있는 첫 지표, 없으면 첫 지표
 const metricKey = ref(watched.value[0]?.key ?? props.metrics[0]?.key ?? 'speed')
+// (typeof RANGES)[number]: 배열 원소들의 타입(10 | 30 | 60)
 const minutes = ref<(typeof RANGES)[number]>(10)
+// 받은 기록. 통째로 바뀌므로 shallowRef
 const history = shallowRef<HistoryResponse | null>(null)
 const loading = ref(false)
 const error = ref('')
+// 10초 주기 타이머
 let timer: ReturnType<typeof setInterval> | undefined
 
+// 고른 지표의 지금 값과 기준
 const metric = computed(() => props.metrics.find((item) => item.key === metricKey.value))
+// 그래프에 그릴 경고·위험 기준선
 const thresholds = computed<ChartThreshold[]>(() => {
   const current = metric.value
   if (!current) return []
@@ -43,8 +53,10 @@ const sourceNote = computed(() => {
 
 /** 지금 그림이 어느 지표·기간의 것인지 */
 let shownKey = ''
+// 보내는 중인 요청의 취소 손잡이
 let inflight: AbortController | null = null
 
+/** 고른 지표·기간의 기록을 받습니다. */
 async function load() {
   // 고른 지표·기간이 바뀌거나 다시 받으면 먼저 보낸 요청은 취소합니다(늦게 온 옛 응답이 새 그림을 덮지 않게).
   inflight?.abort()
@@ -60,11 +72,13 @@ async function load() {
     shownKey = key
     error.value = ''
   } catch (cause) {
+    // 취소해서 난 오류는 사용자에게 알릴 일이 아닙니다.
     if (request.signal.aborted) return
     // 다른 지표의 그림이 남아 오해하지 않도록, 고른 것이 바뀐 뒤 실패하면 그림을 지웁니다.
     if (shownKey !== key) history.value = null
     error.value = cause instanceof Error ? cause.message : '기록을 불러오지 못했습니다.'
   } finally {
+    // 마지막 요청일 때만 '불러오는 중'을 끕니다(앞선 요청이 늦게 끝나 새 요청의 상태를 끄지 않게).
     if (inflight === request) {
       inflight = null
       loading.value = false
@@ -92,6 +106,7 @@ onBeforeUnmount(() => {
   clearInterval(timer)
   inflight?.abort()
 })
+// 지표나 기간을 바꾸면 바로 다시 받습니다.
 watch([metricKey, minutes], load)
 </script>
 
@@ -102,6 +117,7 @@ watch([metricKey, minutes], load)
       <div class="history__field">
         <label :for="`${id}-metric`">지표</label>
         <div class="history__select">
+          <!-- 네이티브 <select>라 키보드·화면 낭독기가 그대로 동작합니다. 화살표 그림만 직접 그립니다(아래 svg). -->
           <select :id="`${id}-metric`" v-model="metricKey">
             <option v-for="item in metrics" :key="item.key" :value="item.key">{{ item.label }}</option>
           </select>
@@ -110,6 +126,7 @@ watch([metricKey, minutes], load)
           </svg>
         </div>
       </div>
+      <!-- 기간은 라디오 버튼 묶음 -->
       <fieldset class="history__range">
         <legend>기간</legend>
         <label v-for="range in RANGES" :key="range">
@@ -160,7 +177,10 @@ watch([metricKey, minutes], load)
   font-size: 0.875rem;
 }
 
-/* 셀렉트 좌우 간격: 화살표와 칸 오른쪽 끝 사이를 글자와 칸 왼쪽 끝 사이(테두리 1px + 안쪽 여백)와 같게 둡니다. */
+/*
+  셀렉트 좌우 간격: 화살표와 칸 오른쪽 끝 사이를 글자와 칸 왼쪽 끝 사이(테두리 1px + 안쪽 여백)와 같게 둡니다.
+  appearance: none으로 브라우저 기본 화살표를 지우고 직접 그린 화살표를 겹칩니다.
+*/
 .history__select {
   position: relative;
 }

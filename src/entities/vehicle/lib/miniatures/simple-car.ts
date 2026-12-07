@@ -1,11 +1,10 @@
+// [파일 설명] 옆모습 윤곽으로 만드는 단순한 자동차 미니어처. 실제 3D 모델을 받기 전과 받지 못했을 때 보이는 모형이라,
+// 몸체·유리 온실·지붕·램프·바퀴만 실제 치수(m)로 둡니다. +x가 앞, +y가 위입니다.
 import { Group } from 'three'
 import { box, carWheel, createMaterials, extrudeProfile, frontPlate, sillWithArches } from './parts'
 import type { Materials, Miniature, Point2 } from './parts'
 
-/**
- * 옆모습 윤곽으로 만드는 단순한 자동차 미니어처. 실제 3D 모델을 받기 전과 받지 못했을 때 보이는 모형이라,
- * 몸체·유리 온실·지붕·램프·바퀴만 실제 치수(m)로 둡니다. +x가 앞, +y가 위입니다.
- */
+/** 단순 자동차 모양 설명서 */
 export interface SimpleCarShape {
   length: number
   /** 몸체 폭(m) */
@@ -31,28 +30,33 @@ export interface SimpleCarShape {
   lamps: { front: number; rear: number; width: number }
   rim: 'bright' | 'dark'
   spokes: number
-  /** 몸체 장식(전용 부품) */
+  /** 몸체 장식(모델 전용 부품) */
   extras?: (root: Group, materials: Materials) => void
 }
 
+/** 설명서대로 모형을 만듭니다. */
 export function createSimpleCar(shape: SimpleCarShape, paintHex: string): Miniature {
   const m = createMaterials(paintHex)
   const root = new Group()
   const [frontAxle, rearAxle] = shape.axles
+  // 바퀴 자리 원호: 바퀴보다 5cm 크게 파냅니다.
   const arches = [frontAxle, rearAxle].map((x) => ({ x, y: shape.wheelRadius, radius: shape.wheelRadius + 0.05 }))
   const half = shape.length / 2
+  // 몸체 윤곽 + 바퀴 자리를 판 바닥선을 이어 닫힌 옆모습을 만듭니다.
   const body: Point2[] = [...shape.body, ...sillWithArches(-(half - 0.12), half - 0.12, shape.sill, arches)]
   root.add(extrudeProfile(body, shape.width, m.paint, 0.07))
   root.add(extrudeProfile(shape.cabin, shape.cabinWidth, m.glass, 0.05))
   if (shape.roof) root.add(extrudeProfile(shape.roof, shape.cabinWidth - 0.03, m.paint, 0.03))
   if (shape.grille) root.add(frontPlate(shape.grille, 0.05, m.darkMetal, half - 0.01))
 
+  // 좌우(+1, -1)에 전조등·후미등
   for (const side of [1, -1] as const) {
     root.add(box([0.03, 0.04, shape.lamps.width], [half - 0.02, shape.lamps.front, side * (shape.width / 2 - shape.lamps.width / 2 - 0.05)], m.headlight))
     root.add(box([0.03, 0.05, shape.width * 0.32], [-half + 0.02, shape.lamps.rear, side * shape.width * 0.28], m.taillight))
   }
   shape.extras?.(root, m)
 
+  // 앞뒤 축 × 좌우 = 바퀴 네 개
   const wheels: Miniature['wheels'] = []
   for (const x of shape.axles) {
     for (const side of [1, -1] as const) {

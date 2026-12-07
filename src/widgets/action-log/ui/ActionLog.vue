@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// [파일 설명] 원격 조치 기록 패널: 보낸 명령과 차량의 결과(전송·완료·실패)를 최근 것부터 limit개 보여 줍니다.
 import { computed, useId } from 'vue'
 import { ACTIONS } from '@shared/api'
 import type { ActionLogEntry } from '@shared/api'
@@ -6,20 +7,25 @@ import { formatClock, toIsoString } from '@shared/lib'
 import { HudPanel } from '@shared/ui'
 
 const { entries, limit = 8, title = '원격 조치 기록' } = defineProps<{ entries: ActionLogEntry[]; limit?: number; title?: string }>()
+// 단계의 한국어 이름. ActionLogEntry['phase']는 그 타입의 phase 속성 타입('sent' | 'completed' | 'failed')입니다.
 const PHASE_LABELS: Record<ActionLogEntry['phase'], string> = { sent: '전송', completed: '완료', failed: '실패' }
 
 const id = useId()
+// 최근 limit개만(목록이 길어지지 않게)
 const visible = computed(() => entries.slice(0, limit))
 </script>
 
 <template>
   <HudPanel class="action-log" :labelledby="`${id}-title`">
     <h2 :id="`${id}-title`" class="action-log__title">{{ title }}</h2>
+    <!-- ol(순서 있는 목록): 시간 순서가 의미 있는 기록이라 -->
     <ol v-if="visible.length" class="action-log__list">
+      <!-- data-phase로 단계별 색을 고릅니다. -->
       <li v-for="entry in visible" :key="entry.id" :data-phase="entry.phase">
         <time :datetime="toIsoString(entry.at)" class="tabular hud-label">{{ formatClock(entry.at) }}</time>
         <span class="action-log__phase">{{ PHASE_LABELS[entry.phase] }}</span>
         <span class="action-log__message">{{ entry.message }}</span>
+        <!-- 화면에는 문장만 보이고, 화면 낭독기에는 조치 이름도 덧붙여 읽어 줍니다. -->
         <span class="visually-hidden">({{ ACTIONS[entry.action].label }})</span>
       </li>
     </ol>

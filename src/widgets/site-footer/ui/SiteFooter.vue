@@ -1,8 +1,8 @@
 <script setup lang="ts">
-/**
- * 3D 모델·로딩 화면 Rive 애니메이션(CC BY 4.0)과 지도 데이터(© OpenStreetMap 기여자, ODbL)의 출처는 README에 적고, 여기서는 그 표로 잇습니다.
- * 지도 데이터는 OpenStreetMap 재단의 출처 표시 지침대로 관제 지도 위에도 출처를 띄웁니다.
- */
+// [파일 설명] 바닥글: 가상 데이터 안내, 상표 안내, 출처 링크.
+// 3D 모델·로딩 화면 Rive 애니메이션(CC BY 4.0)과 지도 데이터(© OpenStreetMap 기여자, ODbL)의 출처는 README에 적고, 여기서는 그 표로 잇습니다.
+// 지도 데이터는 OpenStreetMap 재단의 출처 표시 지침대로 관제 지도 위에도 출처를 띄웁니다.
+// README의 '출처' 절(#출처는 GitHub가 제목에 붙이는 앵커)
 const SOURCES_URL = 'https://github.com/ryushin01/kao#출처'
 </script>
 

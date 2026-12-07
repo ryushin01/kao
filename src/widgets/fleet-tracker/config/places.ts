@@ -1,4 +1,5 @@
-/** 관제 지도에 이름을 띄우는 곳. 길을 찾는 데 도움이 되는 몇 곳만 둡니다(꾸밈용이라 보조기기에서는 숨김). */
+// [파일 설명] 관제 지도에 이름을 띄우는 곳(지명)과 위도·경도. 길을 찾는 데 도움이 되는 몇 곳만 둡니다(꾸밈용이라 보조기기에서는 숨김).
+// 위치 설명(describe-location.ts)도 이 목록을 기준점으로 씁니다.
 export const MAP_PLACES: ReadonlyArray<{ id: string; name: string; lat: number; lng: number }> = [
   { id: 'gwanghwamun', name: '광화문', lat: 37.5759, lng: 126.9769 },
   { id: 'city-hall', name: '서울시청', lat: 37.5663, lng: 126.9779 },

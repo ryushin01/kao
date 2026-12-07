@@ -1,6 +1,8 @@
+// [파일 설명] 테스트와 Storybook 스토리에서 쓰는 가상 관제 데이터(픽스처)입니다. 서버 없이 화면 조각을 그려 볼 때 씁니다.
+// 픽스처: 테스트마다 같은 입력을 주려고 미리 만들어 둔 고정 데이터를 부르는 말입니다.
 import type { FleetFrame, Issue, MetricReading, VehicleSnapshot } from '../api'
 
-/** 테스트와 스토리에서 쓰는 가상 데이터 */
+// 경고 상태의 냉각수 온도 지표(경고 105, 위험 115 사이 값)
 export const metricFixture: MetricReading = {
   key: 'coolant',
   label: '냉각수 온도',
@@ -15,6 +17,7 @@ export const metricFixture: MetricReading = {
   state: 'warning',
 }
 
+// 조치가 필요한 시뮬레이션 문제 하나. 시각은 Date.UTC로 고정해 시간대와 상관없이 같은 값이 됩니다.
 export const issueFixture: Issue = {
   id: 'kao-0001-coolant-1',
   vehicleId: 'kao-0001',
@@ -30,6 +33,7 @@ export const issueFixture: Issue = {
 
 /** 실차 측정값이 기준을 넘어 연 문제. 명령을 보내고 차량 응답을 기다리는 중 */
 export const liveIssueFixture: Issue = {
+  // ...issueFixture: 위 문제를 복사한 뒤 아래 속성만 바꿉니다(전개 문법).
   ...issueFixture,
   id: 'live-kao-0001-coolant-1794464400000',
   source: 'live',
@@ -37,6 +41,7 @@ export const liveIssueFixture: Issue = {
   stage: 'awaiting',
 }
 
+// 세단 한 대(경고 1건)
 export const vehicleFixture: VehicleSnapshot = {
   id: 'kao-0001',
   modelId: 'genesis-g80',

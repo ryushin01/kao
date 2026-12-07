@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// [파일 설명] 소개 화면(/): 블랙홀 배경, 첫 화면(제목·요약·차례), 네 장(관측·감지·조치·미니어처), 마지막 안내.
+// 로그인하지 않아도 보는 화면이라 /api/showroom(위치·회원 정보를 뺀 요약)만 받습니다. Lighthouse 네 범주 100점을 지키는 화면이라
+// three.js·WebGL은 첫 로딩 뒤로 미룹니다(블랙홀은 첫 사용 뒤 한가할 때, 미니어처는 화면 가까이 올 때).
 import { computed, ref, watch } from 'vue'
 import { NuxtLink } from '#components'
 import { useFetch, useHead } from '#imports'
@@ -12,9 +15,11 @@ import { VehicleShowcase } from '@widgets/vehicle-showcase'
 
 useHead({ title: 'KAO — 돌이킬 수 없는 지점에 닿기 전에' })
 
+// 서버 렌더링 때 받아 HTML에 실어 보냅니다(key로 다른 화면과 구별).
 const { data } = await useFetch<ShowroomResponse>('/api/showroom', { key: 'showroom' })
 const vehicles = computed(() => data.value?.vehicles ?? [])
 const summary = computed(() => data.value?.summary ?? null)
+// DB 대체 안내를 켤지 이 응답으로 정합니다(소개 화면은 세션을 묻지 않음). immediate: 지금 값으로 바로 한 번
 const demoFallback = useDemoFallback()
 watch(
   () => data.value?.demoFallback,
@@ -25,11 +30,14 @@ watch(
 )
 // 분류를 고르면 그 분류의 대표 모델을 턴테이블에 올립니다.
 const selectedKind = ref<VehicleKind>('supercar')
+// 고른 분류 정보. 목록에 늘 있는 분류라 !로 '반드시 있음'을 알립니다.
 const category = computed(() => VEHICLE_CATEGORIES.find((item) => item.kind === selectedKind.value)!)
 // 분류마다 대표 모델의 등록 탈것이 관제 지도에서 달리므로, 그 탈것의 도장·속도로 턴테이블에 올립니다.
 const selected = computed(() => vehicles.value.find((vehicle) => vehicle.modelId === category.value.representative) ?? vehicles.value[0])
 
+// 조치 목록 순서. Object.keys는 string[]을 돌려줘 조치 코드 타입으로 알려 줍니다.
 const actionCodes = Object.keys(ACTIONS) as ActionCode[]
+// 차례(앵커 링크)와 각 장의 번호·영문 이름
 const chapters = [
   { id: 'observe', no: '01', en: 'Observe' },
   { id: 'detect', no: '02', en: 'Detect' },
@@ -40,8 +48,10 @@ const chapters = [
 
 <template>
   <div class="home">
+    <!-- 블랙홀 배경(꾸밈, aria-hidden) -->
     <EventHorizon />
 
+    <!-- section에 제목 id를 이어(aria-labelledby) 화면 낭독기의 영역 목록에 이름이 보이게 합니다. -->
     <section class="hero" aria-labelledby="hero-title">
       <p class="hud-label hero__eyebrow">Kinetic Aero One · 실시간 탈것 관제</p>
       <h1 id="hero-title" class="hero__title">
@@ -71,6 +81,7 @@ const chapters = [
           <dd class="tabular">0.5<span>초</span></dd>
         </div>
       </dl>
+      <!-- 같은 화면 안의 장으로 가는 차례 -->
       <nav class="hero__chapters" aria-label="소개 차례">
         <ol>
           <li v-for="chapter in chapters" :key="chapter.id">
@@ -139,6 +150,7 @@ const chapters = [
             세단·슈퍼카·슈퍼바이크·자전거·전기자동차·SUV·MPV 일곱 분류마다 대표 모델을 실제 모양 그대로 미니어처로 만들었습니다. 바퀴는 실제 속도에 맞춰 구르고,
             모터사이클은 코너에서 기울기 센서 값만큼 눕습니다.
           </p>
+          <!-- 분류 고르기: 라디오 버튼 묶음 -->
           <fieldset v-if="vehicles.length" class="model-picker">
             <legend class="hud-label">분류 고르기</legend>
             <label v-for="item in VEHICLE_CATEGORIES" :key="item.kind">
@@ -164,6 +176,7 @@ const chapters = [
             </div>
           </dl>
         </div>
+        <!-- 고른 분류의 대표 탈것을 턴테이블에 올립니다(화면 가까이 올 때 3D를 받음). -->
         <VehicleShowcase v-if="selected" :vehicle="selected" />
       </HudPanel>
     </section>
@@ -313,7 +326,10 @@ const chapters = [
   min-height: 92svh;
   padding-block: var(--space-16);
 
-  /* 첫 화면 아래의 장은 화면 가까이 올 때 배치합니다(첫 로딩의 스타일·배치 계산을 줄임). 크기는 최소 높이로 어림하고, 한 번 그린 뒤에는 그린 크기를 씁니다(auto). */
+  /*
+    첫 화면 아래의 장은 화면 가까이 올 때 배치합니다(content-visibility: auto, 첫 로딩의 스타일·배치 계산을 줄임).
+    크기는 최소 높이로 어림하고, 한 번 그린 뒤에는 그린 크기를 씁니다(contain-intrinsic-size: auto).
+  */
   content-visibility: auto;
   contain-intrinsic-size: auto 92svh;
 }

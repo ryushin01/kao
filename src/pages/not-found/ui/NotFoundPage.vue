@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// [파일 설명] 오류 화면(404·500). Nuxt 오류 화면은 앱 레이아웃(AppRoot) 밖에서 그려지므로 헤더·푸터·본문 바로가기를 직접 둡니다.
 import { computed, onMounted } from 'vue'
 import { useHead } from '#imports'
 import { initMotionPreference } from '@shared/lib'
@@ -6,7 +7,7 @@ import { SiteFooter } from '@widgets/site-footer'
 import { SiteHeader } from '@widgets/site-header'
 import { EventHorizon } from '@widgets/event-horizon'
 
-/** Nuxt 오류 화면. 앱 레이아웃 밖에서 그려지므로 헤더와 푸터를 직접 둡니다. */
+// Nuxt가 넘긴 오류(상태 코드)
 const props = defineProps<{ error: { statusCode?: number; statusMessage?: string } }>()
 
 const notFound = computed(() => props.error.statusCode === 404)
@@ -33,6 +34,7 @@ useHead({ title: () => `${notFound.value ? '찾을 수 없음' : '오류'} — K
             : '잠시 뒤 다시 시도해 주세요. 계속되면 관제 센터에서 처음부터 다시 열어 주세요.'
         }}
       </p>
+      <!-- NuxtLink가 아닌 보통 링크: 오류 상태의 앱을 버리고 관제 센터를 새로 엽니다. -->
       <a href="/fleet" class="not-found__link">관제 센터로 돌아가기</a>
     </div>
   </main>

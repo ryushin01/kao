@@ -1,3 +1,8 @@
+// [파일 설명] 서울 도심 3D 관제 지도 장면. OpenStreetMap 도로·한강·높은 건물 사이를 미니어처가 실제 경로를 따라 달립니다.
+// 장면 좌표 1은 실제 200m이고, 미니어처는 멀리서도 보이도록 카메라 거리에 맞춰 화면 크기를 일정하게 둡니다.
+// 미니어처·상태 고리·주행 꼬리는 지도 위에 겹쳐 그리는 장면(stage.overlay)에 두어 건물에 가려지지 않습니다.
+// 이 파일은 three.js를 쓰므로 FleetTracker가 화면 가까이 왔을 때만 동적 import로 받습니다.
+// 위치는 서버가 0.5초마다 주지만, 그 사이에는 속도로 앞을 내다봐(dead reckoning) 매 프레임 부드럽게 움직이고 차이는 천천히 메웁니다.
 import {
   AmbientLight,
   BufferAttribute,
@@ -28,12 +33,7 @@ import { MAP_PLACES } from '../config/places'
 import type { LabelSize, ProjectedPoint } from './label-layout'
 import { buildSeoulMap, edgeFade, flatLayer, loadSeoulMap, ribbon } from './seoul-map'
 
-/**
- * 서울 도심 관제 지도. OpenStreetMap 도로·한강·높은 건물 사이를 미니어처가 실제 경로를 따라 달립니다.
- * 장면 좌표 1은 실제 200m이고, 미니어처는 멀리서도 보이도록 카메라 거리에 맞춰 화면 크기를 일정하게 둡니다.
- * 미니어처·상태 고리·주행 꼬리는 지도 위에 겹쳐 그리는 장면(stage.overlay)에 두어 건물에 가려지지 않습니다.
- */
-
+// 상태 고리 색(정상·경고·위험)
 const HEALTH_COLORS: Record<HealthState, string> = {
   nominal: '#d8d2cc',
   warning: '#f5b544',
@@ -61,10 +61,12 @@ const GROUND_COLOR = '#060404'
 const EDGE_FADE = 3000
 /** 주행 꼬리의 점 수. 꼬리는 미니어처 뒤끝부터 미니어처 길이 × 속도(km/h) / 20(최대 3배)만큼입니다. */
 const TRAIL_SAMPLES = 24
+// 꼬리의 가장 진한 불투명도
 const TRAIL_MAX_ALPHA = 0.7
 
 /** 장면 좌표 1이 나타내는 실제 거리(m) */
 const METERS_PER_UNIT = 200
+// 위도·경도 → 장면 좌표(Vector3, 지면 y = 0)
 const toScene = (lat: number, lng: number) => {
   const { x, z } = toLocal(lat, lng)
   return new Vector3(x / METERS_PER_UNIT, 0, z / METERS_PER_UNIT)
@@ -76,17 +78,20 @@ const MINIATURE_LENGTH = { sedan: 1, supercar: 1, superbike: 0.72, bicycle: 0.6,
 const MAX_LEAN = { superbike: 35, bicycle: 20 } as const
 /** 세단 미니어처가 화면 높이에서 차지하는 비율. 가까이 따라갈수록(카메라 거리 8 미만) 키워 주행이 잘 보이게 합니다. */
 const MINIATURE_SCREEN = 0.075
+// 카메라 세로 시야각(도)과 그 반의 tan(원근 계산에 자주 씀)
 const FOV = 38
 const TAN_HALF_FOV = Math.tan(((FOV / 2) * Math.PI) / 180)
+// 카메라 거리 1당 미니어처 크기 배율: 화면 높이의 7.5%가 되게, 가까울수록 최대 1.9배
 const screenScale = (distance: number) => 2 * TAN_HALF_FOV * MINIATURE_SCREEN * (1 + 0.9 * Math.min(1, Math.max(0, (8 - distance) / 7)))
 
-/** 모든 경로가 보이는 전체 보기(경로들의 가운데에서 남쪽 위로 비스듬히) */
+/** 모든 경로를 감싸는 네모(장면 좌표). (() => {…})()는 한 번 계산해 값만 남기는 즉시 실행 함수입니다. */
 const routeBounds = (() => {
   const points = ROUTES.flatMap((route) => route.path.map(([lat, lng]) => toScene(lat, lng)))
   const xs = points.map((p) => p.x)
   const zs = points.map((p) => p.z)
   return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) }
 })()
+// 전체 보기의 바라보는 점(경로 가운데에서 조금 남쪽)
 const OVERVIEW_TARGET = new Vector3((routeBounds.minX + routeBounds.maxX) / 2, 0, (routeBounds.minZ + routeBounds.maxZ) / 2 + 3.5)
 /** 전체 보기 방향: 남쪽 위에서 비스듬히(약 51°) 내려다봅니다. */
 const OVERVIEW_DIRECTION = new Vector3(0, 41, 33).normalize()
@@ -102,6 +107,7 @@ function overviewDistance(aspect: number) {
   return Math.max(byWidth, byDepth)
 }
 
+/** 지도 위 탈것 하나(미니어처와 그 상태) */
 interface Marker {
   id: string
   routeId: string
@@ -114,6 +120,7 @@ interface Marker {
   trail: Mesh<BufferGeometry, MeshBasicMaterial>
   /** 미니어처 길이 비율(MINIATURE_LENGTH) */
   bodyLength: number
+  /** 화면에 그린 경로 위치(shown)와 서버가 준 목표 위치(target), 둘 다 0~1 */
   shown: number
   target: number
   /** 실차 GPS 위치는 실제 속도로, 시뮬레이션 위치는 FleetFrame.timeScale배로 내다봅니다. */
@@ -131,15 +138,18 @@ interface Marker {
   gpsShown: { x: number; z: number } | null
 }
 
+/** createTrackerScene에 넘기는 값 */
 export interface TrackerSceneOptions {
   canvas: HTMLCanvasElement
   frame: FleetFrame
   playing: boolean
   /** 매 프레임 탈것과 지명의 화면 좌표와 캔버스 크기(px)를 한꺼번에 알려 줍니다(이름표를 서로 겹치지 않게 놓는 데 씀). */
   onProject: (points: ProjectedPoint[], view: LabelSize) => void
+  /** 지도에서 탈것을 눌렀을 때(그 탈것 따라가기) */
   onPick: (id: string) => void
 }
 
+// 경로 계산기는 경로마다 한 번만 만듭니다(모듈 전역 캐시).
 const geos = new Map<string, RouteGeo>()
 function geoFor(routeId: string) {
   let geo = geos.get(routeId)
@@ -158,6 +168,7 @@ function arrowLines(geo: RouteGeo) {
     const u = (i + 0.5) / count
     const p = geo.pointAt(u)
     const d = geo.directionAt(u)
+    // 화살표 꼬리 쪽 가운데와, 진행 방향에 수직인 옆 방향
     const back = { x: p.x - (d.x * ARROW.length) / 2, z: p.z - (d.z * ARROW.length) / 2 }
     const side = { x: (-d.z * ARROW.width) / 2, z: (d.x * ARROW.width) / 2 }
     lines.push([back.x + side.x, back.z + side.z, p.x + (d.x * ARROW.length) / 2, p.z + (d.z * ARROW.length) / 2, back.x - side.x, back.z - side.z])
@@ -169,6 +180,7 @@ function arrowLines(geo: RouteGeo) {
 function createTrail() {
   const geometry = new BufferGeometry()
   const positions = new BufferAttribute(new Float32Array(TRAIL_SAMPLES * 2 * 3), 3)
+  // DynamicDrawUsage: 매 프레임 바꾸는 버퍼라고 GPU에 알려 줍니다.
   positions.setUsage(DynamicDrawUsage)
   const colors = new Float32Array(TRAIL_SAMPLES * 2 * 4).fill(1)
   const index: number[] = []
@@ -189,16 +201,20 @@ function createTrail() {
   return mesh
 }
 
+/** 관제 지도 장면을 만듭니다. setFrame·setFollow·setPlaying·dispose를 돌려줍니다. */
 export function createTrackerScene({ canvas, frame, playing, onProject, onPick }: TrackerSceneOptions) {
   // 조명 환경 계산(GPU)보다 먼저 지도 데이터(워커에서 도형까지 만듦)와 지도용 3D 모델 다운로드를 걸어 둡니다.
   const mapRequest = loadSeoulMap(METERS_PER_UNIT)
   for (const vehicle of frame.vehicles) preloadModel(vehicle.modelId, 'lite')
   let disposed = false
   let timeScale = frame.timeScale
+  // 따라가는 탈것 id(null이면 전체 보기)
   let followId: string | null = null
   const markers = new Map<string, Marker>()
+  // 계산에 다시 쓰는 벡터(프레임마다 새로 만들지 않아 가비지 컬렉션을 줄임)
   const projected = new Vector3()
   const previousTarget = new Vector3()
+  // 지명 이름표 자리
   const places = MAP_PLACES.map((place) => ({ id: `place:${place.id}`, position: toScene(place.lat, place.lng) }))
 
   const stage = createStage({
@@ -217,18 +233,20 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
   scene.fog = fog
   overlay.fog = fog
 
+  // 카메라 조작: 감속, 가장 가까운 거리, 지면 아래로 내려가지 않는 각도
   const controls = new OrbitControls(camera, canvas)
   controls.enableDamping = true
   controls.dampingFactor = 0.08
   controls.minDistance = 0.8
   controls.maxPolarAngle = Math.PI * 0.46
   controls.addEventListener('change', () => stage.invalidate())
-  // 사용자가 시점을 움직이기 전까지는 화면 크기가 바뀌면 전체 보기를 다시 맞춥니다.
+  // 사용자가 시점을 움직이기 전까지는 화면 크기가 바뀌면 전체 보기를 다시 맞춥니다(-1이면 사용자가 움직임).
   let fittedAspect = 0
   controls.addEventListener('start', () => {
     fittedAspect = -1
   })
 
+  /** 모든 경로가 보이는 전체 보기로 카메라를 옮깁니다. */
   function showOverview() {
     const distance = overviewDistance(camera.aspect)
     controls.target.copy(OVERVIEW_TARGET)
@@ -265,6 +283,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     map.add(edge.mesh)
     // 미리 컴파일하지 못해도 넣습니다(그러면 처음 그릴 때 컴파일합니다).
     await precompile(renderer, map, camera, scene, { cancelled: () => disposed, hold: stage.hold }).catch(() => undefined)
+    // 기다리는 사이 장면이 닫혔으면 만든 것을 바로 정리합니다.
     if (disposed) {
       disposeObject(map)
       edge.dispose()
@@ -278,6 +297,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
 
   // 경로: 어두운 진홍 띠 + 밝은 중앙선 + 진행 방향 V자(도로 위에 겹쳐 그림). 겹치는 이음매가 얼룩지지 않게 모두 불투명합니다.
   const routeLayers = new Group()
+  // 경로마다 세 메시. keyof (typeof ROUTE_STYLE)['normal']은 'band' | 'line' | 'arrows'입니다.
   const routeMeshes = new Map<string, Record<keyof (typeof ROUTE_STYLE)['normal'], Mesh<BufferGeometry, MeshBasicMaterial>>>()
   for (const route of ROUTES) {
     const line = route.path.flatMap(([lat, lng]) => {
@@ -308,13 +328,17 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     }
   }
 
+  /** 탈것 하나를 지도에 올립니다(직접 만든 모형 → 실제 모델을 받으면 바꿔 끼움). */
   function addMarker(vehicle: VehicleSnapshot) {
     const size = MINIATURE_LENGTH[vehicle.kind]
     const miniature = createMiniature(vehicle.modelId, vehicle.paint.hex)
+    // 실제 치수의 모형을 비율 크기로 줄입니다(화면 크기는 프레임마다 카메라 거리로 다시 정함).
     miniature.root.scale.setScalar(size / miniature.length)
     const holder = new Group()
     holder.add(miniature.root)
+    // 누른 물체에서 위로 올라가며 이 표시를 찾아 어느 탈것인지 압니다.
     holder.userData.vehicleId = vehicle.id
+    // 바닥의 상태 고리(색으로 상태, 위험이면 깜박임)
     const ring = new Mesh(
       new RingGeometry(size * 0.62, size * 0.7, 48),
       new MeshBasicMaterial({ color: HEALTH_COLORS[vehicle.health], transparent: true, opacity: 0.9 }),
@@ -366,6 +390,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
   let latest = frame
   let prepared = false
 
+  /** 새 프레임(0.5초마다): 목표 위치·속도·상태를 바꿉니다. 실제로 움직이는 일은 매 프레임 place가 합니다. */
   function setFrame(next: FleetFrame) {
     latest = next
     if (!prepared) return
@@ -377,6 +402,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
       marker.gps = vehicle.positionSource === 'gps'
       marker.speed = vehicle.mapSpeed
       marker.offRoute = vehicle.gps !== null && !vehicle.gps.onRoute
+      // GPS 궤적이 없으면 지금 위치 한 점
       const trail: Array<[number, number]> = vehicle.gps ? (vehicle.gps.trail.length ? vehicle.gps.trail : [[vehicle.gps.lat, vehicle.gps.lng]]) : []
       marker.gpsTrail = trail.map(([lat, lng]) => toLocal(lat, lng))
       if (marker.health !== vehicle.health) {
@@ -388,6 +414,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     stage.invalidate()
   }
 
+  /** 매 프레임 탈것 하나의 자리·방향·크기·기울기·꼬리를 정합니다. */
   function place(marker: Marker, delta: number) {
     if (marker.offRoute && marker.gpsTrail.length) {
       placeOffRoute(marker, delta)
@@ -398,15 +425,19 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     marker.gpsShown = null
     if (playing && delta > 0) {
       // 속도로 앞으로 내다보고, 서버 위치와의 차이는 천천히 메웁니다.
+      // 한 바퀴 비율로 바꾼 초당 이동량: (km/h ÷ 3600) × 배속 ÷ 경로 길이(km)
       const rate = ((marker.speed / 3600) * (marker.gps ? 1 : timeScale)) / marker.lengthKm
       marker.shown += rate * delta
+      // 경로가 닫혀 있어 0과 1이 이어지므로, 차이가 반 바퀴를 넘으면 반대 방향으로 봅니다.
       let gap = marker.target - marker.shown
       if (gap > 0.5) gap -= 1
       if (gap < -0.5) gap += 1
       marker.shown += gap * Math.min(1, delta * 2)
+      // 0~1로 접습니다.
       marker.shown = ((marker.shown % 1) + 1) % 1
       rollWheels(marker.miniature, Math.min(marker.speed / 3.6, 9) * delta)
     } else if (!playing) {
+      // 움직임을 멈추면 서버 위치에 바로 둡니다.
       marker.shown = marker.target
     }
 
@@ -414,6 +445,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     const point = marker.geo.pointAt(u)
     const direction = marker.geo.directionAt(u)
     marker.holder.position.set(point.x / METERS_PER_UNIT, 0, point.z / METERS_PER_UNIT)
+    // 진행 방향을 보게 돌립니다(+x가 앞인 미니어처).
     marker.holder.rotation.y = Math.atan2(-direction.z, direction.x)
     // 멀리서도 보이도록 카메라와의 거리에 비례해 키웁니다(화면에서 늘 비슷한 크기).
     const distance = camera.position.distanceTo(marker.holder.position)
@@ -430,6 +462,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
 
     updateTrail(marker)
 
+    // 위험 상태면 고리를 깜박입니다(움직임을 멈추면 깜박이지 않음).
     if (marker.health === 'critical' && playing) {
       marker.ring.material.opacity = 0.55 + 0.45 * Math.abs(Math.sin(performance.now() / 260))
     } else {
@@ -455,6 +488,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     const distance = camera.position.distanceTo(marker.holder.position)
     marker.holder.scale.setScalar(distance * screenScale(distance))
     if (playing && delta > 0) rollWheels(marker.miniature, Math.min(marker.speed / 3.6, 9) * delta)
+    // 경로 밖에서는 기울기를 서서히 0으로 돌립니다.
     if (marker.miniature.leanPivot) marker.miniature.leanPivot.rotation.x *= playing ? 1 - Math.min(1, delta * 4) : 0
 
     // 궤적: 지나온 GPS 점들을 길이에 따라 TRAIL_SAMPLES개로 다시 나눠 그립니다.
@@ -469,6 +503,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     let segment = 0
     for (let i = 0; i < TRAIL_SAMPLES; i += 1) {
       const along = (total * i) / (TRAIL_SAMPLES - 1)
+      // along 거리가 들어 있는 구간을 앞에서부터 찾습니다(점이 순서대로라 되돌아가지 않음).
       while (segment < path.length - 2 && lengths[segment + 1]! < along) segment += 1
       const a = path[segment]!
       const b = path[segment + 1] ?? a
@@ -478,6 +513,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
       const dz = (b.z - a.z) / span
       const x = (a.x + (b.x - a.x) * t) / METERS_PER_UNIT
       const z = (a.z + (b.z - a.z) * t) / METERS_PER_UNIT
+      // 궤적 양옆 꼭짓점(지면보다 1cm 위라 경로와 겹쳐 깜빡이지 않음)
       positions.setXYZ(i * 2, x - dz * half, 0.01, z + dx * half)
       positions.setXYZ(i * 2 + 1, x + dz * half, 0.01, z - dx * half)
     }
@@ -493,6 +529,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     const length = size * Math.min(3, marker.speed / 20)
     marker.trail.visible = length > 0.001
     if (!marker.trail.visible) return
+    // 장면 길이 → 경로 위치(0~1) 단위
     const toProgress = METERS_PER_UNIT / marker.geo.length
     // 미니어처 가운데에서 뒤끝까지(반 길이)는 비웁니다.
     const head = marker.shown - ((size * marker.bodyLength) / 2) * toProgress
@@ -512,6 +549,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     positions.needsUpdate = true
   }
 
+  /** 따라가는 탈것으로 카메라를 부드럽게 옮깁니다. */
   function followCamera(delta: number) {
     const marker = followId ? markers.get(followId) : null
     if (!marker) return
@@ -522,6 +560,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     camera.position.add(controls.target.clone().sub(previousTarget))
   }
 
+  /** 3D 좌표를 캔버스의 px 좌표로 바꿉니다. project(camera)는 -1~1 화면 좌표로 바꾸고, z가 1 이상이면 카메라 뒤입니다. */
   function project(id: string, position: Vector3, lift: number, view: LabelSize): ProjectedPoint {
     projected.copy(position)
     projected.y += lift
@@ -534,6 +573,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     }
   }
 
+  /** 매 프레임: 탈것 자리 → 카메라 따라가기 → 컨트롤 → 이름표 좌표를 화면에 알림 */
   function update(delta: number) {
     if (followId === null && fittedAspect > 0 && fittedAspect !== camera.aspect) showOverview()
     for (const marker of markers.values()) place(marker, delta)
@@ -542,6 +582,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     const view = { width: canvas.clientWidth, height: canvas.clientHeight }
     const points: ProjectedPoint[] = []
     for (const marker of markers.values()) {
+      // 이름표는 미니어처 위(크기의 55%)에, baseY는 바닥
       const top = project(marker.id, marker.holder.position, marker.holder.scale.x * 0.55, view)
       points.push({ ...top, baseY: project(marker.id, marker.holder.position, 0, view).y })
     }
@@ -549,6 +590,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     onProject(points, view)
   }
 
+  /** 따라갈 탈것을 바꿉니다(null이면 전체 보기). */
   function setFollow(id: string | null) {
     followId = id
     if (!prepared) return
@@ -563,7 +605,8 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     stage.invalidate()
   }
 
-  // 지도에서 탈것을 누르면 그 탈것을 따라갑니다(끌어서 돌린 경우는 제외).
+  // 지도에서 탈것을 누르면 그 탈것을 따라갑니다(끌어서 돌린 경우는 제외: 누른 곳과 뗀 곳이 5px 넘게 다르면 끌기).
+  // Raycaster: 화면의 한 점에서 3D 장면으로 광선을 쏘아 맞은 물체를 찾는 도구
   const raycaster = new Raycaster()
   const pointer = new Vector2()
   let downAt: { x: number; y: number } | null = null
@@ -573,6 +616,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
   const onPointerUp = (event: PointerEvent) => {
     if (!downAt || Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y) > 5) return
     const rect = canvas.getBoundingClientRect()
+    // 캔버스 안 px 좌표 → -1~1 화면 좌표(y는 위가 +)
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
     raycaster.setFromCamera(pointer, camera as PerspectiveCamera)
     const hit = raycaster.intersectObjects(
@@ -584,6 +628,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
     const picked: unknown = node?.userData.vehicleId
     if (typeof picked === 'string') onPick(picked)
   }
+  // 포인터 리스너 두 개를 한꺼번에 떼려고 컨트롤러 하나에 겁니다.
   const pointerEvents = new AbortController()
   canvas.addEventListener('pointerdown', onPointerDown, { signal: pointerEvents.signal })
   canvas.addEventListener('pointerup', onPointerUp, { signal: pointerEvents.signal })
@@ -609,6 +654,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
       precompile(renderer, overlay, camera, overlay, { cancelled: () => disposed }),
     ])
   }
+  // 준비가 끝날 때까지 그리지 않습니다.
   stage.hold(prepare())
   stage.setPlaying(playing)
 
@@ -619,6 +665,7 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
       playing = next
       stage.setPlaying(next)
     },
+    // 정리: 리스너·컨트롤·조명 환경·지도·경로·바닥, 마지막으로 무대(렌더러)
     dispose() {
       disposed = true
       pointerEvents.abort()
@@ -633,4 +680,5 @@ export function createTrackerScene({ canvas, frame, playing, onProject, onPick }
   }
 }
 
+// 장면 조작 메서드들의 타입
 export type TrackerScene = ReturnType<typeof createTrackerScene>

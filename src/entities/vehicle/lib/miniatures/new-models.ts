@@ -1,10 +1,8 @@
+// [파일 설명] 전기자동차·SUV·MPV 대표 모델의 단순 모형(simple-car.ts의 설명서로 만듦).
+// 바퀴 위치와 높이는 실제 3D 모델(scripts/build-models.mjs)에서 잰 값입니다.
 import { box } from './parts'
 import type { Miniature } from './parts'
 import { createSimpleCar } from './simple-car'
-
-/**
- * 전기자동차·SUV·MPV 대표 모델의 단순 모형. 바퀴 위치와 높이는 실제 3D 모델(scripts/build-models.mjs)에서 잰 값입니다.
- */
 
 /** Genesis Essentia Concept(2018): 낮고 긴 2도어 전기 GT. 공식 치수가 없어 3D 모델 비율을 씁니다. */
 export function createGenesisEssentia(paintHex: string): Miniature {

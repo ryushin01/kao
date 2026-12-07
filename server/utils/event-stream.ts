@@ -1,13 +1,12 @@
+// [파일 설명] Server-Sent Events(SSE) 스트림. SSE는 'event: 이름\ndata: 내용\n\n' 글자를 열린 HTTP 응답에 계속 이어 쓰는 단순한 실시간 방식입니다.
+// 브라우저가 gzip을 받으면 gzip으로 보내고 이벤트마다 동기 플러시(Z_SYNC_FLUSH)해 이벤트가 쌓이지 않고 바로 갑니다.
+// 관제 프레임은 0.5초마다 거의 같은 JSON이라, 앞 프레임을 참조해 압축되어 프레임 하나가 약 10 KB에서 수백 바이트로 줄어듭니다
+// (h3의 스트림은 no-transform이라 호스팅 쪽 CDN이 대신 압축하지 않음). gzip을 받지 않는 클라이언트에는 h3의 스트림을 그대로 씁니다.
 import { constants, createGzip } from 'node:zlib'
 import type { H3Event } from 'h3'
 import { createEventStream, getRequestHeader, sendStream, setResponseHeaders } from 'h3'
 
-/**
- * Server-Sent Events 스트림. 브라우저가 gzip을 받으면 gzip으로 보내고 이벤트마다 동기 플러시(Z_SYNC_FLUSH)해
- * 이벤트가 쌓이지 않고 바로 갑니다. 관제 프레임은 0.5초마다 거의 같은 JSON이라, 앞 프레임을 참조해 압축되어
- * 프레임 하나가 약 10 KB에서 수백 바이트로 줄어듭니다(h3의 스트림은 `no-transform`이라 Vercel도 압축하지 않음).
- * gzip을 받지 않는 클라이언트에는 h3의 스트림을 그대로 씁니다.
- */
+/** 스트림 손잡이 */
 export interface ServerEventStream {
   readonly compressed: boolean
   push: (event: string, data: string) => Promise<void>
@@ -27,6 +26,7 @@ export const formatEvent = (name: string, data: string) =>
     .map((line) => `data: ${line}\n`)
     .join('')}\n`
 
+/** 요청에 맞는 SSE 스트림을 엽니다(gzip을 받으면 압축 스트림). */
 export function openEventStream(event: H3Event): ServerEventStream {
   if (!/\bgzip\b/i.test(getRequestHeader(event, 'accept-encoding') ?? '')) {
     const stream = createEventStream(event)
@@ -58,7 +58,9 @@ export function openEventStream(event: H3Event): ServerEventStream {
     for (const callback of callbacks.splice(0)) callback()
     gzip.end()
   }
+  // 클라이언트가 연결을 끊으면 정리합니다.
   event.node.res.once('close', finish)
+  // EventSource가 끊긴 뒤 다시 붙기까지 기다릴 시간을 알려 줍니다.
   gzip.write(`retry: ${RECONNECT_MS}\n\n`)
 
   return {

@@ -1,3 +1,5 @@
+// [파일 설명] Ducati Panigale V4 S 직접 만든 모형(이륜차). 실제 3D 모델(GLB)을 받기 전·받지 못했을 때 보입니다.
+// 이륜차는 굽은 길에서 눕도록 leanPivot(기울기 노드) 아래에 차체를 둡니다. 숫자는 실제 치수(m)입니다.
 import { Group, Mesh, TorusGeometry } from 'three'
 import { bikeWheel, box, createMaterials, extrudeProfile, tube } from './parts'
 import type { Miniature, Point2 } from './parts'

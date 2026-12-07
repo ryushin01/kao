@@ -1,3 +1,4 @@
+// [파일 설명] 실차 장치 토큰을 만들고 해시합니다. 토큰 원문은 장치에만 주고, 저장소에는 SHA-256 해시만 둡니다(비밀번호처럼 새어도 원문을 알 수 없게).
 import { createHash, randomBytes } from 'node:crypto'
 
 /**

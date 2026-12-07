@@ -1,3 +1,4 @@
+// [파일 설명] 원격 조치 명령을 제조사 서버(웹훅 주소)로 보내기. 서버가 바깥 주소로 요청을 보내는 일이라 SSRF(내부망 공격)를 막는 검사가 핵심입니다.
 import { createHmac } from 'node:crypto'
 import { lookup } from 'node:dns'
 import type { LookupAddress } from 'node:dns'

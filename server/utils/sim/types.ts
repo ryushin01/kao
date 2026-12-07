@@ -1,3 +1,4 @@
+// [파일 설명] 시뮬레이션·실차 연동이 쓰는 기록의 모양(저장소에서 읽어 엔진에 넘기는 값)
 import type { ActionCode, Severity } from '../../../src/shared/api/contract'
 
 /** 차량이 실차 명령에 보낸 응답. timeout은 응답 시간이 지나 서버가 닫은 명령입니다. */
