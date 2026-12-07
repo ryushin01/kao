@@ -61,7 +61,8 @@ export function drivingUiFrame(progress: number, finished = false): DrivingUiFra
     navArrowControl: Math.round(ratio * 100),
     // 멈춰 있을 때만 중립(N), 움직이면 주행(D)
     gear: ratio === 0 && !finished ? 'N' : 'D',
-    drivingMode: 'Sport',
+    // Default만 primaryColor(다크 레드)가 그대로 보입니다. Sport·Eco·Autonomous는 파일이 자체 팔레트(주황 등)로 덮어씁니다.
+    drivingMode: 'Default',
     weatherTrigger: false,
     pressBoolean: !finished,
   }
