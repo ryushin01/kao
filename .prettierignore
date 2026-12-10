@@ -13,3 +13,6 @@ tests/e2e/__screenshots__/
 docs/images/
 src/app/styles/fonts/
 scripts/fonts/ko-slices.json
+# 로컬 도구가 만드는 파일(저장소에 올리지 않음)
+.impeccable
+.playwright-mcp
