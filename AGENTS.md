@@ -63,7 +63,7 @@ pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 
 
 - **TypeScript strict**(`nuxt.config.ts`의 `typescript.strict: true`, `pnpm typecheck`는 `nuxt typecheck`)를 유지합니다. `any`·`as` 단언·`@ts-ignore`는 피합니다.
 - 코드 모양: Prettier(`.prettierrc.json`: 세미콜론 없음, 작은따옴표, 너비 160), ESLint(`@nuxt/eslint`, `eslint-config-prettier`), Stylelint(`.stylelintrc.json`, `stylelint-config-standard`·`-recommended-vue`, 클래스는 BEM)를 지킵니다. 커밋 전에는 husky가 lint-staged(ESLint·Stylelint·Prettier)를 스테이징 파일에만 돌립니다. 쓰기는 `pnpm format`, 검사는 `pnpm format:check`.
-- 주석은 신입 개발자가 읽을 수 있게 왜 그렇게 하는지를 적습니다. 문자열(특히 GLSL 셰이더) 안에는 한국어 설명을 넣지 않습니다(화면 글꼴 글자로 세어짐, [개발 가이드](docs/development.md#주석과-화면-글꼴)).
+- 주석은 신입 개발자가 읽을 수 있게 왜 그렇게 하는지를 의미 있는 줄에만 적습니다(뻔한 줄 생략, 데이터·생성 파일은 맨 위 설명만, 기존 주석은 그대로). 문자열(특히 GLSL 셰이더) 안에는 한국어 설명을 넣지 않습니다(화면 글꼴 글자로 세어짐, [개발 가이드](docs/development.md#주석과-화면-글꼴)).
 - 시뮬레이션은 시간의 순수 함수로 둡니다. 어느 서버 인스턴스든 같은 시각에 같은 상태를 내야 합니다(서버리스).
 - 3D는 화면에 다가올 때 받고, 지도 도형은 웹 워커에서 만들며, three.js를 첫 로딩에 넣지 않습니다.
 - 접근성은 **WCAG 2.2와 KWCAG 2.2**를 따릅니다. 자동 검사는 `eslint-plugin-vuejs-accessibility` recommended(라벨은 `for`+`id` 또는 감싸기 중 하나면 되도록 `label-has-for`의 `required`만 `some`으로 설정)와 Playwright의 axe(WCAG 2.2 AA 태그)입니다. Storybook axe 애드온은 없습니다(표준과 다른 점):
