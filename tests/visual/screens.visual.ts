@@ -4,7 +4,7 @@ import { expect, loginAs, test } from '../e2e/fixtures'
 /**
  * 시각 회귀: 주요 화면을 기준 이미지와 견줍니다(데스크톱·모바일 프로젝트). 기준 이미지는 Linux CI가 만든 것이고
  * (글꼴 렌더링이 운영체제마다 달라 macOS에서는 돌리지 않음, playwright.config.ts), 화면을 바꿨으면 CI가 올린 결과물의
- * 새 이미지로 바꿉니다(docs/development.md#시각-회귀).
+ * 새 이미지로 바꿉니다(docs/DEVELOPMENT.md#시각-회귀).
  *
  * 움직이는 것은 멈추거나 가립니다: 동작 줄이기·CSS 애니메이션 끔(fixtures.ts, toHaveScreenshot의 animations), three.js·Rive·
  * 블랙홀 배경 캔버스와 ECharts는 가리고, 시뮬레이션이 바꾸는 값(시계·속도·지표·건수·시각)도 가립니다. 지표 값이 바뀌어도

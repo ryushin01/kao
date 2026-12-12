@@ -8,7 +8,7 @@ Cloudflare Worker `kao-ryushin01` 하나에 화면(Nuxt SSR)과 `/api`를 함께
 | 빌드             | `pnpm build:cf` = `NITRO_PRESET=cloudflare_module nuxt build`(Nitro가 `.output/server/wrangler.json`과 정적 자산 `.output/public`, 보안 헤더 `_headers`를 만듦). 다른 빌드(`pnpm build`, E2E)는 Node 서버                                                                                       |
 | 배포             | `pnpm deploy:cf` = 빌드 뒤 `npx wrangler@4.161.0 deploy --config .output/server/wrangler.json`. `main` 병합 때 `.github/workflows/deploy.yml`이 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`로 돌림(없으면 건너뜀). 이 Mac에서는 `wrangler login`(OAuth)으로 |
 | 병합과 배포      | 병합하면 Deploy 워크플로가 배포합니다(`gh run list -w deploy.yml`). 다시 올리려면 Deploy를 수동 실행하거나 `pnpm deploy:cf`                                                                                                                                                                     |
-| 관제 스트림(SSE) | 50초마다 닫고 브라우저(EventSource)가 1초 뒤 다시 연결합니다. 스트림은 gzip(약 0.6 KB/초)이고, 1분 넘게 숨긴 탭은 스트림을 닫습니다([개발 가이드](development.md#실시간-스트림))                                                                                                                |
+| 관제 스트림(SSE) | 50초마다 닫고 브라우저(EventSource)가 1초 뒤 다시 연결합니다. 스트림은 gzip(약 0.6 KB/초)이고, 1분 넘게 숨긴 탭은 스트림을 닫습니다([개발 가이드](DEVELOPMENT.md#실시간-스트림))                                                                                                                |
 
 ## Workers 무료 요금제 한도
 

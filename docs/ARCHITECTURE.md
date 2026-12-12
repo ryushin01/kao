@@ -1,6 +1,6 @@
 # 아키텍처
 
-Nuxt 4(Vue 3) SSR 화면과 Nitro API를 Cloudflare Worker(`kao-ryushin01`) 하나에 올립니다. 구현 메모는 `docs/development.md`, 배포는 `docs/deploy.md`, 실차 연동은 `docs/integration.md`, 결정의 배경은 `docs/adr/`에 있습니다.
+Nuxt 4(Vue 3) SSR 화면과 Nitro API를 Cloudflare Worker(`kao-ryushin01`) 하나에 올립니다. 구현 메모는 `docs/DEVELOPMENT.md`, 배포는 `docs/deploy.md`, 실차 연동은 `docs/integration.md`, 결정의 배경은 `docs/adr/`에 있습니다.
 
 ## 구성
 
@@ -42,7 +42,7 @@ Nuxt 4(Vue 3) SSR 화면과 Nitro API를 Cloudflare Worker(`kao-ryushin01`) 하�
 
 ## 오프라인
 
-서비스 워커가 한 번 연 화면과 서울 지도·3D 모델·글꼴을 저장해 인터넷이 끊겨도 열고, 화면을 여는 데 외부 요청이 없습니다(`docs/development.md#오프라인`).
+서비스 워커가 한 번 연 화면과 서울 지도·3D 모델·글꼴을 저장해 인터넷이 끊겨도 열고, 화면을 여는 데 외부 요청이 없습니다(`docs/DEVELOPMENT.md#오프라인`).
 
 ## 빌드와 배포
 
