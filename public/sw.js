@@ -43,7 +43,8 @@ const MAX_LINKED_PAGES = 12
 /** 화면이 아니라 웹 워커가 받아 화면의 자원 목록에 없는 것. 그 화면을 저장할 때 함께 저장합니다. */
 const PAGE_EXTRAS = { '/fleet': ['/maps/seoul.json'] }
 
-const HASHED_ASSET = /^\/_nuxt\/[\w.-]+\.(?:js|mjs|css|woff2?|wasm)$/
+// custom-models/ 폴더의 교체 3D 모델(.glb·.gltf·.bin·텍스처)도 빌드 때 해시 이름으로 /_nuxt/에 들어가 오프라인용으로 저장합니다.
+const HASHED_ASSET = /^\/_nuxt\/[\w.-]+\.(?:js|mjs|css|woff2?|wasm|glb|gltf|bin|png|jpe?g|webp)$/
 const BUILD_META = /^\/_nuxt\/builds\/meta\/[\w-]+\.json$/
 const STATIC_DIRS = ['/maps/', '/models/', '/fonts/', '/rive/']
 const STATIC_FILES = ['/favicon.svg', '/favicon.ico', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/badge-96.png', '/manifest.webmanifest']

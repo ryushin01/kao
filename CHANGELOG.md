@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.6.0 — 2026-12-13
+
+- 추가: 3D 모델 교체. 저장소 맨 위 `custom-models/`에 `<모델 id>.glb`·`<모델 id>.gltf` 또는 `<모델 id>/` 폴더(.gltf + .bin + 텍스처)를 넣으면 목록 등록 없이 빌드·개발 서버가 찾아 턴테이블과 관제 지도의 미니어처를 바꿈(Vite `import.meta.glob`, STRiDA LT도 교체 가능)
+- 추가: 교체 모델을 +x 앞·바닥 y=0·가운데로 돌리고 실제 전장에 맞춤. 맞지 않으면 `<모델 id>.json`의 `rotateY`·`length`·`leans`로 고침
+- 추가: 교체 모델이 망가졌거나 읽지 못하면 콘솔에 경고를 남기고 기본 GLB(없으면 직접 만든 모형)로 대신함. 서비스 워커가 해시 이름의 모델·텍스처도 오프라인용으로 저장
+- 문서: 사용법·크기·압축(meshopt만)·출처 기록은 `docs/MODELS.md`
+- 수정: ESLint가 무시하는 파일(`public/sw.js` 등)을 커밋하면 lint-staged의 `--max-warnings 0`에 "File ignored" 경고가 걸려 커밋이 막히던 문제(`--no-warn-ignored` 추가)
+
 ## 1.5.10 — 2026-12-08
 
 - 수정: 로딩 화면 계기판과 ACCELERATOR 버튼이 다크 레드가 아니라 주황색으로 보이던 문제. 주행 모드를 `Sport`로 넣으면 Rive 파일이 자체 주황 팔레트로 바꿔 `primaryColor` 지정(1.5.6)을 덮어쓰고 있었음. `Default`로 바꿔 `#8b0000`이 보임(`driving-ui.test.ts`에 모드 검사 추가)

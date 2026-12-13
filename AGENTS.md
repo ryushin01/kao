@@ -1,6 +1,6 @@
 # KAO — 에이전트 작업 안내
 
-이 저장소에서 일하는 에이전트(Codex, Claude Code 등)를 위한 규칙입니다. 자세한 설명은 [개발 가이드](docs/DEVELOPMENT.md), [배포](docs/deploy.md), [실차 연결](docs/integration.md), [아키텍처](docs/ARCHITECTURE.md), [서버 API](docs/API.md), [시퀀스 다이어그램](docs/sequence-diagrams.md), [디자인 시스템](docs/DESIGN_SYSTEM.md), [운영 매뉴얼](docs/RUNBOOK.md), [기술 결정](docs/adr/001-nuxt-serverless-simulation.md), [로드맵](ROADMAP.md), [보안 정책](SECURITY.md)에 있습니다.
+이 저장소에서 일하는 에이전트(Codex, Claude Code 등)를 위한 규칙입니다. 자세한 설명은 [개발 가이드](docs/DEVELOPMENT.md), [배포](docs/deploy.md), [실차 연결](docs/integration.md), [아키텍처](docs/ARCHITECTURE.md), [서버 API](docs/API.md), [시퀀스 다이어그램](docs/sequence-diagrams.md), [디자인 시스템](docs/DESIGN_SYSTEM.md), [3D 모델 교체](docs/MODELS.md), [운영 매뉴얼](docs/RUNBOOK.md), [기술 결정](docs/adr/001-nuxt-serverless-simulation.md), [로드맵](ROADMAP.md), [보안 정책](SECURITY.md)에 있습니다.
 
 ## 1. 프로젝트 개요
 

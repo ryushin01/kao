@@ -111,6 +111,8 @@ Nuxt 4의 `app/` 폴더는 라우트와 진입점만 둡니다. 화면 코드는
 
 ### 실제 3D 모델 (G80, Aventador, Panigale, Essentia, Arkana, Alphard)
 
+구한 glTF로 바꾸기만 하려면 아래 과정 없이 `custom-models/` 폴더에 넣으면 됩니다([3D 모델 교체하기](MODELS.md)). 아래는 저장소에 든 기본 모델을 만드는 과정입니다.
+
 1. Sketchfab에서 glTF로 받아 `assets-src/<모델 id>/`에 풉니다. 이 폴더는 git에 올리지 않습니다.
 2. `pnpm build:models [모델 id]`로 `public/models/<모델 id>.glb`를 만듭니다. 설정은 `scripts/build-models.mjs`의 `MODELS`에 있습니다.
    - 모든 노드 변환을 메시에 굽고 실제 전장·+x 앞·바닥 y=0으로 맞춥니다(`forward`로 원본의 앞 방향 지정).
