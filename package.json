@@ -1,6 +1,6 @@
 {
   "name": "kao",
-  "version": "1.5.10",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
   "description": "KAO(Kinetic Aero One) — 회원 탈것의 주행을 실시간으로 지켜보고 문제를 원격으로 조치하는 서비스",
@@ -99,12 +99,12 @@
   },
   "lint-staged": {
     "*.vue": [
-      "eslint --fix --max-warnings 0",
+      "eslint --fix --max-warnings 0 --no-warn-ignored",
       "stylelint --fix",
       "prettier --write"
     ],
     "*.{ts,mts,js,mjs,cjs}": [
-      "eslint --fix --max-warnings 0",
+      "eslint --fix --max-warnings 0 --no-warn-ignored",
       "prettier --write"
     ],
     "*.css": [

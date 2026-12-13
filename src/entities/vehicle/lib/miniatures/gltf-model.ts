@@ -1,12 +1,13 @@
 // [파일 설명] 실제 3D 모델(GLB)을 받아 미니어처로 만드는 코드입니다.
 // GLTFLoader: three.js의 glTF/GLB 읽기 도구. MeshoptDecoder: meshopt로 압축한 꼭짓점 데이터를 푸는 도구(파일이 몇 배 작아짐).
 // 같은 모델을 여러 번 받지 않도록 Promise를 캐시하고, 복제(clone)해서 씁니다.
-import { Group, Mesh, MeshPhysicalMaterial } from 'three'
+import { Box3, Group, LoadingManager, MathUtils, Mesh, MeshPhysicalMaterial, Vector3 } from 'three'
 import type { Material, MeshStandardMaterial, Object3D } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import type { VehicleModelId } from '@shared/api'
 import { markShared } from '@shared/lib/three'
+import { CUSTOM_MODELS } from '../../config/custom-models'
 import { MODEL_ASSETS } from '../../config/model-assets'
 import type { Miniature } from './parts'
 
@@ -18,29 +19,103 @@ export type ModelDetail = 'full' | 'lite'
 // '모델:자세함' → 받는 중이거나 받은 결과(Promise). 같은 요청이 동시에 와도 한 번만 받습니다.
 const cache = new Map<string, Promise<Group | null>>()
 
-// 모델 파일을 받아 장면(Group)을 돌려줍니다. 파일이 없거나 받지 못하면 null
-function load(modelId: VehicleModelId, detail: ModelDetail): Promise<Group | null> {
+// 실제 모델 파일이 없는 모형의 치수(strida-lt.ts의 직접 만든 모형과 같음). 교체 모델을 이 크기로 맞춥니다.
+const HANDMADE_FIT: Partial<Record<VehicleModelId, { length: number; leans: boolean }>> = {
+  'strida-lt': { length: 1.14, leans: true },
+}
+
+// 모델의 전장·기울기·바퀴 반지름. 교체 모델 설정 → 기본 GLB → 직접 만든 모형 순으로 고릅니다.
+function fitInfo(modelId: VehicleModelId) {
+  const custom = CUSTOM_MODELS[modelId]
+  const asset = MODEL_ASSETS[modelId]
+  const handmade = HANDMADE_FIT[modelId]
+  const length = custom?.length ?? asset?.length ?? handmade?.length
+  if (length === undefined) return null
+  return { length, leans: custom?.leans ?? asset?.leans ?? handmade?.leans ?? false, wheelRadii: asset?.wheelRadii ?? [] }
+}
+
+function getLoader() {
+  if (!loader) {
+    // 3D 모델의 meshopt 압축은 웹 워커 두 개에서 풉니다(메인 스레드가 수백 ms씩 멈추지 않게).
+    if (typeof Worker !== 'undefined') MeshoptDecoder.useWorkers(2)
+    loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+  }
+  return loader
+}
+
+// 받은 장면을 화면에 쓸 수 있게 다듬습니다.
+function prepare(scene: Group) {
+  // 가벼운 버전은 파일을 줄이려고 노멀(빛 계산용 면 방향)을 지웠으므로 여기서 다시 계산합니다(노멀 없는 교체 모델도 같음).
+  scene.traverse((object) => {
+    if (object instanceof Mesh && !object.geometry.getAttribute('normal')) object.geometry.computeVertexNormals()
+  })
+  // 복제본이 함께 쓰는 형상·재질이라, 장면에서 모델을 바꿔 내릴 때는 지우지 않습니다(도장 재질은 복제본마다 새로 만듦).
+  markShared(scene)
+  return scene
+}
+
+/**
+ * 아무 glTF 모델을 KAO 기준(+x 앞, +y 위, 바닥 y=0, 가운데 정렬, 긴 수평 축 = 전장)으로 맞춥니다.
+ * glTF 기본 앞은 +z라, 긴 축이 z면 90도 돌려 +z를 +x로 보냅니다. rotateY(도)는 그 뒤에 더 돌릴 각도입니다.
+ */
+export function fitToVehicle(scene: Object3D, length: number, rotateY: number) {
+  const fitted = new Group()
+  fitted.add(scene)
+  scene.updateMatrixWorld(true)
+  const raw = new Box3().setFromObject(scene).getSize(new Vector3())
+  fitted.rotation.y = (raw.z > raw.x ? Math.PI / 2 : 0) + MathUtils.degToRad(rotateY)
+  fitted.updateMatrixWorld(true)
+  // 돌린 뒤의 크기로 비율을 정합니다. 비율이 모든 축에 같아 위치는 '가운데 × 비율'만큼 되돌리면 됩니다.
+  const box = new Box3().setFromObject(fitted)
+  const size = box.getSize(new Vector3())
+  const center = box.getCenter(new Vector3())
+  const longest = Math.max(size.x, size.z)
+  const scale = longest > 0 ? length / longest : 1
+  fitted.scale.setScalar(scale)
+  fitted.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale)
+  return fitted
+}
+
+// custom-models/ 폴더의 교체 모델을 받아 맞춥니다. .gltf가 가리키는 .bin·텍스처는 빌드된 주소로 바꿔 받습니다.
+function loadCustom(modelId: VehicleModelId): Promise<Group | null> {
+  const custom = CUSTOM_MODELS[modelId]
+  const fit = fitInfo(modelId)
+  if (!custom || !fit) return Promise.resolve(null)
+  const key = `${modelId}:custom`
+  let pending = cache.get(key)
+  if (!pending) {
+    const manager = new LoadingManager()
+    // 빌드하면 파일 이름 뒤에 해시가 붙어 .gltf 안의 상대 경로가 맞지 않으므로, 경로 끝이 같은 파일로 바꿉니다(긴 경로 먼저).
+    const names = Object.keys(custom.resources).sort((a, b) => b.length - a.length)
+    manager.setURLModifier((url) => {
+      const path = decodeURIComponent(url.split(/[?#]/)[0] ?? url)
+      const name = names.find((candidate) => path === candidate || path.endsWith(`/${candidate}`))
+      return name ? (custom.resources[name] ?? url) : url
+    })
+    pending = new GLTFLoader(manager)
+      .setMeshoptDecoder(MeshoptDecoder)
+      .loadAsync(custom.url)
+      .then((gltf) => prepare(fitToVehicle(gltf.scene, fit.length, custom.rotateY)))
+      .catch((error: unknown) => {
+        // 망가진 파일은 다시 받아도 같으므로 실패를 기억해 두고, 기본 모델로 대신합니다. 원인은 개발자 도구에 남깁니다.
+        console.warn(`[KAO] custom-models/${modelId} 읽기 실패`, error)
+        return null
+      })
+    cache.set(key, pending)
+  }
+  return pending
+}
+
+// 저장소에 든 기본 GLB를 받습니다. 파일이 없거나 받지 못하면 null
+function loadBuiltIn(modelId: VehicleModelId, detail: ModelDetail): Promise<Group | null> {
   const asset = MODEL_ASSETS[modelId]
   if (!asset) return Promise.resolve(null)
   const key = `${modelId}:${detail}`
   let pending = cache.get(key)
   if (!pending) {
-    if (!loader) {
-      // 3D 모델의 meshopt 압축은 웹 워커 두 개에서 풉니다(메인 스레드가 수백 ms씩 멈추지 않게).
-      if (typeof Worker !== 'undefined') MeshoptDecoder.useWorkers(2)
-      loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-    }
-    pending = loader
+    pending = getLoader()
       .loadAsync(detail === 'lite' ? asset.liteUrl : asset.url)
-      .then((gltf) => {
-        // 가벼운 버전은 파일을 줄이려고 노멀(빛 계산용 면 방향)을 지웠으므로 여기서 다시 계산합니다.
-        gltf.scene.traverse((object) => {
-          if (object instanceof Mesh && !object.geometry.getAttribute('normal')) object.geometry.computeVertexNormals()
-        })
-        // 복제본이 함께 쓰는 형상·재질이라, 장면에서 모델을 바꿔 내릴 때는 지우지 않습니다(도장 재질은 복제본마다 새로 만듦).
-        markShared(gltf.scene)
-        return gltf.scene
-      })
+      .then((gltf) => prepare(gltf.scene))
       .catch(() => {
         // 받지 못하면 직접 만든 모형을 그대로 씁니다. 다음에 다시 시도할 수 있게 캐시에서 비웁니다.
         cache.delete(key)
@@ -49,6 +124,11 @@ function load(modelId: VehicleModelId, detail: ModelDetail): Promise<Group | nul
     cache.set(key, pending)
   }
   return pending
+}
+
+// 모델 장면을 돌려줍니다. 교체 모델이 있으면 그것을(턴테이블·관제 지도 모두), 없거나 망가졌으면 기본 GLB를 씁니다.
+function load(modelId: VehicleModelId, detail: ModelDetail): Promise<Group | null> {
+  return loadCustom(modelId).then((scene) => scene ?? loadBuiltIn(modelId, detail))
 }
 
 /**
@@ -101,7 +181,7 @@ export function preloadModel(modelId: VehicleModelId, detail: ModelDetail = 'ful
  * GLB는 scripts/build-models.mjs가 실제 치수, +x 앞 방향, 바퀴 노드(wheel_N)로 맞춰 둔 것입니다.
  */
 export async function loadModelMiniature(modelId: VehicleModelId, paintHex: string, detail: ModelDetail = 'full'): Promise<Miniature | null> {
-  const asset = MODEL_ASSETS[modelId]
+  const asset = fitInfo(modelId)
   const source = await load(modelId, detail)
   if (!asset || !source) return null
 
