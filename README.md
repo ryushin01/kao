@@ -16,9 +16,9 @@
 - [기술 스택](#기술-스택)
 - [시작하기](#시작하기)
 - [프로젝트 구조](#프로젝트-구조)
+- [문서](#문서)
 - [웹 폰트](#웹-폰트)
 - [출처](#출처)
-- [문서](#문서)
 
 ## 핵심 화면
 
@@ -111,6 +111,22 @@ src/        FSD 계층: pages(소개·관제 센터·탈것 상세), widgets(관
 tests/e2e/  Playwright E2E
 ```
 
+## 문서
+
+| 문서                                                         | 내용                                                                             |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| [개발 가이드](docs/DEVELOPMENT.md)                           | 구조, API와 시뮬레이션, 로그인, 서울 지도, 미니어처 모델링, 오프라인, 테스트, CI |
+| [배포](docs/deploy.md)                                       | Cloudflare Workers·Neon 구성, 환경 변수, 웹 푸시, 서버리스에서 상태 다루기       |
+| [실차 연결](docs/integration.md)                             | 측정값·GPS 수신, 실측 문제, 원격 조치 명령과 응답, 데모 장치                     |
+| [아키텍처](docs/ARCHITECTURE.md)                             | 구성, 데이터 흐름, 권한                                                          |
+| [서버 API](docs/API.md)                                      | 인증·관제·푸시·크론·실차 수신 엔드포인트                                         |
+| [디자인 시스템](docs/DESIGN_SYSTEM.md)                       | 토큰, 공용 UI, 접근성 기준                                                       |
+| [운영 매뉴얼](docs/RUNBOOK.md)                               | 배포 확인, 롤백, 자주 겪는 문제                                                  |
+| [시퀀스 다이어그램](docs/sequence-diagrams.md)               | 로그인, 실시간 관제와 복구, 원격 조치, 실차 수신, 위험 알림, 오프라인            |
+| [기술 결정 기록](docs/adr/001-nuxt-serverless-simulation.md) | Nuxt SSR과 서버리스 시뮬레이션                                                   |
+| [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)              | 진행 현황, 취약점 제보와 보안 기준                                               |
+| [버전 기록](CHANGELOG.md)                                    | 버전별 변경 내용                                                                 |
+
 ## 웹 폰트
 
 | 글꼴                                       | 쓰는 곳               | 굵기                   | 저작자              | 라이선스                                   | 원본                                                                                                                          |
@@ -136,19 +152,3 @@ tests/e2e/  Playwright E2E
 | 서울 지도 데이터(도로·한강·공원·건물)                                                                                                                                | [© OpenStreetMap 기여자](https://www.openstreetmap.org/copyright) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 
 3D 모델은 크기·방향 조정, 바퀴 분리, 도장 색 변경(알파드는 검정), 단순화, 압축을 거쳤습니다. 아르카나는 원본에 없는 앞 왼쪽 바퀴를 반대쪽 바퀴로 채웠고, 에센시아는 흰 반투명 유리를 짙은 유리로 바꿨습니다. STRiDA LT 미니어처는 Three.js 코드로 직접 만들었습니다. 지도 데이터는 Overpass API로 받아 간추리고 그 도로로 주행 경로를 만들었습니다(`public/maps/seoul.json`, `src/shared/config/routes.ts`도 ODbL을 따릅니다). 로딩 화면 Rive 파일은 계기판 색(primaryColor·secondaryColor)만 런타임에서 KAO 진홍으로 바꿔 넣고 파일은 고치지 않았습니다. 사이트 바닥글의 '3D 모델·애니메이션·지도 데이터 출처' 링크가 이 표로 오고, 지도 데이터는 OpenStreetMap 재단의 출처 표시 지침대로 관제 지도 왼쪽 아래에도 '© OpenStreetMap 기여자'를 띄웁니다.
-
-## 문서
-
-| 문서                                                         | 내용                                                                             |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| [개발 가이드](docs/DEVELOPMENT.md)                           | 구조, API와 시뮬레이션, 로그인, 서울 지도, 미니어처 모델링, 오프라인, 테스트, CI |
-| [배포](docs/deploy.md)                                       | Cloudflare Workers·Neon 구성, 환경 변수, 웹 푸시, 서버리스에서 상태 다루기       |
-| [실차 연결](docs/integration.md)                             | 측정값·GPS 수신, 실측 문제, 원격 조치 명령과 응답, 데모 장치                     |
-| [아키텍처](docs/ARCHITECTURE.md)                             | 구성, 데이터 흐름, 권한                                                          |
-| [서버 API](docs/API.md)                                      | 인증·관제·푸시·크론·실차 수신 엔드포인트                                         |
-| [디자인 시스템](docs/DESIGN_SYSTEM.md)                       | 토큰, 공용 UI, 접근성 기준                                                       |
-| [운영 매뉴얼](docs/RUNBOOK.md)                               | 배포 확인, 롤백, 자주 겪는 문제                                                  |
-| [시퀀스 다이어그램](docs/sequence-diagrams.md)               | 로그인, 실시간 관제와 복구, 원격 조치, 실차 수신, 위험 알림, 오프라인            |
-| [기술 결정 기록](docs/adr/001-nuxt-serverless-simulation.md) | Nuxt SSR과 서버리스 시뮬레이션                                                   |
-| [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)              | 진행 현황, 취약점 제보와 보안 기준                                               |
-| [버전 기록](CHANGELOG.md)                                    | 버전별 변경 내용                                                                 |
