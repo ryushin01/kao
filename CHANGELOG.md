@@ -1,5 +1,13 @@
 # 버전 기록
 
+## 1.7.0 — 2026-12-14
+
+- 추가: 지표 이력 CSV 내려받기. 탈것 화면의 지표 이력에서 지금 보이는 지표·기간의 기록(시각 UTC, 값)을 브라우저 안에서 CSV 파일로 만듦(`kao-<탈것>-<지표>-<분>min.csv`). 엑셀에서 한글이 깨지지 않게 BOM을 붙이고 수식으로 읽힐 칸을 막음. 서버에 다시 묻지 않아 공개 데모·오프라인에서도 됨
+- 추가: 관제 센터의 분류 필터가 주소(`/fleet?kind=superbike`)에 남아 새로 고치거나 주소를 공유해도 같은 분류가 보임. 모르는 값은 전체. 주소만 바꿔(`history.replaceState`) 로딩 화면·초점 이동은 일어나지 않음
+- 변경: 분류별 대수를 0.5초 프레임마다 분류 수만큼 다시 세던 것을 한 번에 셈(`kindCounts`)
+- 변경: `@shared/lib` 공개 API에서 밖에서 쓰지 않는 내보내기(`MAP_CENTER`·`isPrivatePagePath`·`OFFLINE_PAGE_CACHE`·`OFFLINE_PRIVATE_CACHE`)를 뺌
+- 문서: ROADMAP을 지금 버전에 맞춤
+
 ## 1.6.0 — 2026-12-13
 
 - 추가: 3D 모델 교체. 저장소 맨 위 `custom-models/`에 `<모델 id>.glb`·`<모델 id>.gltf` 또는 `<모델 id>/` 폴더(.gltf + .bin + 텍스처)를 넣으면 목록 등록 없이 빌드·개발 서버가 찾아 턴테이블과 관제 지도의 미니어처를 바꿈(Vite `import.meta.glob`, STRiDA LT도 교체 가능)
