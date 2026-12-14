@@ -2,13 +2,15 @@
 // three.js를 쓰는 무대·조명 환경은 '@shared/lib/three'로 따로 둡니다. 여기 섞으면 three.js가 필요 없는 화면에도 붙기 때문입니다.
 // 숫자·시각·백분율을 한국어 형식으로 바꾸는 함수
 export { formatClock, formatNumber, formatPercent, toIsoString } from './format'
+export { downloadCsv, toCsv } from './csv'
+export type { CsvCell } from './csv'
 // 캔버스 그리기 도구(그리기 반복, 캔버스 감시, WebGL 확인)
 export { createFrameLoop, isWebGLAvailable, observeCanvas } from './canvas'
 export type { FrameLoop, FrameLoopOptions } from './canvas'
 // 장식 움직임 멈춤(동작 줄이기) 전역 상태
 export { initMotionPreference, useMotion } from './motion'
 // 경로·지도 좌표 계산
-export { createRouteGeo, fromLocal, leanAngle, MAP_CENTER, toLocal, turnRateAt } from './route-geo'
+export { createRouteGeo, fromLocal, leanAngle, toLocal, turnRateAt } from './route-geo'
 // 무거운 일을 언제 시작할지(화면 가까이 왔을 때, 첫 사용 뒤 한가할 때)
 export { FIRST_USE_FALLBACK_MS, whenIdleAfterFirstUse, whenNearViewport } from './scheduling'
 export type { RouteGeo, RouteMatch } from './route-geo'
@@ -21,9 +23,6 @@ export type { LockedRequestOptions } from './composables'
 export {
   forgetPrivatePages,
   initOnlineStatus,
-  isPrivatePagePath,
-  OFFLINE_PAGE_CACHE,
-  OFFLINE_PRIVATE_CACHE,
   recallLastFrame,
   registerOfflineSupport,
   rememberLastFrame,

@@ -4,8 +4,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue'
 import { fetchHistory } from '@shared/api'
 import type { HistoryResponse, MetricReading } from '@shared/api'
-import { formatNumber, useEventListener } from '@shared/lib'
-import { HudPanel, LineChart } from '@shared/ui'
+import { downloadCsv, formatNumber, toIsoString, useEventListener } from '@shared/lib'
+import { HudButton, HudPanel, LineChart } from '@shared/ui'
 import type { ChartThreshold } from '@shared/ui'
 
 // live: 지금 실차 신호가 들어오는 탈것
@@ -108,6 +108,17 @@ onBeforeUnmount(() => {
 })
 // 지표나 기간을 바꾸면 바로 다시 받습니다.
 watch([metricKey, minutes], load)
+
+/** 지금 그래프에 보이는 기록을 CSV 파일로 내려받습니다(관제 보고용). 서버에 다시 묻지 않아 오프라인에서도 됩니다. */
+function exportCsv() {
+  const current = history.value
+  const shown = metric.value
+  if (!current || !shown) return
+  // 시각은 기계가 읽는 ISO 8601(UTC)로 적어 표 계산 프로그램이 날짜로 알아보게 하고, 값은 화면 표시와 같은 자릿수로 맞춥니다.
+  const rows = current.samples.map((sample) => [toIsoString(sample.at), Number(sample.value.toFixed(shown.precision))])
+  // 파일 이름에 탈것·지표·기간을 넣어 여러 번 받아도 구별됩니다.
+  downloadCsv(`kao-${props.vehicleId}-${shown.key}-${minutes.value}min.csv`, ['시각(UTC)', `${shown.label}(${shown.unit})`], rows)
+}
 </script>
 
 <template>
@@ -134,6 +145,8 @@ watch([metricKey, minutes], load)
           <span>최근 {{ range }}분</span>
         </label>
       </fieldset>
+      <!-- 기록을 받기 전에는 내려받을 것이 없어 잠급니다. -->
+      <HudButton size="sm" :disabled="!history" @click="exportCsv">CSV로 내려받기</HudButton>
     </div>
     <p v-if="sourceNote" class="history__note">{{ sourceNote }}</p>
     <!-- 알림 영역은 처음부터 두고 내용만 바꿔야 화면 낭독기가 고르게 읽습니다. 비어 있는 동안은 간격만 지웁니다. -->
