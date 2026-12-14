@@ -15,7 +15,8 @@ permissions:
 
 # 각 작업은 scripts/check.mjs의 단계를 부릅니다(로컬에서는 pnpm check로 같은 검사를 모두 돌림).
 jobs:
-  # 문서(docs/, *.md)만 바뀌었으면 검사를 건너뜁니다. 필수 검사(check)는 그래도 결과를 냅니다.
+  # 문서(docs/, *.md)만 바뀌었으면 무거운 검사를 건너뜁니다. 필수 검사(check)는 그래도 결과를 냅니다.
+  # 단, 서식(Prettier)은 문서에도 걸리므로 static 작업은 늘 돌고 문서만 바뀌면 format:check만 봅니다.
   changes:
     runs-on: ubuntu-latest
     outputs:
@@ -36,7 +37,6 @@ jobs:
 
   static:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -46,7 +46,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check static
+      - if: needs.changes.outputs.code == 'true'
+        run: pnpm check static
+      # 문서만 바뀐 PR: 서식에 맞지 않는 문서가 병합되어 main이 깨지지 않게 Prettier만 돌립니다.
+      - if: needs.changes.outputs.code != 'true'
+        run: pnpm format:check
 
   unit:
     needs: changes
