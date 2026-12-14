@@ -75,4 +75,33 @@ describe('MetricHistory', () => {
     expect(wrapper.get('.history__select svg').attributes('aria-hidden')).toBe('true')
     wrapper.unmount()
   })
+
+  it('CSV로 내려받기는 지금 보이는 기록을 탈것·지표·기간이 든 이름의 파일로 만듭니다', async () => {
+    fetchHistory.mockResolvedValue(history(0, 2))
+    // 내려받기는 blob 주소를 가진 <a download>를 눌러 일어납니다. 만든 Blob과 누른 링크를 붙잡아 봅니다.
+    let blob: Blob | undefined
+    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockImplementation((source) => {
+      if (source instanceof Blob) blob = source
+      return 'blob:kao-test'
+    })
+    let filename = ''
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      filename = this.download
+    })
+    const wrapper = mount(MetricHistory, { props: { vehicleId: 'kao-0001', metrics: [metricFixture] } })
+    const button = wrapper.findAll('button').find((item) => item.text() === 'CSV로 내려받기')
+    // 기록을 받기 전에는 잠겨 있습니다.
+    expect(button?.attributes('disabled')).toBeDefined()
+    await flushPromises()
+    await button?.trigger('click')
+
+    expect(filename).toBe('kao-kao-0001-coolant-10min.csv')
+    const text = await blob?.text()
+    expect(text).toContain(`시각(UTC),${metricFixture.label}(${metricFixture.unit})`)
+    expect(text).toContain(`${new Date(to - 1000).toISOString()},100`)
+    expect(text).toContain(`${new Date(to).toISOString()},101`)
+    createObjectURL.mockRestore()
+    click.mockRestore()
+    wrapper.unmount()
+  })
 })

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // [파일 설명] 관제 센터 화면(/fleet, 관제 요원 전용): 요약 숫자, 3D 관제 지도, 분류 필터, 조치 대기열, 조치 기록, 등록 탈것.
 // 데이터 흐름: 서버 렌더링 때 useFetch로 첫 프레임을 받아 HTML에 넣고 → 브라우저에서 useLiveFleet이 SSE로 0.5초마다 바꿉니다.
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { NuxtLink } from '#components'
-import { preloadRouteComponents, useFetch, useHead } from '#imports'
+import { preloadRouteComponents, useFetch, useHead, useRoute } from '#imports'
 import { FLEET_URL } from '@shared/api'
 import type { FleetFrame, VehicleKind } from '@shared/api'
 import { formatClock, toIsoString } from '@shared/lib'
@@ -40,9 +40,25 @@ onMounted(() => {
 })
 
 // 분류 필터: 아래의 조치 대기열·조치 기록·등록 탈것에 함께 적용합니다.
-const kind = ref<VehicleKind | 'all'>('all')
+// 처음 값은 주소의 ?kind=에서 읽어, 새로 고치거나 주소를 공유해도 같은 분류가 보입니다. 모르는 값이면 전체입니다.
+const route = useRoute()
+const kind = ref<VehicleKind | 'all'>(VEHICLE_CATEGORIES.find((category) => category.kind === route.query.kind)?.kind ?? 'all')
+// 고른 분류를 주소에 남깁니다. 라우터로 옮기면 화면 이동으로 다뤄져 로딩 화면·초점 이동이 일어나므로 주소만 바꿉니다.
+watch(kind, (value) => {
+  const url = new URL(window.location.href)
+  if (value === 'all') url.searchParams.delete('kind')
+  else url.searchParams.set('kind', value)
+  // history.state를 그대로 넘겨야 vue-router가 넣어 둔 뒤로 가기 정보가 남습니다.
+  window.history.replaceState(window.history.state, '', url)
+})
+// 분류별 대수. 0.5초마다 오는 프레임에서 분류 수만큼 다시 세지 않게 한 번에 셉니다.
+const kindCounts = computed(() => {
+  const counts = new Map<VehicleKind, number>()
+  for (const vehicle of frame.value?.vehicles ?? []) counts.set(vehicle.kind, (counts.get(vehicle.kind) ?? 0) + 1)
+  return counts
+})
 // 필터 버튼은 지금 달리는 탈것이 있는 분류만 보입니다.
-const categories = computed(() => VEHICLE_CATEGORIES.filter((category) => frame.value?.vehicles.some((vehicle) => vehicle.kind === category.kind)))
+const categories = computed(() => VEHICLE_CATEGORIES.filter((category) => kindCounts.value.has(category.kind)))
 // 고른 분류의 탈것
 const shown = computed(() => (frame.value?.vehicles ?? []).filter((vehicle) => kind.value === 'all' || vehicle.kind === kind.value))
 // 고른 분류 탈것의 조치 기록. Set으로 id를 찾으면 배열 includes보다 빠릅니다.
@@ -116,7 +132,7 @@ const statusText = computed(() => ({ connecting: '연결 중', live: '실시간 
           <input v-model="kind" type="radio" name="fleet-kind" :value="category.kind" />
           <span>
             {{ category.label }}
-            <small class="tabular">{{ frame.vehicles.filter((vehicle) => vehicle.kind === category.kind).length }}</small>
+            <small class="tabular">{{ kindCounts.get(category.kind) }}</small>
           </span>
         </label>
       </fieldset>
