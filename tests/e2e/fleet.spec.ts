@@ -52,6 +52,23 @@ test('조치 대기열에서 원격 조치를 확인하고 보내면 조치 중�
   expect(sent).toHaveLength(1)
 })
 
+test('고른 분류는 주소에 남아 새로 고쳐도 그대로입니다', async ({ page }) => {
+  await page.goto('/fleet')
+  await page
+    .getByRole('group', { name: '분류' })
+    .getByRole('radio', { name: /슈퍼바이크/ })
+    .check({ force: true })
+  await expect(page).toHaveURL(/\/fleet\?kind=superbike$/)
+  await page.reload()
+  await expect(page.getByRole('group', { name: '분류' }).getByRole('radio', { name: /슈퍼바이크/ })).toBeChecked()
+  await expect(page.getByRole('region', { name: '등록 탈것' }).getByRole('article')).toHaveCount(1)
+  // 전체로 돌리면 주소에서 사라지고, 모르는 값으로 들어오면 전체입니다.
+  await page.getByRole('group', { name: '분류' }).getByRole('radio', { name: /전체/ }).check({ force: true })
+  await expect(page).toHaveURL(/\/fleet$/)
+  await page.goto('/fleet?kind=spaceship')
+  await expect(page.getByRole('group', { name: '분류' }).getByRole('radio', { name: /전체/ })).toBeChecked()
+})
+
 test('분류 필터를 고르면 그 분류의 탈것만 보여 줍니다', async ({ page }) => {
   await page.goto('/fleet')
   const vehicles = page.getByRole('region', { name: '등록 탈것' })
