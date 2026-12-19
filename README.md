@@ -116,13 +116,13 @@ tests/e2e/  Playwright E2E
 | 문서                                                         | 내용                                                                             |
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | [개발 가이드](docs/DEVELOPMENT.md)                           | 구조, API와 시뮬레이션, 로그인, 서울 지도, 미니어처 모델링, 오프라인, 테스트, CI |
-| [배포](docs/deploy.md)                                       | Cloudflare Workers·Neon 구성, 환경 변수, 웹 푸시, 서버리스에서 상태 다루기       |
-| [실차 연결](docs/integration.md)                             | 측정값·GPS 수신, 실측 문제, 원격 조치 명령과 응답, 데모 장치                     |
 | [아키텍처](docs/ARCHITECTURE.md)                             | 구성, 데이터 흐름, 권한                                                          |
-| [서버 API](docs/API.md)                                      | 인증·관제·푸시·크론·실차 수신 엔드포인트                                         |
-| [디자인 시스템](docs/DESIGN_SYSTEM.md)                       | 토큰, 공용 UI, 접근성 기준                                                       |
-| [운영 매뉴얼](docs/RUNBOOK.md)                               | 배포 확인, 롤백, 자주 겪는 문제                                                  |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md)               | 로그인, 실시간 관제와 복구, 원격 조치, 실차 수신, 위험 알림, 오프라인            |
+| [디자인 시스템](docs/DESIGN_SYSTEM.md)                       | 토큰, 공용 UI, 접근성 기준                                                       |
+| [서버 API](docs/API.md)                                      | 인증·관제·푸시·크론·실차 수신 엔드포인트                                         |
+| [실차 연결](docs/integration.md)                             | 측정값·GPS 수신, 실측 문제, 원격 조치 명령과 응답, 데모 장치                     |
+| [배포](docs/deploy.md)                                       | Cloudflare Workers·Neon 구성, 환경 변수, 웹 푸시, 서버리스에서 상태 다루기       |
+| [운영 매뉴얼](docs/RUNBOOK.md)                               | 배포 확인, 롤백, 자주 겪는 문제                                                  |
 | [기술 결정 기록](docs/adr/001-nuxt-serverless-simulation.md) | Nuxt SSR과 서버리스 시뮬레이션                                                   |
 | [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md)              | 진행 현황, 취약점 제보와 보안 기준                                               |
 | [버전 기록](CHANGELOG.md)                                    | 버전별 변경 내용                                                                 |
