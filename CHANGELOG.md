@@ -1,5 +1,12 @@
 # 버전 기록
 
+## 1.7.1 — 2026-12-23
+
+- 의존성: Dependabot #87(마이너·패치 24개: Nuxt 4.7.1, Vue 3.5.47, vue-router 5.7.5, vue-echarts 8.4.0, @rive-app/canvas 2.61.0, @neondatabase/serverless 1.2.2, Vite 8.4, Playwright 1.66, vue-tsc 3.4 등)을 ryushin01 커밋으로 다시 만들어 반영
+- 용량 측정: Nuxt 4.7부터 소개 화면에 그래프(ECharts) 조각이 `rel="prefetch"`(브라우저가 쉬는 동안 받는 다음 화면용)로 붙어, `scripts/size-entries.mjs`가 이를 첫 화면으로 세어 104 kB 예산을 넘던 것(305 kB)을 고침. 첫 화면은 이제 script·stylesheet·modulepreload만 셈(101.4 kB)
+- 용량 예산: Rive WASM 993 → 1029 kB. @rive-app/canvas 2.61.0의 WASM 파일 자체가 35.5 kB 커졌고, 로딩 화면에서만 받음
+- h3 2(#65)는 반영하지 않음. Nuxt 4의 Nitro 2가 h3 1의 이벤트로 서버 API를 돌리고, 서버 테스트가 h3 2에서 빠진 `createApp`·`toNodeListener`를 씀
+
 ## 1.7.0 — 2026-12-14
 
 - 추가: 지표 이력 CSV 내려받기. 탈것 화면의 지표 이력에서 지금 보이는 지표·기간의 기록(시각 UTC, 값)을 브라우저 안에서 CSV 파일로 만듦(`kao-<탈것>-<지표>-<분>min.csv`). 엑셀에서 한글이 깨지지 않게 BOM을 붙이고 수식으로 읽힐 칸을 막음. 서버에 다시 묻지 않아 공개 데모·오프라인에서도 됨

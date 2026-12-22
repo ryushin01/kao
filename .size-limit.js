@@ -11,5 +11,6 @@ export default [
   { name: '지표 이력 그래프(ECharts 조각)', path: entries.echarts, gzip: true, limit: '205 kB' },
   { name: '로딩 화면(Rive 런타임 조각)', path: entries.rive, gzip: true, limit: '92 kB' },
   { name: 'AI 이상 징후 예측(TensorFlow.js 조각, 탈것 화면에서만)', path: entries.tfjs, gzip: true, limit: '171 kB' },
-  { name: '로딩 화면(Rive WASM)', path: '.output/public/_nuxt/rive.*.wasm', gzip: true, limit: '993 kB' },
+  // Rive WASM은 1.7.1에서 @rive-app/canvas 2.61.0으로 올리며 잰 1028.5 kB를 1 kB 단위로 올린 것입니다(런타임 파일 자체가 커짐, 로딩 화면에서만 받음).
+  { name: '로딩 화면(Rive WASM)', path: '.output/public/_nuxt/rive.*.wasm', gzip: true, limit: '1029 kB' },
 ]
