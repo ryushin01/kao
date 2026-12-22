@@ -58,7 +58,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@feature-sliced/steiger-plugin": "^0.8.2",
+    "@feature-sliced/steiger-plugin": "^0.9.0",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
@@ -86,7 +86,7 @@
     "prettier": "^3.10.3",
     "sharp": "^0.35.6",
     "size-limit": "14.3.0",
-    "steiger": "^0.10.0",
+    "steiger": "^0.11.0",
     "storybook": "^10.6.7",
     "stylelint": "^18.2.0",
     "stylelint-config-recommended-vue": "^2.0.0",
