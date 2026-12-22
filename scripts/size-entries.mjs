@@ -42,9 +42,7 @@ async function firstScreen() {
 }
 
 const html = await firstScreen()
-// rel="prefetch"는 브라우저가 쉬는 동안 다음 화면용으로 받는 것이라 첫 화면에서 뺍니다(Nuxt 4.7부터 소개 화면 그래프의 ECharts 조각이 prefetch로 붙음).
-const tags = [...html.matchAll(/<(?:script|link)\b[^>]*>/g)].map((match) => match[0]).filter((tag) => !/\brel="prefetch"/.test(tag))
-const linked = tags.flatMap((tag) => [...tag.matchAll(/(?:src|href)="(\/_nuxt\/[^"?#]+\.(?:js|css))"/g)].map((match) => join(PUBLIC, match[1])))
+const linked = [...html.matchAll(/(?:src|href)="(\/_nuxt\/[^"?#]+\.(?:js|css))"/g)].map((match) => join(PUBLIC, match[1]))
 const scripts = readdirSync(NUXT).filter((name) => name.endsWith('.js'))
 const containing = (...needles) =>
   scripts
