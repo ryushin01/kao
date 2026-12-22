@@ -21,6 +21,10 @@ updates:
     groups:
       minor-and-patch:
         update-types: ['minor', 'patch']
+    ignore:
+      # h3 2는 Nuxt 4의 Nitro 2(h3 1 기반)와 맞지 않습니다(2026-12-23, #65). Nuxt가 h3 2(Nitro 3)로 옮기면 이 제외를 지웁니다.
+      - dependency-name: h3
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
