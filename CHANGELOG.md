@@ -1,5 +1,10 @@
 # 버전 기록
 
+## 1.7.2 — 2026-12-23
+
+- 의존성: Dependabot #93의 steiger 0.11.0·@feature-sliced/steiger-plugin 0.9.0을 ryushin01 커밋으로 다시 만들어 반영(Steiger 검사 통과). 같은 PR의 vue-tsc 3.4.4 → 3.4.3은 내림이라 따르지 않음
+- Dependabot이 h3 메이저(2)를 제안하지 않게 제외(#92, Nuxt 4의 Nitro 2와 맞지 않음)
+
 ## 1.7.1 — 2026-12-23
 
 - 의존성: Dependabot #87(마이너·패치 24개: Nuxt 4.7.1, Vue 3.5.47, vue-router 5.7.5, vue-echarts 8.4.0, @rive-app/canvas 2.61.0, @neondatabase/serverless 1.2.2, Vite 8.4, Playwright 1.66, vue-tsc 3.4 등)을 ryushin01 커밋으로 다시 만들어 반영
