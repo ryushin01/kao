@@ -99,10 +99,12 @@ export default defineNuxtConfig({
   hooks: {
     // 로딩 화면의 Rive 조각(런타임 포함)은 첫 로딩에서 받지 않습니다. Nuxt가 거는 prefetch 링크도 빼고,
     // 첫 화면을 다 받고 한가할 때 앱이 직접 받습니다(src/widgets/route-loader/lib/preload.ts).
+    // 그래프의 ECharts 조각(LineChartCanvas)도 마운트한 뒤에 받으므로 prefetch를 걸지 않습니다.
     'build:manifest': (manifest) => {
-      const isRive = (key: string) => key.includes('widgets/route-loader/lib/rive-player')
+      const isLazyOnly = (key: string) => key.includes('widgets/route-loader/lib/rive-player') || key.includes('shared/ui/line-chart/LineChartCanvas')
+      // Nuxt 4.7부터 진입점뿐 아니라 서버에서 그린 컴포넌트의 동적 가져오기도 prefetch로 걸리므로 모든 조각에서 뺍니다.
       for (const chunk of Object.values(manifest)) {
-        if (chunk.isEntry) chunk.dynamicImports = chunk.dynamicImports?.filter((key) => !isRive(key))
+        chunk.dynamicImports = chunk.dynamicImports?.filter((key) => !isLazyOnly(key))
       }
     },
   },
