@@ -20,3 +20,5 @@ overrides:
   node-forge: ^1.4.4
   terser: ^5.51.3
   '@vercel/nft': ^1.11.19
+  # domutils 4.1.0 미만: 보안 경고 3건(3.x 패치판 없음, 2026-12-25 경고). Stylelint가 Vue 파일을 읽을 때(postcss-html → htmlparser2)만 씀
+  'domutils@<4.1.0': ^4.1.0
