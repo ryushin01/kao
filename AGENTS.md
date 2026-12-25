@@ -1,6 +1,6 @@
 # KAO — 에이전트 작업 안내
 
-이 저장소에서 일하는 에이전트(Codex, Claude Code 등)를 위한 규칙입니다. 자세한 설명은 [개발 가이드](docs/DEVELOPMENT.md), [배포](docs/deploy.md), [실차 연결](docs/integration.md), [아키텍처](docs/ARCHITECTURE.md), [서버 API](docs/API.md), [시퀀스 다이어그램](docs/sequence-diagrams.md), [디자인 시스템](docs/DESIGN_SYSTEM.md), [3D 모델 교체](docs/MODELS.md), [운영 매뉴얼](docs/RUNBOOK.md), [기술 결정](docs/adr/001-nuxt-serverless-simulation.md), [로드맵](ROADMAP.md), [보안 정책](SECURITY.md)에 있습니다.
+이 저장소에서 일하는 에이전트(Codex, Claude Code 등)를 위한 규칙입니다. 자세한 설명은 [개발 가이드](docs/DEVELOPMENT.md), [배포](docs/DEPLOYMENT.md), [실차 연결](docs/integration.md), [아키텍처](docs/ARCHITECTURE.md), [서버 API](docs/API.md), [시퀀스 다이어그램](docs/sequence-diagrams.md), [디자인 시스템](docs/DESIGN_SYSTEM.md), [3D 모델 교체](docs/MODELS.md), [운영 매뉴얼](docs/RUNBOOK.md), [기술 결정](docs/adr/001-nuxt-serverless-simulation.md), [로드맵](ROADMAP.md), [보안 정책](SECURITY.md)에 있습니다.
 
 ## 1. 프로젝트 개요
 
@@ -32,7 +32,7 @@ pnpm storybook        # http://localhost:6006
 
 - 그 밖의 명령: `pnpm fonts`(Python `fontTools` 필요), `pnpm icons`, `pnpm build:models`, `pnpm build:map`, `pnpm db:migrate`, `pnpm live:demo`, `pnpm device`, `pnpm screenshots`(먼저 `pnpm build`).
 - `DATABASE_URL`이 없으면 메모리 저장소와 데모 계정으로 돕니다. 로컬 개발·테스트는 이 상태로 합니다.
-- 환경 변수(이름만, [배포](docs/deploy.md#환경-변수)): `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `SESSION_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET`, `INGEST_TOKEN`.
+- 환경 변수(이름만, [배포](docs/DEPLOYMENT.md#환경-변수)): `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `SESSION_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET`, `INGEST_TOKEN`.
 
 ## 4. 검사·테스트 명령
 
@@ -86,11 +86,12 @@ pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 
 
 ## 7. 배포·릴리스
 
+- **서버·DB(서버 폴더 `server/`, 서버 폴더 `workers/`)를 바꾸는 PR은 배포 전 대표(유신) 승인 대상입니다.** 병합이 곧 배포라 승인 전에는 병합하지 않습니다([승인과 마이그레이션 절차](docs/DEPLOYMENT.md#서버db-변경-승인과-마이그레이션)). 배포 뒤 문제가 생기면 [되돌리는 방법](docs/DEPLOYMENT.md#되돌리는-방법)을 따릅니다.
 - 2026-12-06 Vercel 팀 일시 중지로 Cloudflare Workers(무료)의 Worker `kao-ryushin01` 하나에 화면(Nuxt SSR)과 `/api`를 올립니다. `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`(`NITRO_PRESET=cloudflare_module nuxt build` 뒤 `wrangler deploy`)로 올립니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뛰고 '배포하지 않음' 경고를 남김. 손으로 실행해도 `main`만 올리고, 배포 뒤 `/`·`/api/showroom` 200을 확인). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(wrangler OAuth).
-- Workers 무료 한도(요청당 CPU 10ms)가 있어 `/`는 빌드 때 미리 그립니다. 공개 데모는 `DATABASE_URL`·비밀값 없이 메모리 저장소로 돌고, 세션은 서명한 데모 세션 쿠키입니다([배포](docs/deploy.md)). 운영 DB를 쓸 때의 스키마 적용은 `pnpm db:migrate`입니다.
+- Workers 무료 한도(요청당 CPU 10ms)가 있어 `/`는 빌드 때 미리 그립니다. 공개 데모는 `DATABASE_URL`·비밀값 없이 메모리 저장소로 돌고, 세션은 서명한 데모 세션 쿠키입니다([배포](docs/DEPLOYMENT.md)). 운영 DB를 쓸 때의 스키마 적용은 `pnpm db:migrate`입니다.
 - 5분 위험 알림은 Cloudflare Workers 크론(`workers/notify-cron`)이 부르고, `.github/workflows/notify.yml`은 손으로 한 번 부를 때만 씁니다.
 - 릴리스: 병합 뒤 `vX.Y.Z` 태그와 같은 이름의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 `CHANGELOG.md`의 해당 절)를 만듭니다.
-- 배포 뒤 운영 주소가 200이고 보안 헤더가 붙는지 확인합니다([배포](docs/deploy.md#배포된-사이트-확인)).
+- 배포 뒤 운영 주소가 200이고 보안 헤더가 붙는지 확인합니다([배포](docs/DEPLOYMENT.md#배포된-사이트-확인)).
 - 릴리스 뒤 `bash ~/Documents/Archive/Backup/backup.sh`를 돌려 DONE을 확인합니다.
 - 보관함 계획 문서 `~/Documents/Obsidian Vault/01_Projects/kao/KAO v1.0.0 고도화 계획.md`에 날짜와 진행 기록을 남깁니다.
 - 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README의 프로젝트 표를 고칩니다(버전 숫자는 자동 갱신).
@@ -98,7 +99,7 @@ pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 
 ## 8. 보안·주의사항
 
 - 비밀값과 `.env.local`, `.env.cron.local`, `.env.ingest.local`을 커밋하지 않습니다. 비밀은 Cloudflare에 `wrangler secret put`으로 넣습니다(공개 데모 Worker에는 넣지 않음).
-- `CRON_SECRET`은 앱 Worker·GitHub 저장소 비밀·크론 워커 비밀이 같아야 합니다. 바꿀 때는 [배포](docs/deploy.md)의 이어 실행 명령으로 세 곳을 함께 바꿉니다.
+- `CRON_SECRET`은 앱 Worker·GitHub 저장소 비밀·크론 워커 비밀이 같아야 합니다. 바꿀 때는 [배포](docs/DEPLOYMENT.md)의 이어 실행 명령으로 세 곳을 함께 바꿉니다.
 - 보안 헤더, 서버 세션(scrypt, 서명 쿠키), 로그인 시도 제한(15분 창)을 유지합니다. 운영에 `SESSION_SECRET`이 없으면 서버가 시작하지 않습니다.
 - 실차 장치는 탈것 하나에 묶인 장치 토큰(`pnpm device add`)을 씁니다.
 - 공개 데모에 유료 API 키를 넣지 않습니다. 회원·등록번호·주행 기록은 가상 데이터로만 둡니다.
