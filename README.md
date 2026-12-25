@@ -72,7 +72,7 @@
 | 서버        | Nitro(h3) API, Server-Sent Events(gzip), 시간 기반 결정적 시뮬레이션, 서버 세션 로그인(scrypt, 시도 제한), 보안 헤더              |
 | 데이터·알림 | Neon(Postgres, `@neondatabase/serverless`), Web Push(`web-push`, 서비스 워커)                                                     |
 | 구조·품질   | Feature-Sliced Design v2.1(Steiger), ESLint(@nuxt/eslint), Vitest + Vue Test Utils(happy-dom), Storybook 10, Playwright + axe     |
-| 배포·CI     | Cloudflare Workers(화면·API, 5분 위험 알림 크론), GitHub Actions(CI)                                                              |
+| 배포·CI     | Cloudflare Workers(화면·API, 5분 위험 알림 크론), GitHub Actions(CI·배포)                                                         |
 
 ## 시작하기
 
