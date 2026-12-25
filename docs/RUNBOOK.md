@@ -4,13 +4,13 @@
 
 ## 확인할 곳
 
-| 대상        | 위치                                                                                                        |
-| :---------- | :---------------------------------------------------------------------------------------------------------- |
-| 운영 사이트 | `https://kao-ryushin01.ryushin01.workers.dev`                                                               |
-| 배포        | Cloudflare Worker `kao-ryushin01`(`pnpm deploy:cf`, 이 Mac에서 `wrangler deploy`)                           |
-| DB          | 없음(메모리 저장소). 쓰려면 Worker 비밀 `DATABASE_URL`(Neon)                                                |
-| 크론        | Cloudflare 워커 `workers/notify-cron`(KV `GATE`), 수동 실행 `.github/workflows/notify.yml`                  |
-| 오류        | Worker 로그(`wrangler tail kao-ryushin01`, 대시보드 Observability, `[fleet/stream]`·`[cron/notify]` 접두사) |
+| 대상        | 위치                                                                                                                                         |
+| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| 운영 사이트 | `https://kao-ryushin01.ryushin01.workers.dev`                                                                                                |
+| 배포        | Cloudflare Worker `kao-ryushin01`. `main` 병합 때 `.github/workflows/deploy.yml`(`gh run list -w deploy.yml`), 이 Mac에서는 `pnpm deploy:cf` |
+| DB          | 없음(메모리 저장소). 쓰려면 Worker 비밀 `DATABASE_URL`(Neon)                                                                                 |
+| 크론        | Cloudflare 워커 `workers/notify-cron`(KV `GATE`), 수동 실행 `.github/workflows/notify.yml`                                                   |
+| 오류        | Worker 로그(`wrangler tail kao-ryushin01`, 대시보드 Observability, `[fleet/stream]`·`[cron/notify]` 접두사)                                  |
 
 ## 장애 등급
 
@@ -21,6 +21,8 @@
 | SEV-3 | 표시 문제                                           | 지도·3D 일부 표시 어긋남                             |
 
 ## 배포 직후 확인
+
+Deploy 워크플로가 배포 뒤 아래 두 주소가 200인지 스스로 확인하고 아니면 실패합니다. 손으로 올렸을 때는 직접 확인합니다.
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" https://kao-ryushin01.ryushin01.workers.dev/
@@ -42,6 +44,7 @@ curl -s https://kao-ryushin01.ryushin01.workers.dev/api/showroom
 | :------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 서버가 시작하지 않음                  | `SESSION_SECRET`이 필요한 환경인데 없습니다. `DATABASE_URL`을 넣은 Cloudflare Worker(`CLOUDFLARE=1`)와 Vercel 운영(`VERCEL_ENV=production`)은 키 없이 시작하지 않습니다(1.5.7부터). DB 없는 공개 데모 Worker는 기본 개발용 키로 데모 계정만 엽니다. 실제 데이터를 쓰면 `DATABASE_URL`보다 먼저 `wrangler secret put SESSION_SECRET`. |
 | 머리글 아래에 "데모로 대신" 안내가 뜸 | Neon에 닿지 못해 데모 시뮬레이션·데모 로그인으로 대신하는 정상 동작입니다(`resilient.ts`). `DATABASE_URL`·Neon 상태를 확인합니다.                                                                                                                                                                                                    |
+| Deploy 실행이 초록인데 배포가 안 됨   | 실행에 '배포하지 않음' 경고가 있으면 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`가 없는 것입니다. 실행이 `skipped`면 `main`이 아닌 브랜치에서 손으로 실행한 것입니다(`main`만 배포).                                                                                                                                |
 | 로그인이 429                          | 15분 창에서 같은 아이디·주소 10번, 같은 주소 50번을 넘었습니다. 15분 뒤 다시 시도합니다.                                                                                                                                                                                                                                             |
 | 스트림이 50초마다 끊김                | 정상입니다. 함수 최대 실행 시간(60초)보다 먼저 닫고 EventSource가 1초 뒤 다시 연결합니다.                                                                                                                                                                                                                                            |
 | 푸시 알림이 안 옴                     | `VAPID_*` 키, 크론의 `CRON_SECRET`(앱 Worker·GitHub·크론 워커가 같아야 함), 구독 여부를 확인합니다. 구독이 없으면 크론 워커가 1시간 동안 서버·DB를 깨우지 않습니다. 공개 데모 Worker에는 `VAPID_*`가 없어 알림이 가지 않습니다(`CRON_SECRET`은 있어 크론 호출은 200). iPhone은 홈 화면에 추가한 웹 앱만 푸시를 받습니다.             |

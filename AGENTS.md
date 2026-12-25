@@ -48,7 +48,6 @@ pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 
 - 단계: `static`(Prettier·ESLint·Stylelint·Steiger·typecheck), `unit`(Vitest + 커버리지 기준: 로직 계층 80%, 전체 기준선), `build`(Nuxt·Storybook), `size`(size-limit, `.size-limit.js`), `e2e`(데스크톱·모바일·axe, 실차 연동), `visual`(시각 회귀, Linux 기준 이미지), `lighthouse`(소개 화면 네 범주 100점, `--upload.target=filesystem`).
 - 번들 예산·Lighthouse 기준·커버리지 기준선은 낮추지 않습니다. 넘으면 원인을 고치고, 늘려야 하면 PR에 까닭을 적습니다.
 - 서버 API·SSE 부하는 `pnpm load:test`로 이 기기에서만 잽니다(운영 주소·운영 DB에 쓰지 않음).
-
 - 서울 지도는 로컬 OSM 데이터(`public/maps/seoul.json`, `pnpm build:map`으로 생성)를 저장소에서 그대로 읽어 인터넷 없이도 그려집니다. 원격 지도·타일 서버를 쓰지 않습니다.
 - E2E는 3D 모델 요청을 막고 돕니다(`tests/e2e/fixtures.ts`). 실제 모델은 `models.spec.ts`, 실차 연동은 `live` 프로젝트, 서비스 워커 오프라인은 `offline.spec.ts`가 따로 봅니다.
 - `offline-network.spec.ts`는 `DATABASE_URL` 없이 띄운 운영 빌드에서 localhost 밖 요청을 모두 막고 모든 화면이 내용과 함께 뜨는지(사이트 안 요청 실패·런타임 오류·axe 위반 없음) 봅니다. 주요 상태(데모 로그인, 따라가기, 지표 이력, 원격 조치)와 글꼴·GLB·Rive 파일도 봅니다. 화면에 외부 요청(CDN 글꼴·원격 지도·외부 API)을 새로 넣으면 이 검사가 깨지므로 저장소 파일로 둡니다([오프라인](docs/DEVELOPMENT.md#오프라인)).
@@ -87,7 +86,7 @@ pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 
 
 ## 7. 배포·릴리스
 
-- 2026-12-06 Vercel 팀 일시 중지로 Cloudflare Workers(무료)의 Worker `kao-ryushin01` 하나에 화면(Nuxt SSR)과 `/api`를 올립니다. `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`(`NITRO_PRESET=cloudflare_module nuxt build` 뒤 `wrangler deploy`)로 올립니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(wrangler OAuth).
+- 2026-12-06 Vercel 팀 일시 중지로 Cloudflare Workers(무료)의 Worker `kao-ryushin01` 하나에 화면(Nuxt SSR)과 `/api`를 올립니다. `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm deploy:cf`(`NITRO_PRESET=cloudflare_module nuxt build` 뒤 `wrangler deploy`)로 올립니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뛰고 '배포하지 않음' 경고를 남김. 손으로 실행해도 `main`만 올리고, 배포 뒤 `/`·`/api/showroom` 200을 확인). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(wrangler OAuth).
 - Workers 무료 한도(요청당 CPU 10ms)가 있어 `/`는 빌드 때 미리 그립니다. 공개 데모는 `DATABASE_URL`·비밀값 없이 메모리 저장소로 돌고, 세션은 서명한 데모 세션 쿠키입니다([배포](docs/deploy.md)). 운영 DB를 쓸 때의 스키마 적용은 `pnpm db:migrate`입니다.
 - 5분 위험 알림은 Cloudflare Workers 크론(`workers/notify-cron`)이 부르고, `.github/workflows/notify.yml`은 손으로 한 번 부를 때만 씁니다.
 - 릴리스: 병합 뒤 `vX.Y.Z` 태그와 같은 이름의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 `CHANGELOG.md`의 해당 절)를 만듭니다.
