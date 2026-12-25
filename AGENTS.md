@@ -92,7 +92,7 @@ pnpm check unit build     # 고른 단계만. e2e는 --shard=1/2 등 Playwright 
 - 릴리스: 병합 뒤 `vX.Y.Z` 태그와 같은 이름의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 `CHANGELOG.md`의 해당 절)를 만듭니다.
 - 배포 뒤 운영 주소가 200이고 보안 헤더가 붙는지 확인합니다([배포](docs/deploy.md#배포된-사이트-확인)).
 - 릴리스 뒤 `bash ~/Documents/Archive/Backup/backup.sh`를 돌려 DONE을 확인합니다.
-- 보관함 계획 문서 `~/Documents/Obsidian Vault/KAO v1.0.0 고도화 계획.md`에 날짜와 진행 기록을 남깁니다.
+- 보관함 계획 문서 `~/Documents/Obsidian Vault/01_Projects/kao/KAO v1.0.0 고도화 계획.md`에 날짜와 진행 기록을 남깁니다.
 - 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README의 프로젝트 표를 고칩니다(버전 숫자는 자동 갱신).
 
 ## 8. 보안·주의사항
