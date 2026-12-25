@@ -1,6 +1,6 @@
 # 운영 매뉴얼
 
-운영은 Cloudflare Worker `kao-ryushin01`(Nuxt SSR + `/api`, DB 없이 메모리 저장소로 도는 공개 데모)과 5분마다 알림을 검사하는 Cloudflare Workers 크론으로 구성됩니다. Neon(Postgres)은 `DATABASE_URL`을 넣을 때만 씁니다. 배포 구성은 `docs/deploy.md`에 있습니다.
+운영은 Cloudflare Worker `kao-ryushin01`(Nuxt SSR + `/api`, DB 없이 메모리 저장소로 도는 공개 데모)과 5분마다 알림을 검사하는 Cloudflare Workers 크론으로 구성됩니다. Neon(Postgres)은 `DATABASE_URL`을 넣을 때만 씁니다. 배포 구성은 `docs/DEPLOYMENT.md`에 있습니다.
 
 ## 확인할 곳
 
@@ -29,9 +29,11 @@ curl -s -o /dev/null -w "%{http_code}\n" https://kao-ryushin01.ryushin01.workers
 curl -s https://kao-ryushin01.ryushin01.workers.dev/api/showroom
 ```
 
-로그인과 스트림 확인 명령은 `docs/deploy.md`의 "배포된 사이트 확인"에 있습니다. `npx wrangler@4.161.0 deployments list --name kao-ryushin01`로 병합 커밋 뒤 배포가 올라갔는지도 봅니다.
+로그인과 스트림 확인 명령은 `docs/DEPLOYMENT.md`의 "배포된 사이트 확인"에 있습니다. `npx wrangler@4.161.0 deployments list --name kao-ryushin01`로 병합 커밋 뒤 배포가 올라갔는지도 봅니다.
 
 ## 롤백
+
+자세한 순서와 화면에서 하는 방법은 [되돌리는 방법](DEPLOYMENT.md#되돌리는-방법)에 있습니다.
 
 1. `npx wrangler@4.161.0 rollback --name kao-ryushin01`으로 직전 정상 버전으로 되돌립니다.
 2. 소스는 문제의 PR을 되돌리는 PR(`git revert -m 1 <병합 커밋>` 브랜치)로 고칩니다. `main`에 직접 푸시하지 않습니다.
@@ -55,7 +57,7 @@ curl -s https://kao-ryushin01.ryushin01.workers.dev/api/showroom
 
 ## 비밀값 바꾸기
 
-`CRON_SECRET`은 앱 Worker·GitHub 저장소 비밀·크론 워커 비밀 세 곳을 함께 바꿉니다(`docs/deploy.md`의 이어 실행 명령). 그 밖의 값은 `wrangler secret put <이름> --config .output/server/wrangler.json`으로 넣습니다.
+`CRON_SECRET`은 앱 Worker·GitHub 저장소 비밀·크론 워커 비밀 세 곳을 함께 바꿉니다(`docs/DEPLOYMENT.md`의 이어 실행 명령). 그 밖의 값은 `wrangler secret put <이름> --config .output/server/wrangler.json`으로 넣습니다.
 
 ## 사후 분석
 

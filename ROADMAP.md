@@ -22,7 +22,7 @@
 ## 남은 일
 
 - 실제 차량·제조사 서버 연동은 데모 장치 스크립트로만 시험했습니다(`docs/integration.md`).
-- Neon 무료 요금제와 Cloudflare Workers 무료 요금제의 한도가 바뀔 수 있어 주기적으로 확인합니다(`docs/deploy.md`).
+- Neon 무료 요금제와 Cloudflare Workers 무료 요금제의 한도가 바뀔 수 있어 주기적으로 확인합니다(`docs/DEPLOYMENT.md`).
 - 화면 전환 애니메이션(View Transitions)은 `nuxt.config.ts`의 `experimental.viewTransition`을 켜야 해 빌드 설정 변경으로 미뤄 두었습니다(로딩 계기판과 겹치는지 함께 볼 것).
 - 테스트·스크립트·설정 파일의 줄별 주석은 아직입니다(실행 코드만 1.5.8에서 마침).
 - Neon이 끊긴 동안 대체 저장소(메모리)에 쓴 원격 조치·기록은 Neon이 돌아와도 옮겨 적지 않습니다. 지금은 가상 데이터라 그대로 두고, 실제 회원·실차 데이터를 붙이기 전에 쓰기를 막을지(fail-closed) 보관했다가 다시 적을지 정합니다(`docs/DEVELOPMENT.md`의 "Neon이 끊겼을 때").

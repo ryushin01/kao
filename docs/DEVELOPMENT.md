@@ -64,7 +64,7 @@ Nuxt 4의 `app/` 폴더는 라우트와 진입점만 둡니다. 화면 코드는
 
 ### 저장소(`server/utils/store/`)
 
-`DATABASE_URL`이 있으면 Neon(`postgres.ts`), 없으면 메모리(`memory.ts`)를 씁니다. 로컬 개발·테스트·미리보기 배포는 메모리 저장소이며 데모 계정이 들어 있습니다. 테이블은 계정(`users`), 원격 조치와 실차 명령 응답(`remote_actions`), 실측 문제(`live_issues`), 측정값·GPS(`telemetry_readings`, 하루 보관), 실차 장치(`devices`), 웹 푸시 구독·발송 기록입니다. 스키마는 `server/db/schema.sql`, 적용은 `pnpm db:migrate`([배포](deploy.md)).
+`DATABASE_URL`이 있으면 Neon(`postgres.ts`), 없으면 메모리(`memory.ts`)를 씁니다. 로컬 개발·테스트·미리보기 배포는 메모리 저장소이며 데모 계정이 들어 있습니다. 테이블은 계정(`users`), 원격 조치와 실차 명령 응답(`remote_actions`), 실측 문제(`live_issues`), 측정값·GPS(`telemetry_readings`, 하루 보관), 실차 장치(`devices`), 웹 푸시 구독·발송 기록입니다. 스키마는 `server/db/schema.sql`, 적용은 `pnpm db:migrate`([배포](DEPLOYMENT.md)).
 
 ### 로그인과 화면 접근
 
@@ -224,7 +224,7 @@ Lighthouse(모바일 조건, GPU, 3회 중앙값)로 잰 결과입니다. 0.7.0 
 | `pnpm format` / `pnpm format:check`              | Prettier로 고치기 / 검사만                                                                                                                                                                                              |
 | `pnpm test:coverage`                             | 단위 테스트와 커버리지 기준 검사                                                                                                                                                                                        |
 | `pnpm storybook` / `pnpm build-storybook`        | 공통 UI·엔티티·기능 컴포넌트 스토리(`http://localhost:6006`) / 정적 빌드(`storybook-static`)                                                                                                                            |
-| `pnpm db:migrate`                                | `DATABASE_URL`이 있으면 스키마 적용·데모 계정 맞추기([배포](deploy.md))                                                                                                                                                 |
+| `pnpm db:migrate`                                | `DATABASE_URL`이 있으면 스키마 적용·데모 계정 맞추기([배포](DEPLOYMENT.md))                                                                                                                                             |
 | `pnpm build:models`                              | `assets-src/`의 Sketchfab 원본을 `public/models/*.glb`로 변환(위 미니어처)                                                                                                                                              |
 | `pnpm build:map`                                 | OpenStreetMap으로 서울 지도 데이터와 주행 경로 만들기(위 서울 지도, `--fetch`면 원본부터 다시 받음)                                                                                                                     |
 | `pnpm live:demo`                                 | 실차 장치 흉내. 측정값·GPS를 보내고 받은 명령에 응답(`--vehicle`, `--fault`, `--detour`, [실차 연결](integration.md#데모-장치))                                                                                         |
@@ -234,7 +234,7 @@ Lighthouse(모바일 조건, GPU, 3회 중앙값)로 잰 결과입니다. 0.7.0 
 | `pnpm screenshots`                               | README 화면 다시 찍기(`docs/images/`, 먼저 `pnpm build`)                                                                                                                                                                |
 | `pnpm load:test`                                 | 서버 API·SSE 부하 측정(로컬만, 아래 부하 측정)                                                                                                                                                                          |
 | `pnpm train:anomaly`                             | 이상 징후 모델 학습(`public/models/anomaly`, 아래 AI 이상 징후 모델)                                                                                                                                                    |
-| `pnpm build:cf` / `pnpm deploy:cf`               | Workers용 빌드 / 빌드 뒤 `wrangler deploy`([배포](deploy.md))                                                                                                                                                           |
+| `pnpm build:cf` / `pnpm deploy:cf`               | Workers용 빌드 / 빌드 뒤 `wrangler deploy`([배포](DEPLOYMENT.md))                                                                                                                                                       |
 
 ## 주석과 화면 글꼴
 
