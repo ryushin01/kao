@@ -1,5 +1,9 @@
 # 버전 기록
 
+## 1.7.3 — 2026-12-25
+
+- 보안: 하위 의존성 `domutils`를 3.2.2에서 4.1.2로 올림(Dependabot 경고 3건, 높음 1·보통 2). 3.x에는 고친 판이 없어 `pnpm-workspace.yaml`의 `overrides`로 주 버전을 올림. Stylelint가 Vue 파일의 스타일을 읽을 때(`postcss-html` → `htmlparser2`)만 쓰는 개발용이라 화면과 기능은 그대로
+
 ## 1.7.2 — 2026-12-23
 
 - 의존성: Dependabot #93의 steiger 0.11.0·@feature-sliced/steiger-plugin 0.9.0을 ryushin01 커밋으로 다시 만들어 반영(Steiger 검사 통과). 같은 PR의 vue-tsc 3.4.4 → 3.4.3은 내림이라 따르지 않음
