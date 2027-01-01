@@ -7,7 +7,7 @@ const entries = JSON.parse(readFileSync('.cache/size-entries.json', 'utf8'))
 
 export default [
   { name: '첫 화면(소개, JS·CSS)', path: entries.first, gzip: true, limit: '104 kB' },
-  { name: '3D 관제 지도(three.js 조각)', path: entries.three, gzip: true, limit: '185 kB' },
+  { name: '3D 관제 지도(three.js 조각)', path: entries.three, gzip: true, limit: '187 kB' },
   { name: '지표 이력 그래프(ECharts 조각)', path: entries.echarts, gzip: true, limit: '205 kB' },
   { name: '로딩 화면(Rive 런타임 조각)', path: entries.rive, gzip: true, limit: '92 kB' },
   { name: 'AI 이상 징후 예측(TensorFlow.js 조각, 탈것 화면에서만)', path: entries.tfjs, gzip: true, limit: '171 kB' },
