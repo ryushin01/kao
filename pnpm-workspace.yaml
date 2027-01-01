@@ -12,12 +12,12 @@ minimumReleaseAgeExclude:
 overrides:
   cross-spawn: ^7.1.0
   ws: ^8.23.0
-  tar: ^8.0.2
-  minimatch@10: ^11.0.10
-  # minimatch 11.0.6~11.0.9: 공유 패턴 캐시의 프로토타입 키 우회(11.0.10에서 고침, 2026-12-05 경고)
-  'minimatch@>=11.0.6 <11.0.10': ^11.0.10
-  glob@13: ^14.0.7
-  node-forge: ^1.4.4
+  tar: ^8.1.9
+  minimatch@10: ^11.0.25
+  # minimatch 11.0.0~11.0.24: 공유 패턴 캐시 우회·메모리 고갈, 컴파일 시간 DoS(11.0.25에서 모두 고침, 2026-12-30 경고)
+  'minimatch@>=11.0.0 <11.0.25': ^11.0.25
+  glob@13: ^14.0.9
+  node-forge: ^1.5.0
   terser: ^5.51.3
   '@vercel/nft': ^1.11.19
   # domutils 4.1.0 미만: 보안 경고 3건(3.x 패치판 없음, 2026-12-25 경고). Stylelint가 Vue 파일을 읽을 때(postcss-html → htmlparser2)만 씀
