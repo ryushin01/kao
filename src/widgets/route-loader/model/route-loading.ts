@@ -105,5 +105,3 @@ export function createRouteLoading(options: RouteLoadingOptions = {}) {
   // readonly: 바깥에서는 읽기만 하고 바꾸기는 start·finish로만
   return { phase: readonly(phase), progress: readonly(progress), start, finish, dispose }
 }
-
-export type RouteLoading = ReturnType<typeof createRouteLoading>
