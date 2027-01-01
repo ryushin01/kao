@@ -1,5 +1,11 @@
 # 버전 기록
 
+## 1.7.5 — 2027-01-01
+
+의존성 묶음을 올렸습니다(Dependabot #108을 ryushin01 커밋으로 다시 만듦). 화면과 기능은 그대로입니다.
+
+- 의존성: three.js·`@types/three` 0.188.0, vue-router 5.7.7, Steiger 0.11.1, `@feature-sliced/steiger-plugin` 0.10.0, Stylelint 18.3.0, Vite 8.4.6, vue-tsc 3.4.5
+
 ## 1.7.4 — 2027-01-01
 
 - 보안: 하위 의존성을 고친 판으로 올림 — `minimatch` 11.0.31(보안 경고가 11.0.25에서 모두 고쳐짐), `glob` 15.0.20, `ws` 8.23.4, `tar` 8.2.3, `node-forge` 1.7.0, `js-yaml` 4.3.3·5.6.2. 운영에서 돌아가는 화면과 기능은 그대로
